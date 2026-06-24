@@ -1,1 +1,5 @@
-export { HomePage } from "./pages/HomePage";
+export * from "./components/Hero"
+export * from "./pages"
+export * from "./store"
+export * from "./schemas"
+export * from "./types"
