@@ -3,7 +3,8 @@
 	"vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
 	"files": {
 		"ignoreUnknown": false,
-		"includes": ["**", "!src/routeTree.gen.ts"]
+		"includes": ["**", "!src/routeTree.gen.ts"],
+		"ignore": [".next", "node_modules"]
 	},
 	"formatter": { "enabled": true, "indentStyle": "tab" },
 	"linter": {
