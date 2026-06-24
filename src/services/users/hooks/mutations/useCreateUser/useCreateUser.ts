@@ -1,10 +1,9 @@
 "use client";
 
+import { userKeys } from "@services/users/query-keys";
+import { createUser } from "@services/users/requests";
+import type { CreateUserInput } from "@services/users/types";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-
-import { userKeys } from "../../../query-keys";
-import { createUser } from "../../../requests";
-import type { CreateUserInput } from "../../../types";
 
 export const useCreateUser = () => {
 	const queryClient = useQueryClient();

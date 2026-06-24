@@ -67,9 +67,25 @@ src/services/<name>/hooks/
   index.ts            ← barrel for all hooks
 ```
 
+## Path Aliases
+
+Always use `@` aliases — never relative paths (`../`):
+
+| Alias | Maps to |
+|-------|---------|
+| `@/*` | `src/*` |
+| `@components/*` | `src/components/*` |
+| `@features/*` | `src/features/*` |
+| `@config`, `@config/*` | `src/config` |
+| `@lib/*` | `src/lib/*` |
+| `@services/*` | `src/services/*` |
+| `@server/*` | `src/server/*` |
+
+Examples: `@/providers`, `@features/home`, `@services/users/requests`
+
 ## Rules
 
-- Never use relative paths — always use `@` aliases
+- Never use relative paths — always use `@` aliases (see table above)
 - Never import internals of a feature: `@features/home` ✅, `@features/home/components/Hero` ❌
 - `services/requests.ts` must be pure functions (no React hooks)
 - `"use client"` only where strictly needed (hooks, event handlers, browser APIs)

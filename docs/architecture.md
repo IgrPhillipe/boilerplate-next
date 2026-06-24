@@ -13,12 +13,18 @@ src/services/         — Client API layer (requests, hooks, query-keys, types)
 ↓
 src/server/           — Server-only (tRPC routers, Prisma, next-auth)
 ↓
-src/lib/              — Singletons (http, queryClient, trpc, ai, utils)
+src/lib/              — Singletons (http, queryClient, trpc, ai, flags, utils)
 ↓
 src/config/           — Validated env vars (Zod)
+src/components/ui/    — shadcn/ui primitives
+src/styles/           — Global CSS
 
 src/tests/            — All tests (mirrors src/ structure)
 ```
+
+Route groups: `app/(app)/` for main pages, `app/(auth)/` for auth flows.
+
+Imports use `@` path aliases — see `docs/conventions.md`.
 
 ## Feature Scaffold
 

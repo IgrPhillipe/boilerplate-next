@@ -1,7 +1,7 @@
 "use client";
 
-import { QueryProvider } from "../QueryProvider";
-import { TrpcProvider } from "../TrpcProvider";
+import { QueryProvider } from "@/providers/QueryProvider";
+import { TrpcProvider } from "@/providers/TrpcProvider";
 
 export const Providers = ({ children }: { children: React.ReactNode }) => (
 	<TrpcProvider>

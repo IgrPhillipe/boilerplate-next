@@ -32,17 +32,19 @@ pnpm dev
 ## Project Structure
 
 ```
-app/              Next.js App Router (pages, layouts, API routes)
+app/                Next.js App Router (pages, layouts, API routes)
 src/
-  features/       Domain-driven feature modules
-  services/       Client API layer (per feature)
-  server/         Server-only (tRPC, Prisma, next-auth)
-  lib/            Singletons (http, queryClient, trpc, ai)
-  config/         Validated env vars
-  components/ui/  shadcn/ui components
-tests/
-  unit/           Vitest unit tests
-  e2e/            Playwright end-to-end tests
+  providers/        Global React providers (tRPC, React Query, etc.)
+  features/         Domain-driven feature modules
+  services/         Client API layer (per feature)
+  server/           Server-only (tRPC, Prisma, next-auth)
+  lib/              Singletons (http, queryClient, trpc, ai, flags)
+  config/           Validated env vars
+  components/ui/    shadcn/ui components
+  styles/           Global CSS
+  tests/
+    unit/           Vitest unit tests
+    e2e/            Playwright end-to-end tests
 ```
 
-See `src/docs/architecture.md` for layer diagram and `src/docs/conventions.md` for naming conventions.
+See `docs/architecture.md` for layer diagram and `docs/conventions.md` for naming conventions.
