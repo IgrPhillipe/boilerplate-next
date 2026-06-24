@@ -10,6 +10,19 @@ const compat = new FlatCompat({ baseDirectory: __dirname });
 
 const eslintConfig = [
 	...compat.extends("next/core-web-vitals", "next/typescript"),
+	{
+		rules: {
+			"func-style": ["error", "expression", { allowArrowFunctions: true }],
+		},
+	},
+	{
+		files: ["src/components/ui/**/*.{ts,tsx}", "src/lib/utils.ts"],
+		rules: { "func-style": "off" },
+	},
+	{
+		files: ["app/**/page.tsx", "app/**/layout.tsx"],
+		rules: { "func-style": "off" },
+	},
 ];
 
 export default eslintConfig;

@@ -304,6 +304,7 @@
 			},
 			"linter": {
 				"rules": {
+					"complexity": { "useArrowFunction": "error" },
 					"correctness": {
 						"noUnusedImports": "error",
 						"noUnusedVariables": "warn"
@@ -311,6 +312,17 @@
 					"style": { "useConsistentArrowReturn": "error" }
 				}
 			}
+		}
+	],
+	"plugins": [
+		{
+			"path": "./biome/plugins/prefer-const-arrow.grit",
+			"includes": [
+				"src/**/*.{ts,tsx}",
+				"!src/routeTree.gen.ts",
+				"!src/components/ui/**",
+				"!src/lib/utils.ts"
+			]
 		}
 	],
 	"assist": {

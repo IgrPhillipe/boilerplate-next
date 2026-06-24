@@ -76,6 +76,6 @@ src/services/<name>/hooks/
 - Forms: always `useZodForm` — never bare `useForm`
 - Types inferred from Zod schemas: `z.infer<typeof schema>`
 - Server-only code lives in `src/server/` — never import in client components
-- Arrow functions only — no `function` declarations (exception: Next.js page/layout exports)
+- Arrow functions only — no `function` declarations (exceptions: Next.js page/layout exports; shadcn/ui primitives in `src/components/ui/` and `src/lib/utils.ts`)
 - Tests live in `src/tests/` mirroring the `src/` directory structure (`unit/` for Vitest, `e2e/` for Playwright)
 - Global React providers go in `src/providers/`, each following the folder-per-unit pattern

@@ -10,6 +10,7 @@ export default defineConfig({
 		include: ["src/tests/unit/**/*.test.ts", "src/tests/unit/**/*.test.tsx"],
 		coverage: {
 			provider: "v8",
+			reportsDirectory: "./test-artifacts/coverage",
 			exclude: ["node_modules", ".next", "src/tests/e2e"],
 		},
 	},

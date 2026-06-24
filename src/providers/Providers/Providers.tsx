@@ -3,10 +3,8 @@
 import { QueryProvider } from "../QueryProvider";
 import { TrpcProvider } from "../TrpcProvider";
 
-export function Providers({ children }: { children: React.ReactNode }) {
-	return (
-		<TrpcProvider>
-			<QueryProvider>{children}</QueryProvider>
-		</TrpcProvider>
-	);
-}
+export const Providers = ({ children }: { children: React.ReactNode }) => (
+	<TrpcProvider>
+		<QueryProvider>{children}</QueryProvider>
+	</TrpcProvider>
+);
