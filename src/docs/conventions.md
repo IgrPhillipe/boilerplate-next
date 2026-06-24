@@ -16,15 +16,56 @@
 
 ## Folder Pattern
 
-All hooks, components, and pages use the folder-per-unit pattern:
+All components, pages, and hooks use the folder-per-unit pattern — no exceptions:
 
 ```
-ComponentName/
-  ComponentName.tsx   ← implementation
-  index.ts            ← re-exports the named export
+UnitName/
+  UnitName.tsx   ← implementation
+  index.ts       ← re-exports the named export
 ```
 
-This applies everywhere: `features/<name>/components/`, `features/<name>/pages/`, `features/<name>/hooks/`, `services/<name>/hooks/queries/`, `services/<name>/hooks/mutations/`.
+Applies in every context:
+
+| Location | Example |
+|----------|---------|
+| `features/<name>/components/` | `Hero/Hero.tsx` + `Hero/index.ts` |
+| `features/<name>/pages/` | `HomePage/HomePage.tsx` + `HomePage/index.ts` |
+| `features/<name>/hooks/` | `useCounter/useCounter.ts` + `useCounter/index.ts` |
+| `services/<name>/hooks/queries/` | `useGetUser/useGetUser.ts` + `useGetUser/index.ts` |
+| `services/<name>/hooks/mutations/` | `useCreateUser/useCreateUser.ts` + `useCreateUser/index.ts` |
+| `providers/` | `QueryProvider/QueryProvider.tsx` + `QueryProvider/index.ts` |
+
+## Feature Scaffold
+
+Every feature **must** contain all 6 folders. Create empty `index.ts` if unused:
+
+```
+src/features/<name>/
+  components/   — UI components
+  pages/        — Page components
+  hooks/        — Feature-local hooks
+  store/        — Zustand slices
+  schemas/      — Zod schemas
+  types/        — TypeScript types
+  index.ts      — barrel re-export
+```
+
+## Services Hooks Structure
+
+```
+src/services/<name>/hooks/
+  queries/
+    <useHookName>/
+      <useHookName>.ts
+      index.ts
+    index.ts          ← barrel for all queries
+  mutations/
+    <useHookName>/
+      <useHookName>.ts
+      index.ts
+    index.ts          ← barrel for all mutations
+  index.ts            ← barrel for all hooks
+```
 
 ## Rules
 
@@ -36,6 +77,5 @@ This applies everywhere: `features/<name>/components/`, `features/<name>/pages/`
 - Types inferred from Zod schemas: `z.infer<typeof schema>`
 - Server-only code lives in `src/server/` — never import in client components
 - Arrow functions only — no `function` declarations (exception: Next.js page/layout exports)
-- Tests live in `src/tests/` mirroring the `src/` directory structure
-- Global React providers go in `src/providers/`, each following the folder pattern
-- Every feature must scaffold these folders (empty `index.ts` if unused): `components/`, `pages/`, `hooks/`, `store/`, `schemas/`, `types/`
+- Tests live in `src/tests/` mirroring the `src/` directory structure (`unit/` for Vitest, `e2e/` for Playwright)
+- Global React providers go in `src/providers/`, each following the folder-per-unit pattern

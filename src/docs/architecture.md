@@ -7,7 +7,7 @@ app/                  — Next.js pages, layouts, API routes (App Router)
 ↓
 src/providers/        — Global React providers (tRPC, ReactQuery, etc.)
 ↓
-src/features/         — Domain-driven (components, hooks, pages, store, schemas per feature)
+src/features/         — Domain-driven feature modules
 ↓
 src/services/         — Client API layer (requests, hooks, query-keys, types)
 ↓
@@ -20,6 +20,46 @@ src/config/           — Validated env vars (Zod)
 src/tests/            — All tests (mirrors src/ structure)
 ```
 
+## Feature Scaffold
+
+Every feature under `src/features/<name>/` **must** contain all 6 folders. Empty `index.ts` if unused:
+
+```
+src/features/<name>/
+  components/         — UI components (folder-per-unit pattern)
+  pages/              — Page components (folder-per-unit pattern)
+  hooks/              — Feature-local hooks (folder-per-unit pattern)
+  store/              — Zustand slices
+  schemas/            — Zod schemas
+  types/              — TypeScript types
+  index.ts            — barrel re-export
+```
+
+## Providers
+
+`src/providers/` holds all global React providers. Each provider follows the folder-per-unit pattern:
+
+```
+src/providers/
+  <ProviderName>/
+    <ProviderName>.tsx  — implementation
+    index.ts            — re-exports the named export
+  Providers/
+    Providers.tsx       — composes all providers
+    index.ts
+  index.ts              — barrel
+```
+
+## Tests
+
+All tests live inside `src/tests/`, mirroring the `src/` directory structure:
+
+```
+src/tests/
+  unit/               — Vitest unit tests (mirrors src/ paths)
+  e2e/                — Playwright e2e tests
+```
+
 ## State Management
 
 - **Server/cache:** TanStack Query via hooks in `src/services/<feature>/hooks/queries/` and `hooks/mutations/`
@@ -30,16 +70,26 @@ src/tests/            — All tests (mirrors src/ structure)
 
 ## Services Pattern
 
-Each feature service exports:
+Each feature service under `src/services/<feature>/` exports:
+
 - `types.ts` — request/response interfaces
 - `query-keys.ts` — typed key factories
 - `requests.ts` — pure ky HTTP functions (no React, no hooks)
 - `hooks/` — nested hook structure:
-  - `hooks/queries/<useHookName>/<useHookName>.ts` + `index.ts`
-  - `hooks/mutations/<useHookName>/<useHookName>.ts` + `index.ts`
-  - `hooks/queries/index.ts` — barrel for all queries
-  - `hooks/mutations/index.ts` — barrel for all mutations
-  - `hooks/index.ts` — barrel for all hooks
+  ```
+  hooks/
+    queries/
+      <useHookName>/
+        <useHookName>.ts  — implementation
+        index.ts          — re-export
+      index.ts            — barrel for all queries
+    mutations/
+      <useHookName>/
+        <useHookName>.ts  — implementation
+        index.ts          — re-export
+      index.ts            — barrel for all mutations
+    index.ts              — barrel for all hooks
+  ```
 - `index.ts` — barrel re-export
 
 Use services for external REST API calls. Use tRPC for internal fullstack type-safe calls.
