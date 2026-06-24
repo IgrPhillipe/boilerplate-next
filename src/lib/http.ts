@@ -1,11 +1,11 @@
-import ky from "ky"
-import { config } from "@config"
+import { config } from "@config";
+import ky from "ky";
 
 export const http = ky.create({
-	prefixUrl: config.NEXT_PUBLIC_API_URL,
+	prefix: config.NEXT_PUBLIC_API_URL,
 	timeout: 30_000,
 	retry: {
 		limit: 2,
 		methods: ["get"],
 	},
-})
+});

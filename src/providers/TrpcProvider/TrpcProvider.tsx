@@ -1,10 +1,10 @@
-"use client"
+"use client";
 
-import { httpBatchLink } from "@trpc/client"
-import superjson from "superjson"
-import { useState } from "react"
-import { queryClient } from "@lib/query-client"
-import { trpc } from "@lib/trpc"
+import { queryClient } from "@lib/query-client";
+import { trpc } from "@lib/trpc";
+import { httpBatchLink } from "@trpc/client";
+import { useState } from "react";
+import superjson from "superjson";
 
 export function TrpcProvider({ children }: { children: React.ReactNode }) {
 	const [trpcClient] = useState(() =>
@@ -16,11 +16,11 @@ export function TrpcProvider({ children }: { children: React.ReactNode }) {
 				}),
 			],
 		}),
-	)
+	);
 
 	return (
 		<trpc.Provider client={trpcClient} queryClient={queryClient}>
 			{children}
 		</trpc.Provider>
-	)
+	);
 }

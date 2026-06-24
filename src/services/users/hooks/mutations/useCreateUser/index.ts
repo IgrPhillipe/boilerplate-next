@@ -1,1 +1,1 @@
-export { useCreateUser } from "./useCreateUser"
+export { useCreateUser } from "./useCreateUser";

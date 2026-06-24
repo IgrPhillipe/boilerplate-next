@@ -1,7 +1,7 @@
-import NextAuth from "next-auth"
-import { PrismaAdapter } from "@auth/prisma-adapter"
-import GitHub from "next-auth/providers/github"
-import { db } from "@server/db"
+import { PrismaAdapter } from "@auth/prisma-adapter";
+import { db } from "@server/db";
+import NextAuth from "next-auth";
+import GitHub from "next-auth/providers/github";
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
 	adapter: PrismaAdapter(db),
@@ -17,4 +17,4 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 			user: { ...session.user, id: user.id },
 		}),
 	},
-})
+});

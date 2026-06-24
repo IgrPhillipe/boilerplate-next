@@ -1,4 +1,3 @@
-export * from "./QueryProvider"
-export * from "./TrpcProvider"
-
-export { Providers } from "./Providers"
+export { Providers } from "./Providers";
+export * from "./QueryProvider";
+export * from "./TrpcProvider";

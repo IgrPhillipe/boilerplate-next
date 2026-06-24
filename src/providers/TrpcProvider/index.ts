@@ -1,1 +1,1 @@
-export { TrpcProvider } from "./TrpcProvider"
+export { TrpcProvider } from "./TrpcProvider";

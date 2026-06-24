@@ -1,13 +1,15 @@
-"use client"
+"use client";
 
-import { useMutation, useQueryClient } from "@tanstack/react-query"
-import { deleteUser } from "../../../requests"
-import { userKeys } from "../../../query-keys"
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+
+import { userKeys } from "../../../query-keys";
+import { deleteUser } from "../../../requests";
 
 export const useDeleteUser = () => {
-	const queryClient = useQueryClient()
+	const queryClient = useQueryClient();
 	return useMutation({
 		mutationFn: (id: string) => deleteUser(id),
-		onSuccess: () => queryClient.invalidateQueries({ queryKey: userKeys.lists() }),
-	})
-}
+		onSuccess: () =>
+			queryClient.invalidateQueries({ queryKey: userKeys.lists() }),
+	});
+};

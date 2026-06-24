@@ -1,5 +1,5 @@
-import { signIn } from "@server/auth"
-import { Button } from "@components/ui/button"
+import { Button } from "@components/ui/button";
+import { signIn } from "@server/auth";
 
 export default function SignInPage() {
 	return (
@@ -8,8 +8,8 @@ export default function SignInPage() {
 				<h1 className="mb-4 text-xl font-semibold">Sign In</h1>
 				<form
 					action={async () => {
-						"use server"
-						await signIn("github", { redirectTo: "/" })
+						"use server";
+						await signIn("github", { redirectTo: "/" });
 					}}
 				>
 					<Button type="submit" className="w-full">
@@ -18,5 +18,5 @@ export default function SignInPage() {
 				</form>
 			</div>
 		</main>
-	)
+	);
 }

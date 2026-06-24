@@ -1,1 +1,1 @@
-export { useDeleteUser } from "./useDeleteUser"
+export { useDeleteUser } from "./useDeleteUser";

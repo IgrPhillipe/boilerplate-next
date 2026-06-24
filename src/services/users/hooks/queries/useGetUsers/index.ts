@@ -1,1 +1,1 @@
-export { useGetUsers } from "./useGetUsers"
+export { useGetUsers } from "./useGetUsers";

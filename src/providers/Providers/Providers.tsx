@@ -1,12 +1,12 @@
-"use client"
+"use client";
 
-import { TrpcProvider } from "../TrpcProvider"
-import { QueryProvider } from "../QueryProvider"
+import { QueryProvider } from "../QueryProvider";
+import { TrpcProvider } from "../TrpcProvider";
 
 export function Providers({ children }: { children: React.ReactNode }) {
 	return (
 		<TrpcProvider>
 			<QueryProvider>{children}</QueryProvider>
 		</TrpcProvider>
-	)
+	);
 }

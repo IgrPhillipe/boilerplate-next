@@ -1,4 +1,4 @@
-import type { ListUsersParams } from "./types"
+import type { ListUsersParams } from "./types";
 
 export const userKeys = {
 	all: () => ["users"] as const,
@@ -6,4 +6,4 @@ export const userKeys = {
 	list: (params: ListUsersParams) => [...userKeys.lists(), params] as const,
 	details: () => [...userKeys.all(), "detail"] as const,
 	detail: (id: string) => [...userKeys.details(), id] as const,
-}
+};
