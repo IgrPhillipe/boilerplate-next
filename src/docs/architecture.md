@@ -1,208 +1,56 @@
 # Architecture
 
-Overview of the architectural decisions defined for this boilerplate.
-
----
-
-## Layers
+## Layer Diagram
 
 ```
-┌─────────────────────────────────┐
-│           routes/               │  Routing (TanStack Router, file-based)
-├─────────────────────────────────┤
-│      features/<feature>/        │  Domains: pages + components + schemas + local hooks
-├─────────────────────────────────┤
-│          services/              │  API: HTTP requests + query/mutation hooks
-├─────────────────────────────────┤
-│            lib/                 │  Singletons: http, queryClient, ai, utils
-├─────────────────────────────────┤
-│           config/               │  Validated env vars (Zod) — single source of truth
-└─────────────────────────────────┘
+app/                  — Next.js pages, layouts, API routes (App Router)
+↓
+src/providers/        — Global React providers (tRPC, ReactQuery, etc.)
+↓
+src/features/         — Domain-driven (components, hooks, pages, store, schemas per feature)
+↓
+src/services/         — Client API layer (requests, hooks, query-keys, types)
+↓
+src/server/           — Server-only (tRPC routers, Prisma, next-auth)
+↓
+src/lib/              — Singletons (http, queryClient, trpc, ai, utils)
+↓
+src/config/           — Validated env vars (Zod)
+
+src/tests/            — All tests (mirrors src/ structure)
 ```
 
-**Dependency flow:** routes → features → services → lib → config  
-Upper layers import lower layers. Never the reverse.
+## State Management
 
----
+- **Server/cache:** TanStack Query via hooks in `src/services/<feature>/hooks/queries/` and `hooks/mutations/`
+- **tRPC:** use `trpc.<router>.<procedure>.useQuery()` for fullstack type-safe calls
+- **Global client:** Zustand `useAppStore` in `src/features/shared/store`
+- **Local:** `useState`
+- **Persisted:** `useLocalStorage` hook
 
-## Routing
+## Services Pattern
 
-- **TanStack Router** with file-based routing in `src/routes/`
-- Each file exports `Route = createFileRoute(...)`
-- `routeTree.gen.ts` is auto-generated — never edit manually
-- `__root.tsx` is the root layout (global providers, outlets)
-- File names: kebab-case (`/my-page.tsx`)
+Each feature service exports:
+- `types.ts` — request/response interfaces
+- `query-keys.ts` — typed key factories
+- `requests.ts` — pure ky HTTP functions (no React, no hooks)
+- `hooks/` — nested hook structure:
+  - `hooks/queries/<useHookName>/<useHookName>.ts` + `index.ts`
+  - `hooks/mutations/<useHookName>/<useHookName>.ts` + `index.ts`
+  - `hooks/queries/index.ts` — barrel for all queries
+  - `hooks/mutations/index.ts` — barrel for all mutations
+  - `hooks/index.ts` — barrel for all hooks
+- `index.ts` — barrel re-export
 
-```
-routes/
-├── __root.tsx       # root layout with <Outlet />
-└── index.tsx        # route "/"
-```
+Use services for external REST API calls. Use tRPC for internal fullstack type-safe calls.
 
----
+## tRPC Pattern
 
-## Features
+Add routers in `src/server/trpc/routers/`. Register in `appRouter` in `routers/app.ts`.
+Access client-side via `trpc.<router>.<procedure>`.
 
-Domain-driven organization. Each feature is self-contained and exposes only via `index.ts`.
+## RSC vs Client Components
 
-```
-features/
-├── shared/          # cross-feature utilities (not a business domain)
-│   ├── hooks/       # useZodForm, useLocalStorage
-│   ├── schemas/     # shared schemas (e.g. paginationSchema)
-│   ├── store/       # Zustand (useAppStore)
-│   ├── types/       # ApiResponse<T>, PaginatedData<T>
-│   └── index.ts
-└── <feature>/
-    ├── pages/       # page components (barrel export)
-    ├── components/  # components exclusive to this feature
-    ├── schemas/     # feature Zod schemas
-    └── index.ts     # only public interface
-```
-
-Rules:
-- Imports between features always via barrel: `@features/fleet` ✅, `@features/fleet/components/Card` ❌
-- `features/shared` contains no business logic — only reusable utilities
-
----
-
-## Services
-
-API access layer. Separates HTTP requests from React hooks.
-
-```
-services/
-├── index.ts              # re-exports everything
-├── <entity>.ts           # requests + hooks for one entity
-└── query-keys.ts         # query key factories
-```
-
-Structure of a service file:
-
-```typescript
-// services/vehicles.ts
-
-// 1. Query keys
-export const vehicleKeys = {
-  all: () => ["vehicles"] as const,
-  list: (params: GetVehiclesParams) => [...vehicleKeys.all(), "list", params] as const,
-  detail: (id: number) => [...vehicleKeys.all(), "detail", id] as const,
-}
-
-// 2. HTTP requests (pure functions, no React)
-export const getVehicles = async (params: GetVehiclesParams) =>
-  http.get("vehicles", { searchParams: params }).json<ApiResponse<PaginatedData<Vehicle>>>()
-
-export const createVehicle = async (data: VehicleFormData) =>
-  http.post("vehicles", { json: data }).json<ApiResponse<Vehicle>>()
-
-// 3. React Query hooks
-export const useGetVehicles = (params: GetVehiclesParams) =>
-  useQuery({ queryKey: vehicleKeys.list(params), queryFn: () => getVehicles(params) })
-
-export const useCreateVehicle = () =>
-  useMutation({
-    mutationFn: createVehicle,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: vehicleKeys.all() }),
-  })
-```
-
----
-
-## State
-
-| Type | Tool | Location |
-|------|------|----------|
-| Server / cache | TanStack Query | `services/` |
-| Global client-side | Zustand (`useAppStore`) | `features/shared/store/` |
-| Local component | `useState` | inline |
-| Local persisted | `useLocalStorage` | `features/shared/hooks/` |
-
-Zustand: single global store (`useAppStore`). Add slices to the same store — do not create multiple stores.
-
----
-
-## Lib (Singletons)
-
-| File | Exports | Usage |
-|------|---------|-------|
-| `lib/http.ts` | `http` (ky) | HTTP client — single configuration point |
-| `lib/query-client.ts` | `queryClient` | TanStack Query instance (`staleTime: 60s`, `retry: 1`) |
-| `lib/ai.ts` | `openai` | OpenAI client via Vercel AI SDK |
-| `lib/utils.ts` | `cn` | Tailwind class merge (clsx + twMerge) |
-
-Never instantiate ky, QueryClient, or OpenAI outside of `lib/`.
-
----
-
-## Providers (main.tsx)
-
-Wrapping order defined in `main.tsx`:
-
-```tsx
-<StrictMode>
-  <QueryClientProvider client={queryClient}>
-    <RouterProvider router={router} />
-  </QueryClientProvider>
-</StrictMode>
-```
-
-Add new providers here, in the correct order (most global first).
-
----
-
-## Shared Types
-
-Defined in `features/shared/types/index.ts`:
-
-```typescript
-interface ApiResponse<T> {
-  data: T
-  message: string
-  success: boolean
-}
-
-interface PaginatedData<T> {
-  items: T[]
-  total: number
-  page: number
-  pageSize: number
-}
-```
-
-Use `ApiResponse<PaginatedData<T>>` for paginated endpoints.  
-Domain types live in `services/<entity>.ts` or `features/<feature>/schemas/`.
-
----
-
-## Config
-
-Environment variables are validated once at startup in `src/config/config.ts` with Zod.  
-Parsed values are exported as named constants via the `@config` barrel — never read `import.meta.env` elsewhere.
-
-```typescript
-import { API_URL, OPENAI_API_KEY, type Env } from "@config"
-```
-
-| Constant | Env var | Required | Default |
-|----------|---------|----------|---------|
-| `API_URL` | `VITE_API_URL` | No | `/api` |
-| `OPENAI_API_KEY` | `VITE_OPENAI_API_KEY` | If using AI | — |
-
-`Env` is the parsed output type (`z.output<typeof envSchema>`).  
-`src/vite-env.d.ts` augments `ImportMetaEnv` for IDE autocomplete when editing the schema.  
-Invalid values throw at module load with a descriptive error.  
-Add new variables to the Zod schema, `vite-env.d.ts`, and export a constant in `config.ts`.
-
----
-
-## Environment Variables
-
-Copy `.env.example` to `.env` and set values as needed.
-
-| Variable | Required | Usage |
-|----------|----------|-------|
-| `VITE_API_URL` | No (default: `/api`) | `http` client base URL |
-| `VITE_OPENAI_API_KEY` | If using AI | OpenAI client |
-
-Always consume via `@config` — never `import.meta.env` or `process.env` on the frontend.
+- Default: Server Component (no `"use client"`)
+- Add `"use client"` only when: hooks, event handlers, browser APIs, Zustand, TanStack Query hooks
+- Never import from `src/server/` in client components

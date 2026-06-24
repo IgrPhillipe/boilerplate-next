@@ -1,44 +1,48 @@
-# boilerplate-vite
+# boilerplate-next
 
-React 19 frontend boilerplate. Opinionated stack, conventions documented, ready to extend.
+Next.js 15 fullstack boilerplate with App Router, tRPC, Prisma, and next-auth.
 
-**Stack:** Vite 8 · React 19 · TypeScript 6 · TanStack Router · TanStack Query 5 · Zustand · Zod · React Hook Form · ky · Tailwind CSS 4 · shadcn/ui · Vercel AI SDK
+## Tech Stack
 
----
+- **Framework:** Next.js 15 (App Router, RSC, PPR)
+- **React:** React 19 + React Compiler
+- **Styling:** Tailwind CSS 4 + shadcn/ui
+- **API:** tRPC v11 + TanStack Query 5
+- **Database:** Prisma 6 + PostgreSQL
+- **Auth:** next-auth v5
+- **State:** Zustand 5
+- **Forms:** React Hook Form + Zod 4
+- **HTTP:** ky 2
+- **AI:** Vercel AI SDK
+- **Testing:** Vitest + Playwright
+- **Lint/Format:** Biome + ESLint
 
-## Getting started
+## Getting Started
 
 ```bash
+cp .env.example .env
+# Fill in DATABASE_URL, AUTH_SECRET, AUTH_GITHUB_ID, AUTH_GITHUB_SECRET
+
 pnpm install
-pnpm dev        # http://localhost:5173
-pnpm build      # type-check + bundle
-pnpm lint       # biome + eslint
+pnpm db:generate
+pnpm db:migrate
+pnpm dev
 ```
 
-Copy `.env.example` to `.env` and set:
+## Project Structure
 
-| Variable | Required | Description |
-|----------|----------|-------------|
-| `VITE_API_URL` | No (default: `/api`) | API base URL |
-| `VITE_OPENAI_API_KEY` | If using AI | OpenAI key for Vercel AI SDK |
+```
+app/              Next.js App Router (pages, layouts, API routes)
+src/
+  features/       Domain-driven feature modules
+  services/       Client API layer (per feature)
+  server/         Server-only (tRPC, Prisma, next-auth)
+  lib/            Singletons (http, queryClient, trpc, ai)
+  config/         Validated env vars
+  components/ui/  shadcn/ui components
+tests/
+  unit/           Vitest unit tests
+  e2e/            Playwright end-to-end tests
+```
 
-Env vars are validated at startup via `src/config/config.ts` — see [architecture.md](src/docs/architecture.md#config).
-
----
-
-## Docs
-
-| File | Contents |
-|------|----------|
-| [`src/docs/architecture.md`](src/docs/architecture.md) | Layer diagram, data flow, provider order, singletons |
-| [`src/docs/conventions.md`](src/docs/conventions.md) | Naming, file structure, component/hook/service patterns |
-
----
-
-## Tech notes
-
-- **React Compiler** enabled — auto-memoises. Avoid manual `useMemo`/`useCallback` unless profiling shows need.
-- **TanStack Router** uses `autoCodeSplitting: true` — routes lazy-loaded automatically.
-- **Tailwind CSS 4** — no config file; customise via CSS variables in `src/styles/`.
-- **Biome** handles formatting + fast linting; ESLint adds React-specific rules on top.
-- **shadcn/ui** components land in `src/components/ui/` via CLI — do not move them.
+See `src/docs/architecture.md` for layer diagram and `src/docs/conventions.md` for naming conventions.
