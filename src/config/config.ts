@@ -1,37 +1,20 @@
-import { z } from "zod";
+import { z } from "zod"
 
-const emptyToUndefined = (value: unknown) =>
-	typeof value === "string" && value.trim() === "" ? undefined : value;
+const configSchema = z.object({
+	NEXT_PUBLIC_API_URL: z.string().default("/api"),
+	OPENAI_API_KEY: z.string().optional(),
+	DATABASE_URL: z.string().optional(),
+	AUTH_SECRET: z.string().optional(),
+	AUTH_GITHUB_ID: z.string().optional(),
+	AUTH_GITHUB_SECRET: z.string().optional(),
+	FLAGS_SECRET: z.string().optional(),
+})
 
-const envSchema = z.object({
-	VITE_API_URL: z.preprocess(
-		emptyToUndefined,
-		z.string().min(1, "must not be empty").default("/api"),
-	),
-	VITE_OPENAI_API_KEY: z.preprocess(
-		emptyToUndefined,
-		z.string().min(1).optional(),
-	),
-});
+const parsed = configSchema.safeParse(process.env)
 
-const parseEnv = (env: Record<string, unknown>) => {
-	const result = envSchema.safeParse(env);
+if (!parsed.success) {
+	console.error("Invalid environment variables:", parsed.error.flatten().fieldErrors)
+	throw new Error("Invalid environment variables")
+}
 
-	if (!result.success) {
-		const formatted = result.error.flatten().fieldErrors;
-		const message = Object.entries(formatted)
-			.map(([key, errors]) => `${key}: ${errors?.join(", ")}`)
-			.join("\n");
-
-		throw new Error(`Invalid environment variables:\n${message}`);
-	}
-
-	return result.data;
-};
-
-const env = parseEnv(import.meta.env);
-
-export type Env = z.output<typeof envSchema>;
-
-export const API_URL = env.VITE_API_URL;
-export const OPENAI_API_KEY = env.VITE_OPENAI_API_KEY;
+export const config = parsed.data
