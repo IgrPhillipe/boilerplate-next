@@ -1,5 +1,5 @@
-import { Hero } from "@features/home";
+import { HomePage } from "@features/home";
 
-export default function HomePage() {
-	return <Hero />;
-}
+const Page = () => <HomePage />;
+
+export default Page;

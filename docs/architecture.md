@@ -1,11 +1,15 @@
 # Architecture
 
-## Layer Diagram
+Overview of the architectural decisions for this boilerplate.
+
+---
+
+## Layers
 
 ```
 app/                  — Next.js pages, layouts, API routes (App Router)
 ↓
-src/providers/        — Global React providers (tRPC, ReactQuery, etc.)
+src/providers/        — Global React providers (tRPC, React Query, etc.)
 ↓
 src/features/         — Domain-driven feature modules
 ↓
@@ -26,87 +30,167 @@ Route groups: `app/(app)/` for main pages, `app/(auth)/` for auth flows.
 
 Imports use `@` path aliases — see `docs/conventions.md`.
 
-## Feature Scaffold
+---
 
-Every feature under `src/features/<name>/` **must** contain all 6 folders. Empty `index.ts` if unused:
+## Routing (App Router)
+
+- Pages and layouts live in `app/`
+- Thin route files import page components from `@features/<name>`
+- API routes in `app/api/` (tRPC, next-auth)
 
 ```
-src/features/<name>/
-  components/         — UI components (folder-per-unit pattern)
-  pages/              — Page components (folder-per-unit pattern)
-  hooks/              — Feature-local hooks (folder-per-unit pattern)
-  store/              — Zustand slices
-  schemas/            — Zod schemas
-  types/              — TypeScript types
-  index.ts            — barrel re-export
+app/
+├── layout.tsx
+├── (app)/
+│   └── page.tsx        # imports HomePage from @features/home
+├── (auth)/
+│   ├── sign-in/page.tsx
+│   └── sign-up/page.tsx
+└── api/
+    ├── auth/[...nextauth]/route.ts
+    └── trpc/[trpc]/route.ts
 ```
+
+---
+
+## Features
+
+Domain-driven organization. Each feature is self-contained and exposes only via `index.ts`.
+
+```
+features/
+├── shared/
+│   ├── components/
+│   ├── hooks/       # folder-per-unit (useLocalStorage/, useZodForm/)
+│   ├── schemas/
+│   ├── store/
+│   ├── types/
+│   └── index.ts
+└── <feature>/
+    ├── pages/
+    ├── components/
+    ├── hooks/
+    ├── schemas/
+    ├── store/
+    ├── types/
+    └── index.ts
+```
+
+Rules:
+- All 6 subfolders + `index.ts` are mandatory in every feature scaffold
+- Imports between features always via barrel: `@features/home` ✅, `@features/home/components/Hero` ❌
+- `features/shared` contains no business logic — only reusable utilities
+
+---
+
+## Services
+
+API access layer for external REST calls. Each entity gets its own folder.
+
+```
+services/<entity>/
+├── index.ts
+├── requests.ts
+├── query-keys.ts
+├── types.ts
+└── hooks/
+    ├── queries/
+    └── mutations/
+```
+
+Use services for external REST API calls. Use tRPC for internal fullstack type-safe calls.
+
+---
+
+## Server
+
+Server-only code in `src/server/`:
+
+- `trpc/` — routers, context, app router
+- `db/` — Prisma client and schema
+- `auth/` — next-auth configuration
+
+Never import `src/server/` from client components.
+
+---
+
+## tRPC
+
+Add routers in `src/server/trpc/routers/`. Register in `appRouter` in `routers/app.ts`.  
+Access client-side via `trpc.<router>.<procedure>`.
+
+---
 
 ## Providers
-
-`src/providers/` holds all global React providers. Each provider follows the folder-per-unit pattern:
 
 ```
 src/providers/
   <ProviderName>/
-    <ProviderName>.tsx  — implementation
-    index.ts            — re-exports the named export
+    <ProviderName>.tsx
+    index.ts
   Providers/
     Providers.tsx       — composes all providers
     index.ts
-  index.ts              — barrel
+  index.ts
 ```
 
-## Tests
+---
 
-All tests live inside `src/tests/`, mirroring the `src/` directory structure:
+## State
 
+| Type | Tool | Location |
+|------|------|----------|
+| Server / cache | TanStack Query / tRPC | `services/<entity>/hooks/` or `trpc.*` |
+| Global client-side | Zustand (`useAppStore`) | `features/shared/store/` |
+| Feature-scoped global | Zustand slice | `features/<feature>/store/` |
+| Local component | `useState` | inline |
+| Local persisted | `useLocalStorage` | `features/shared/hooks/` |
+
+---
+
+## Lib (Singletons)
+
+| File | Exports | Usage |
+|------|---------|-------|
+| `lib/http.ts` | `http` (ky) | HTTP client |
+| `lib/query-client.ts` | `queryClient` | TanStack Query instance |
+| `lib/trpc.ts` | `trpc` | tRPC React client |
+| `lib/ai.ts` | `openai` | OpenAI via Vercel AI SDK |
+| `lib/flags.ts` | flags helpers | Vercel feature flags |
+| `lib/utils.ts` | `cn` | Tailwind class merge |
+
+---
+
+## Config
+
+Environment variables validated in `src/config/config.ts` with Zod.  
+Exported as named constants via `@config`.
+
+```typescript
+import { API_URL, OPENAI_API_KEY, type Env } from "@config"
 ```
-src/tests/
-  unit/               — Vitest unit tests (mirrors src/ paths)
-  e2e/                — Playwright e2e tests
-```
 
-## State Management
+Server-only vars (`DATABASE_URL`, `AUTH_*`) validated in the same schema but consumed only in `src/server/`.
 
-- **Server/cache:** TanStack Query via hooks in `src/services/<feature>/hooks/queries/` and `hooks/mutations/`
-- **tRPC:** use `trpc.<router>.<procedure>.useQuery()` for fullstack type-safe calls
-- **Global client:** Zustand `useAppStore` in `src/features/shared/store`
-- **Local:** `useState`
-- **Persisted:** `useLocalStorage` hook
-
-## Services Pattern
-
-Each feature service under `src/services/<feature>/` exports:
-
-- `types.ts` — request/response interfaces
-- `query-keys.ts` — typed key factories
-- `requests.ts` — pure ky HTTP functions (no React, no hooks)
-- `hooks/` — nested hook structure:
-  ```
-  hooks/
-    queries/
-      <useHookName>/
-        <useHookName>.ts  — implementation
-        index.ts          — re-export
-      index.ts            — barrel for all queries
-    mutations/
-      <useHookName>/
-        <useHookName>.ts  — implementation
-        index.ts          — re-export
-      index.ts            — barrel for all mutations
-    index.ts              — barrel for all hooks
-  ```
-- `index.ts` — barrel re-export
-
-Use services for external REST API calls. Use tRPC for internal fullstack type-safe calls.
-
-## tRPC Pattern
-
-Add routers in `src/server/trpc/routers/`. Register in `appRouter` in `routers/app.ts`.
-Access client-side via `trpc.<router>.<procedure>`.
+---
 
 ## RSC vs Client Components
 
 - Default: Server Component (no `"use client"`)
 - Add `"use client"` only when: hooks, event handlers, browser APIs, Zustand, TanStack Query hooks
 - Never import from `src/server/` in client components
+
+---
+
+## Tests
+
+```
+src/tests/
+├── unit/
+│   ├── lib/
+│   └── features/
+└── e2e/
+    └── features/
+```
+
+No test files alongside source files — `src/tests/` is the single test root.

@@ -1,23 +1,12 @@
 # boilerplate-next
 
-Next.js 15 fullstack boilerplate with App Router, tRPC, Prisma, and next-auth.
+Next.js 15 fullstack boilerplate. Opinionated stack, conventions documented, ready to extend.
 
-## Tech Stack
+**Stack:** Next.js 15 · React 19 · TypeScript 6 · tRPC · TanStack Query 5 · Prisma · next-auth · Zustand · Zod · React Hook Form · ky · Tailwind CSS 4 · shadcn/ui · Vercel AI SDK
 
-- **Framework:** Next.js 15 (App Router, RSC, PPR)
-- **React:** React 19 + React Compiler
-- **Styling:** Tailwind CSS 4 + shadcn/ui
-- **API:** tRPC v11 + TanStack Query 5
-- **Database:** Prisma 6 + PostgreSQL
-- **Auth:** next-auth v5
-- **State:** Zustand 5
-- **Forms:** React Hook Form + Zod 4
-- **HTTP:** ky 2
-- **AI:** Vercel AI SDK
-- **Testing:** Vitest + Playwright
-- **Lint/Format:** Biome + ESLint
+---
 
-## Getting Started
+## Getting started
 
 ```bash
 cp .env.example .env
@@ -26,17 +15,45 @@ cp .env.example .env
 pnpm install
 pnpm db:generate
 pnpm db:migrate
-pnpm dev
+pnpm dev        # http://localhost:3000
+pnpm build
+pnpm lint       # biome + eslint (next lint)
 ```
 
-## Project Structure
+Copy `.env.example` to `.env` and set:
+
+| Variable | Required | Description |
+|----------|----------|-------------|
+| `DATABASE_URL` | Yes | PostgreSQL connection string |
+| `AUTH_SECRET` | Yes | next-auth secret |
+| `AUTH_GITHUB_ID` | Yes | GitHub OAuth client ID |
+| `AUTH_GITHUB_SECRET` | Yes | GitHub OAuth client secret |
+| `NEXT_PUBLIC_API_URL` | No (default: `/api`) | API base URL |
+| `OPENAI_API_KEY` | If using AI | OpenAI key for Vercel AI SDK |
+
+Env vars are validated at startup via `src/config/config.ts` — see [architecture.md](docs/architecture.md).
+
+---
+
+## Docs
+
+| File | Contents |
+|------|----------|
+| [`docs/architecture.md`](docs/architecture.md) | Layer diagram, data flow, server/tRPC, RSC rules |
+| [`docs/conventions.md`](docs/conventions.md) | Naming, file structure, component/hook/service patterns |
+
+**Layout:** `app/` (routing) · `src/features/` (domains) · `src/services/` (API) · `src/server/` (tRPC, Prisma, auth) · `src/providers/` (`<Providers>` in root layout) · `src/tests/` (unit + e2e)
+
+---
+
+## Project structure
 
 ```
 app/                Next.js App Router (pages, layouts, API routes)
 src/
   providers/        Global React providers (tRPC, React Query, etc.)
   features/         Domain-driven feature modules
-  services/         Client API layer (per feature)
+  services/         Client API layer (per entity)
   server/           Server-only (tRPC, Prisma, next-auth)
   lib/              Singletons (http, queryClient, trpc, ai, flags)
   config/           Validated env vars
@@ -47,4 +64,11 @@ src/
     e2e/            Playwright end-to-end tests
 ```
 
-See `docs/architecture.md` for layer diagram and `docs/conventions.md` for naming conventions.
+---
+
+## Tech notes
+
+- **React Compiler** enabled — auto-memoises. Avoid manual `useMemo`/`useCallback` unless profiling shows need.
+- **Tailwind CSS 4** — no config file; customise via CSS variables in `src/styles/`.
+- **Biome** handles formatting + fast linting; ESLint adds Next.js and React-specific rules on top.
+- **shadcn/ui** components land in `src/components/ui/` via CLI — do not move them.

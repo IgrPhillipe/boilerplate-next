@@ -3,7 +3,7 @@
 	"vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
 	"files": {
 		"ignoreUnknown": false,
-		"includes": ["**", "!src/routeTree.gen.ts", "!.next/**", "!node_modules/**"]
+		"includes": ["**", "!src/routeTree.gen.ts", "!node_modules/**", "!.next/**"]
 	},
 	"formatter": { "enabled": true, "indentStyle": "tab" },
 	"linter": {
@@ -12,6 +12,17 @@
 		"includes": ["**", "!dist"]
 	},
 	"javascript": { "formatter": { "quoteStyle": "double" } },
+	"plugins": [
+		{
+			"path": "./biome/plugins/prefer-const-arrow.grit",
+			"includes": [
+				"src/**/*.{ts,tsx}",
+				"!src/routeTree.gen.ts",
+				"!src/components/ui/**",
+				"!src/lib/utils.ts"
+			]
+		}
+	],
 	"css": {
 		"parser": {
 			"tailwindDirectives": true
@@ -304,25 +315,22 @@
 			},
 			"linter": {
 				"rules": {
-					"complexity": { "useArrowFunction": "error" },
 					"correctness": {
 						"noUnusedImports": "error",
 						"noUnusedVariables": "warn"
 					},
+					"complexity": { "useArrowFunction": "error" },
 					"style": { "useConsistentArrowReturn": "error" }
 				}
 			}
-		}
-	],
-	"plugins": [
+		},
 		{
-			"path": "./biome/plugins/prefer-const-arrow.grit",
-			"includes": [
-				"src/**/*.{ts,tsx}",
-				"!src/routeTree.gen.ts",
-				"!src/components/ui/**",
-				"!src/lib/utils.ts"
-			]
+			"includes": ["src/components/ui/**", "src/lib/utils.ts"],
+			"linter": {
+				"rules": {
+					"complexity": { "useArrowFunction": "off" }
+				}
+			}
 		}
 	],
 	"assist": {

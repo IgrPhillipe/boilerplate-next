@@ -7,7 +7,7 @@ export default defineConfig({
 		environment: "jsdom",
 		globals: true,
 		setupFiles: ["./vitest.setup.ts"],
-		include: ["src/tests/unit/**/*.test.ts", "src/tests/unit/**/*.test.tsx"],
+		include: ["src/tests/unit/**/*.{test,spec}.{ts,tsx}"],
 		coverage: {
 			provider: "v8",
 			reportsDirectory: "./test-artifacts/coverage",
@@ -24,6 +24,8 @@ export default defineConfig({
 			"@services": resolve(__dirname, "src/services"),
 			"@server": resolve(__dirname, "src/server"),
 			"@providers": resolve(__dirname, "src/providers"),
+			"@styles": resolve(__dirname, "src/styles"),
+			"@assets": resolve(__dirname, "src/assets"),
 		},
 	},
 });

@@ -1,6 +1,6 @@
 {
 	"compilerOptions": {
-		"target": "ES2022",
+		"target": "ES2023",
 		"lib": ["dom", "dom.iterable", "esnext"],
 		"allowJs": false,
 		"skipLibCheck": true,
@@ -28,7 +28,10 @@
 			"@config/*": ["./src/config/*"],
 			"@lib/*": ["./src/lib/*"],
 			"@services/*": ["./src/services/*"],
-			"@server/*": ["./src/server/*"]
+			"@server/*": ["./src/server/*"],
+			"@providers/*": ["./src/providers/*"],
+			"@styles/*": ["./src/styles/*"],
+			"@assets/*": ["./src/assets/*"]
 		}
 	},
 	"include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],

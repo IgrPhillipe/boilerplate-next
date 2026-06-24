@@ -1,18 +1,50 @@
 # Conventions
 
+Patterns to ensure consistency across contributors.
+
+Stack: React 19 + Next.js 15 + TanStack Query + tRPC + Zustand + Zod + react-hook-form + ky + Tailwind CSS 4 + shadcn/ui
+
+---
+
+## Folder Structure
+
+```
+app/                        # Next.js App Router (pages, layouts, API routes)
+src/
+├── components/
+│   └── ui/                 # shadcn/Radix primitives — kebab-case, no own folder
+│   └── <ComponentName>/    # shared components — PascalCase folder + barrel
+├── config/                 # validated env vars (config.ts)
+├── features/
+│   ├── shared/             # cross-feature utilities (hooks, schemas, store, types)
+│   └── <feature>/          # mandatory scaffold (see Feature Scaffold below)
+├── lib/                    # http.ts, query-client.ts, trpc.ts, ai.ts, utils.ts
+├── providers/              # global React providers composed into <Providers>
+├── server/                 # server-only: tRPC, Prisma, next-auth
+├── services/               # API requests + hooks, organized per entity
+├── styles/                 # index.css + CSS variables
+└── tests/                  # mirrors src structure (unit/ + e2e/)
+```
+
+Project docs live in `docs/` at the repository root.
+
+---
+
 ## Naming
 
 | Context | Pattern | Example |
 |---------|---------|---------|
-| Components/Pages | PascalCase | `HeroSection`, `UserCard` |
+| Components / Pages | PascalCase | `FleetListPage`, `DataTable` |
 | Next.js page files | `page.tsx` | `app/(app)/dashboard/page.tsx` |
-| Hooks | `use<Action><Entity>` | `useGetUsers`, `useCreateUser` |
+| Hooks | `use<Action><Entity>` | `useGetUsers`, `useZodForm` |
 | API requests | camelCase verb+noun | `getUsers`, `createUser` |
 | Variables | camelCase | `pageCount`, `isLoading` |
-| Constants | UPPER_SNAKE_CASE | `PAGE_SIZE` |
-| Schema files | kebab-case + `-schema.ts` | `user-schema.ts` |
+| Constants | UPPER_SNAKE_CASE | `PAGE_SIZE`, `API_URL` |
+| Schema files | kebab-case + `-schema.ts` | `vehicle-schema.ts` |
 | Service files | kebab-case | `query-keys.ts`, `requests.ts` |
 | UI components | kebab-case (shadcn) | `button.tsx` |
+
+---
 
 ## Folder Pattern
 
@@ -24,31 +56,116 @@ UnitName/
   index.ts       ← re-exports the named export
 ```
 
-Applies in every context:
-
 | Location | Example |
 |----------|---------|
 | `features/<name>/components/` | `Hero/Hero.tsx` + `Hero/index.ts` |
 | `features/<name>/pages/` | `HomePage/HomePage.tsx` + `HomePage/index.ts` |
 | `features/<name>/hooks/` | `useCounter/useCounter.ts` + `useCounter/index.ts` |
+| `features/shared/hooks/` | `useLocalStorage/useLocalStorage.ts` + `useLocalStorage/index.ts` |
 | `services/<name>/hooks/queries/` | `useGetUser/useGetUser.ts` + `useGetUser/index.ts` |
-| `services/<name>/hooks/mutations/` | `useCreateUser/useCreateUser.ts` + `useCreateUser/index.ts` |
 | `providers/` | `QueryProvider/QueryProvider.tsx` + `QueryProvider/index.ts` |
+
+---
 
 ## Feature Scaffold
 
 Every feature **must** contain all 6 folders. Create empty `index.ts` if unused:
 
 ```
-src/features/<name>/
-  components/   — UI components
-  pages/        — Page components
-  hooks/        — Feature-local hooks
-  store/        — Zustand slices
-  schemas/      — Zod schemas
-  types/        — TypeScript types
-  index.ts      — barrel re-export
+features/<feature>/
+├── pages/
+│   ├── <PageName>/
+│   │   ├── <PageName>.tsx
+│   │   └── index.ts
+│   └── index.ts
+├── components/
+│   └── <ComponentName>/
+│       ├── <ComponentName>.tsx
+│       └── index.ts
+├── hooks/
+│   └── <HookName>/
+│       ├── <HookName>.ts
+│       └── index.ts
+├── schemas/
+│   └── index.ts
+├── types/
+│   └── index.ts
+├── store/
+│   └── index.ts
+└── index.ts
 ```
+
+Barrel in `features/<name>/index.ts`:
+
+```typescript
+export * from "./components";
+export * from "./pages";
+export * from "./hooks";
+export * from "./schemas";
+export * from "./store";
+export * from "./types";
+```
+
+---
+
+## Path Aliases
+
+Always use aliases — never relative paths between distinct modules.
+
+| Alias | Resolves to |
+|-------|-------------|
+| `@/*` | `src/*` |
+| `@components/*` | `src/components/*` |
+| `@features/*` | `src/features/*` |
+| `@config`, `@config/*` | `src/config` |
+| `@lib/*` | `src/lib/*` |
+| `@services/*` | `src/services/*` |
+| `@providers/*` | `src/providers/*` |
+| `@styles/*` | `src/styles/*` |
+| `@assets/*` | `src/assets/*` |
+| `@server/*` | `src/server/*` |
+
+---
+
+## Rules
+
+- Never use relative paths — always use `@` aliases
+- Never import internals of a feature: `@features/home` ✅, `@features/home/components/Hero` ❌
+- `services/requests.ts` must be pure functions (no React hooks)
+- `"use client"` only where strictly needed (hooks, event handlers, browser APIs)
+- Forms: always `useZodForm` — never bare `useForm`
+- Types inferred from Zod schemas: `z.infer<typeof schema>`
+- Server-only code lives in `src/server/` — never import in client components
+- Arrow functions only — no `function` declarations (exceptions: Next.js page/layout exports; shadcn/ui primitives in `src/components/ui/` and `src/lib/utils.ts`)
+- Tests live in `src/tests/` mirroring `src/` (`unit/` for Vitest, `e2e/` for Playwright)
+- Global React providers go in `src/providers/`, each following the folder-per-unit pattern
+- Prefer object params when a function has 2+ arguments
+
+---
+
+## Hooks
+
+### Feature hooks (`features/<feature>/hooks/`)
+
+UI/logic only — no API calls.
+
+### Shared hooks (`features/shared/hooks/`)
+
+Folder-per-unit, same as all other hooks. Re-exported via `@features/shared`.
+
+### API hooks (`services/<entity>/hooks/`)
+
+| Operation | Folder | Pattern | Example |
+|-----------|--------|---------|---------|
+| Fetch list | `queries/` | `useGet<Entities>` | `useGetUsers` |
+| Fetch by id | `queries/` | `useGet<Entity>` | `useGetUser` |
+| Create | `mutations/` | `useCreate<Entity>` | `useCreateUser` |
+| Update | `mutations/` | `useUpdate<Entity>` | `useUpdateUser` |
+| Delete | `mutations/` | `useDelete<Entity>` | `useDeleteUser` |
+
+Use tRPC hooks (`trpc.<router>.<procedure>`) for internal fullstack type-safe calls.
+
+---
 
 ## Services Hooks Structure
 
@@ -58,40 +175,82 @@ src/services/<name>/hooks/
     <useHookName>/
       <useHookName>.ts
       index.ts
-    index.ts          ← barrel for all queries
+    index.ts
   mutations/
     <useHookName>/
       <useHookName>.ts
       index.ts
-    index.ts          ← barrel for all mutations
-  index.ts            ← barrel for all hooks
+    index.ts
+  index.ts
 ```
 
-## Path Aliases
+---
 
-Always use `@` aliases — never relative paths (`../`):
+## State
 
-| Alias | Maps to |
-|-------|---------|
-| `@/*` | `src/*` |
-| `@components/*` | `src/components/*` |
-| `@features/*` | `src/features/*` |
-| `@config`, `@config/*` | `src/config` |
-| `@lib/*` | `src/lib/*` |
-| `@services/*` | `src/services/*` |
-| `@server/*` | `src/server/*` |
+| Type | Tool | Location |
+|------|------|----------|
+| Server (cache) | TanStack Query / tRPC | `services/<entity>/hooks/` or `trpc.*` |
+| Global client | Zustand `useAppStore` | `features/shared/store/` |
+| Feature-scoped global | Zustand slice | `features/<feature>/store/` |
+| Local simple | `useState` | inline in component |
+| Local persisted | `useLocalStorage` from `@features/shared` | inline or dedicated hook |
 
-Examples: `@/providers`, `@features/home`, `@services/users/requests`
+---
 
-## Rules
+## HTTP Client
 
-- Never use relative paths — always use `@` aliases (see table above)
-- Never import internals of a feature: `@features/home` ✅, `@features/home/components/Hero` ❌
-- `services/requests.ts` must be pure functions (no React hooks)
-- `"use client"` only where strictly needed (hooks, event handlers, browser APIs)
-- Forms: always `useZodForm` — never bare `useForm`
-- Types inferred from Zod schemas: `z.infer<typeof schema>`
-- Server-only code lives in `src/server/` — never import in client components
-- Arrow functions only — no `function` declarations (exceptions: Next.js page/layout exports; shadcn/ui primitives in `src/components/ui/` and `src/lib/utils.ts`)
-- Tests live in `src/tests/` mirroring the `src/` directory structure (`unit/` for Vitest, `e2e/` for Playwright)
-- Global React providers go in `src/providers/`, each following the folder-per-unit pattern
+`http` instance exported from `@lib/http` (ky). Never import ky directly.
+
+---
+
+## Tests
+
+```
+src/tests/
+├── unit/
+│   ├── lib/
+│   │   └── utils.test.ts
+│   └── features/
+│       └── shared/
+│           └── hooks/
+│               └── useLocalStorage.test.ts
+└── e2e/
+    └── features/
+        └── home/
+            └── home.e2e.ts
+```
+
+| Rule | Detail |
+|------|--------|
+| Location | `src/tests/<mirrors-src-path>/` |
+| File naming | `<name>.test.ts` or `<name>.spec.ts` |
+| Imports | always via aliases — never relative |
+| Runner | Vitest (`pnpm test`) |
+
+---
+
+## Environment Variables
+
+Validated in `src/config/config.ts` with Zod. Import via `@config` — never `process.env` directly in client code.
+
+```typescript
+import { API_URL, OPENAI_API_KEY, type Env } from "@config"
+```
+
+| Constant | Env var | Usage |
+|----------|---------|-------|
+| `API_URL` | `NEXT_PUBLIC_API_URL` | API base URL (default: `/api`) |
+| `OPENAI_API_KEY` | `OPENAI_API_KEY` | OpenAI key (Vercel AI SDK) |
+
+Server-only vars (`DATABASE_URL`, `AUTH_*`, etc.) are validated in the same schema but consumed only in `src/server/`.
+
+---
+
+## Framework-specific (Next.js)
+
+- **Routing:** App Router in `app/`; route groups `(app)/`, `(auth)/`
+- **Pages:** thin `app/**/page.tsx` files import from `@features/<name>`
+- **RSC:** default Server Component; add `"use client"` only for hooks, events, browser APIs, Zustand, TanStack Query
+- **Server:** tRPC routers in `src/server/trpc/routers/`; Prisma in `src/server/db/`
+- **ESLint exceptions:** `func-style` off for `src/components/ui/**`, `src/lib/utils.ts`, `app/**/page.tsx`, `app/**/layout.tsx`
