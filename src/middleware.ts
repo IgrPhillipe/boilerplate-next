@@ -1,7 +1,10 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
+import NextAuth from "next-auth";
 
-import { auth } from "@/server/auth";
+import { authConfig } from "@/server/auth/config";
+
+const { auth } = NextAuth(authConfig);
 
 const protectedRoutes = ["/dashboard"];
 
