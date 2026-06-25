@@ -14,5 +14,8 @@ export const userHandlers = [
 	http.patch(url(e.update(":id")), ({ params }) =>
 		HttpResponse.json(makeUser({ id: params.id as string })),
 	),
-	http.delete(url(e.delete(":id")), () => new HttpResponse(null, { status: 204 })),
+	http.delete(
+		url(e.delete(":id")),
+		() => new HttpResponse(null, { status: 204 }),
+	),
 ];
