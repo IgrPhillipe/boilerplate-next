@@ -35,6 +35,20 @@ Env vars are validated at startup via `src/config/config.ts` — see [architectu
 
 ---
 
+## Database
+
+A local PostgreSQL instance is provided via Docker Compose ([`docker-compose.yml`](docker-compose.yml)), preconfigured to match the default `DATABASE_URL`.
+
+```bash
+pnpm db:up        # start dockerized Postgres (detached)
+pnpm db:migrate   # apply the Prisma schema
+pnpm db:down      # stop the container
+```
+
+Data persists across restarts in the `postgres-data` named volume.
+
+---
+
 ## Docs
 
 | File | Contents |

@@ -1,7 +1,7 @@
 import type { NextAuthConfig } from "next-auth";
 import GitHub from "next-auth/providers/github";
 
-export const authConfig: NextAuthConfig = {
+export const authConfig = {
 	providers: [
 		GitHub({
 			clientId: process.env.AUTH_GITHUB_ID,
@@ -14,4 +14,4 @@ export const authConfig: NextAuthConfig = {
 			user: { ...session.user, id: user.id },
 		}),
 	},
-};
+} satisfies NextAuthConfig;
