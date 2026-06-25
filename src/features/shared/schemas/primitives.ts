@@ -9,6 +9,7 @@ import {
 	REQUIRED_CPF_CNPJ,
 	REQUIRED_EMAIL,
 	REQUIRED_ERROR,
+	REQUIRED_NUMBER,
 	REQUIRED_PHONE,
 	REQUIRED_RG,
 	REQUIRED_URL,
@@ -82,3 +83,20 @@ export const phoneSchema = z
 		},
 		{ error: REQUIRED_PHONE },
 	);
+
+export const dateFieldSchema = z.date({ error: REQUIRED_ERROR });
+
+export const numberFieldSchema = z.number({ error: REQUIRED_ERROR });
+
+export const integerFieldSchema = z
+	.number({ error: REQUIRED_ERROR })
+	.int({ error: REQUIRED_NUMBER });
+
+export const optionalNumberFieldSchema = z
+	.number({ error: REQUIRED_ERROR })
+	.optional();
+
+export const optionalIntegerFieldSchema = z
+	.number({ error: REQUIRED_ERROR })
+	.int({ error: REQUIRED_NUMBER })
+	.optional();
