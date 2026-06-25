@@ -1,4 +1,4 @@
-import type { ApiResponse, PaginatedData } from "@features/shared";
+import type { ApiResponse } from "@features/shared";
 import { http } from "@lib/http";
 
 import type {
@@ -11,7 +11,7 @@ import type {
 export const getUsers = (params?: ListUsersParams) =>
 	http
 		.get("users", { searchParams: params as Record<string, string> })
-		.json<ApiResponse<PaginatedData<User>>>();
+		.json<ApiResponse<User[]>>();
 
 export const getUser = (id: string) =>
 	http.get(`users/${id}`).json<ApiResponse<User>>();
