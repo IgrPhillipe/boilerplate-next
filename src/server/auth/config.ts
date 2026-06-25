@@ -8,10 +8,11 @@ export const authConfig = {
 			clientSecret: process.env.AUTH_GITHUB_SECRET,
 		}),
 	],
+	session: { strategy: "jwt" },
 	callbacks: {
-		session: ({ session, user }) => ({
+		session: ({ session, token }) => ({
 			...session,
-			user: { ...session.user, id: user.id },
+			user: { ...session.user, id: token.sub as string },
 		}),
 	},
 } satisfies NextAuthConfig;
