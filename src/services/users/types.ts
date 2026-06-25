@@ -1,10 +1,6 @@
-export interface User {
-	id: string;
-	name: string | null;
-	email: string;
-	image: string | null;
-	createdAt: string;
-}
+import type { User } from "./schemas";
+
+export type { User };
 
 export interface CreateUserInput {
 	name: string;
