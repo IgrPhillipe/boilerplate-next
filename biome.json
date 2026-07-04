@@ -1,17 +1,44 @@
 {
 	"$schema": "https://biomejs.dev/schemas/2.5.1/schema.json",
-	"vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
+	"vcs": {
+		"enabled": true,
+		"clientKind": "git",
+		"useIgnoreFile": true
+	},
 	"files": {
 		"ignoreUnknown": false,
-		"includes": ["**", "!src/routeTree.gen.ts", "!node_modules/**", "!.next/**"]
+		"includes": [
+			"**",
+			"!src/routeTree.gen.ts",
+			"!node_modules/**",
+			"!.next/**",
+			"!.claude/**",
+			"!.cursor/**",
+			"!.agents/**"
+		]
 	},
-	"formatter": { "enabled": true, "indentStyle": "tab" },
+	"formatter": {
+		"enabled": true,
+		"indentStyle": "tab"
+	},
 	"linter": {
 		"enabled": true,
-		"rules": { "preset": "none" },
-		"includes": ["**", "!dist"]
+		"rules": {
+			"preset": "none"
+		},
+		"includes": [
+			"**",
+			"!dist",
+			"!.claude/**",
+			"!.cursor/**",
+			"!.agents/**"
+		]
 	},
-	"javascript": { "formatter": { "quoteStyle": "double" } },
+	"javascript": {
+		"formatter": {
+			"quoteStyle": "double"
+		}
+	},
 	"plugins": [
 		{
 			"path": "./biome/plugins/prefer-const-arrow.grit",
@@ -30,7 +57,9 @@
 	},
 	"overrides": [
 		{
-			"includes": ["**/*.{ts,tsx}"],
+			"includes": [
+				"**/*.{ts,tsx}"
+			],
 			"linter": {
 				"rules": {
 					"complexity": {
@@ -65,7 +94,9 @@
 						"useValidTypeof": "error",
 						"useYield": "error"
 					},
-					"style": { "useErrorCause": "error" },
+					"style": {
+						"useErrorCause": "error"
+					},
 					"suspicious": {
 						"noAsyncPromiseExecutor": "error",
 						"noCatchAssign": "error",
@@ -99,7 +130,14 @@
 				}
 			}
 		},
-		{ "includes": ["**/*.{ts,tsx}"], "javascript": { "globals": [] } },
+		{
+			"includes": [
+				"**/*.{ts,tsx}"
+			],
+			"javascript": {
+				"globals": []
+			}
+		},
 		{
 			"includes": [
 				"**/*.{ts,tsx}",
@@ -113,7 +151,9 @@
 			],
 			"linter": {
 				"rules": {
-					"complexity": { "noArguments": "error" },
+					"complexity": {
+						"noArguments": "error"
+					},
 					"correctness": {
 						"noConstAssign": "off",
 						"noGlobalObjectCalls": "off",
@@ -124,7 +164,10 @@
 						"noUnreachable": "off",
 						"noUnreachableSuper": "off"
 					},
-					"style": { "useConst": "error", "useSpreadOverApply": "error" },
+					"style": {
+						"useConst": "error",
+						"useSpreadOverApply": "error"
+					},
 					"suspicious": {
 						"noClassAssign": "off",
 						"noDuplicateClassMembers": "off",
@@ -142,11 +185,17 @@
 			}
 		},
 		{
-			"includes": ["**/*.{ts,tsx}"],
+			"includes": [
+				"**/*.{ts,tsx}"
+			],
 			"linter": {
 				"rules": {
-					"complexity": { "noUselessTypeConstraint": "error" },
-					"correctness": { "noUnusedVariables": "error" },
+					"complexity": {
+						"noUselessTypeConstraint": "error"
+					},
+					"correctness": {
+						"noUnusedVariables": "error"
+					},
 					"style": {
 						"noCommonJs": "error",
 						"noNamespace": "error",
@@ -167,7 +216,9 @@
 			}
 		},
 		{
-			"includes": ["**/*.{ts,tsx}"],
+			"includes": [
+				"**/*.{ts,tsx}"
+			],
 			"linter": {
 				"rules": {
 					"correctness": {
@@ -177,13 +228,30 @@
 				}
 			}
 		},
-		{ "includes": ["**/*.{ts,tsx}"], "linter": { "rules": {} } },
 		{
-			"includes": ["**/*.{ts,tsx}"],
-			"linter": { "rules": { "style": { "useBlockStatements": "off" } } }
+			"includes": [
+				"**/*.{ts,tsx}"
+			],
+			"linter": {
+				"rules": {}
+			}
 		},
 		{
-			"includes": ["**/*.{ts,tsx}"],
+			"includes": [
+				"**/*.{ts,tsx}"
+			],
+			"linter": {
+				"rules": {
+					"style": {
+						"useBlockStatements": "off"
+					}
+				}
+			}
+		},
+		{
+			"includes": [
+				"**/*.{ts,tsx}"
+			],
 			"javascript": {
 				"globals": [
 					"onanimationend",
@@ -319,16 +387,25 @@
 						"noUnusedImports": "error",
 						"noUnusedVariables": "warn"
 					},
-					"complexity": { "useArrowFunction": "error" },
-					"style": { "useConsistentArrowReturn": "error" }
+					"complexity": {
+						"useArrowFunction": "error"
+					},
+					"style": {
+						"useConsistentArrowReturn": "error"
+					}
 				}
 			}
 		},
 		{
-			"includes": ["src/components/ui/**", "src/lib/utils.ts"],
+			"includes": [
+				"src/components/ui/**",
+				"src/lib/utils.ts"
+			],
 			"linter": {
 				"rules": {
-					"complexity": { "useArrowFunction": "off" }
+					"complexity": {
+						"useArrowFunction": "off"
+					}
 				}
 			}
 		}
@@ -341,7 +418,10 @@
 					"level": "on",
 					"options": {
 						"groups": [
-							[":BUN:", ":NODE:"],
+							[
+								":BUN:",
+								":NODE:"
+							],
 							":BLANK_LINE:",
 							":PACKAGE:",
 							":BLANK_LINE:",
