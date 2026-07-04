@@ -26,13 +26,7 @@
 		"rules": {
 			"preset": "none"
 		},
-		"includes": [
-			"**",
-			"!dist",
-			"!.claude/**",
-			"!.cursor/**",
-			"!.agents/**"
-		]
+		"includes": ["**", "!dist", "!.claude/**", "!.cursor/**", "!.agents/**"]
 	},
 	"javascript": {
 		"formatter": {
@@ -57,9 +51,7 @@
 	},
 	"overrides": [
 		{
-			"includes": [
-				"**/*.{ts,tsx}"
-			],
+			"includes": ["**/*.{ts,tsx}"],
 			"linter": {
 				"rules": {
 					"complexity": {
@@ -131,9 +123,7 @@
 			}
 		},
 		{
-			"includes": [
-				"**/*.{ts,tsx}"
-			],
+			"includes": ["**/*.{ts,tsx}"],
 			"javascript": {
 				"globals": []
 			}
@@ -185,9 +175,7 @@
 			}
 		},
 		{
-			"includes": [
-				"**/*.{ts,tsx}"
-			],
+			"includes": ["**/*.{ts,tsx}"],
 			"linter": {
 				"rules": {
 					"complexity": {
@@ -216,9 +204,7 @@
 			}
 		},
 		{
-			"includes": [
-				"**/*.{ts,tsx}"
-			],
+			"includes": ["**/*.{ts,tsx}"],
 			"linter": {
 				"rules": {
 					"correctness": {
@@ -229,17 +215,13 @@
 			}
 		},
 		{
-			"includes": [
-				"**/*.{ts,tsx}"
-			],
+			"includes": ["**/*.{ts,tsx}"],
 			"linter": {
 				"rules": {}
 			}
 		},
 		{
-			"includes": [
-				"**/*.{ts,tsx}"
-			],
+			"includes": ["**/*.{ts,tsx}"],
 			"linter": {
 				"rules": {
 					"style": {
@@ -249,9 +231,7 @@
 			}
 		},
 		{
-			"includes": [
-				"**/*.{ts,tsx}"
-			],
+			"includes": ["**/*.{ts,tsx}"],
 			"javascript": {
 				"globals": [
 					"onanimationend",
@@ -397,10 +377,7 @@
 			}
 		},
 		{
-			"includes": [
-				"src/components/ui/**",
-				"src/lib/utils.ts"
-			],
+			"includes": ["src/components/ui/**", "src/lib/utils.ts"],
 			"linter": {
 				"rules": {
 					"complexity": {
@@ -418,10 +395,7 @@
 					"level": "on",
 					"options": {
 						"groups": [
-							[
-								":BUN:",
-								":NODE:"
-							],
+							[":BUN:", ":NODE:"],
 							":BLANK_LINE:",
 							":PACKAGE:",
 							":BLANK_LINE:",
