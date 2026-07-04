@@ -1,314 +1,314 @@
 {
-  "version": 1,
-  "skills": {
-    "migrate-radix-to-base": {
-      "source": "shadcn/ui",
-      "sourceType": "github",
-      "skillPath": "skills/migrate-radix-to-base/SKILL.md",
-      "computedHash": "e1f2030ee5059be3dff0812ca0e4b995ee9fa3132176f049ebe6c90346a6755e"
-    },
-    "shadcn": {
-      "source": "shadcn/ui",
-      "sourceType": "github",
-      "skillPath": "skills/shadcn/SKILL.md",
-      "computedHash": "d81caa0f86aabab65b25e302d454f23a3328760386ed9078345584c0d5c8058e"
-    },
-    "brainstorming": {
-      "source": "claude-plugins-official/superpowers",
-      "sourceType": "plugin",
-      "pluginVersion": "5.1.0",
-      "computedHash": "bba47904a7f6bbee3bf8a107ebbe84e65d392be683bbb898ded736b29e415f90"
-    },
-    "claude-md-improver": {
-      "source": "claude-plugins-official/claude-md-management",
-      "sourceType": "plugin",
-      "pluginVersion": "1.0.0",
-      "computedHash": "b06c7420be08ca1c7f6d75f7f4709fdb787624a2d363e2f8052216d8c780f85b"
-    },
-    "code-review": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
-      "skillPath": "skills/engineering/code-review/SKILL.md",
-      "computedHash": "6a65cc61114f96db07ec41e3920e67c9c5bf70dd6e0901eb9460ebcb2bdc209f"
-    },
-    "codebase-design": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
-      "skillPath": "skills/engineering/codebase-design/SKILL.md",
-      "computedHash": "a8d50abac5a4018f60e1d911d4b6f4e36454ca14d6c390c0695a578c7de65dad"
-    },
-    "diagnosing-bugs": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
-      "skillPath": "skills/engineering/diagnosing-bugs/SKILL.md",
-      "computedHash": "7a0779480f323a66d109404646bcc1a14bf0232b45b3e3ea93b652a035718acb"
-    },
-    "dispatching-parallel-agents": {
-      "source": "claude-plugins-official/superpowers",
-      "sourceType": "plugin",
-      "pluginVersion": "5.1.0",
-      "computedHash": "76806091c7f923ba2596546b19cccd98a08e57a68745df77c3a7b998fe838e2b"
-    },
-    "domain-modeling": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
-      "skillPath": "skills/engineering/domain-modeling/SKILL.md",
-      "computedHash": "152e2c97239affb12a60c5f4a7e74ab546a49ae169688c81f4e2ccc42dafa579"
-    },
-    "executing-plans": {
-      "source": "claude-plugins-official/superpowers",
-      "sourceType": "plugin",
-      "pluginVersion": "5.1.0",
-      "computedHash": "e2102f11631433939f162d383d769f8257d859d6639e0e14969cda3ef0a95eca"
-    },
-    "figma-code-connect": {
-      "source": "claude-plugins-official/figma",
-      "sourceType": "plugin",
-      "pluginVersion": "2.2.50",
-      "computedHash": "d69cfc0e2080351f0182a8f3c2349349fb6696f63cede8972e12ca3b71bafe10"
-    },
-    "figma-create-new-file": {
-      "source": "claude-plugins-official/figma",
-      "sourceType": "plugin",
-      "pluginVersion": "2.2.50",
-      "computedHash": "82e0a018692d3d009b5d2c83ecce9203a4ce7dfbdb98b7b13a4f7e5b11832bc2"
-    },
-    "figma-generate-design": {
-      "source": "claude-plugins-official/figma",
-      "sourceType": "plugin",
-      "pluginVersion": "2.2.50",
-      "computedHash": "88b62be317b1a9fe665a99d4a3b65eb891b1a3b1ed4361e2605d7288f1c05da5"
-    },
-    "figma-generate-diagram": {
-      "source": "claude-plugins-official/figma",
-      "sourceType": "plugin",
-      "pluginVersion": "2.2.50",
-      "computedHash": "7297638dbf2130d1b37bfd85df65d290a4dd0b11a11b54abafcf7d07565922b5"
-    },
-    "figma-generate-library": {
-      "source": "claude-plugins-official/figma",
-      "sourceType": "plugin",
-      "pluginVersion": "2.2.50",
-      "computedHash": "2d919157a9f74b8478ad0148ab846ff2b31ded5a238b27c6032ecade08faab74"
-    },
-    "figma-swiftui": {
-      "source": "claude-plugins-official/figma",
-      "sourceType": "plugin",
-      "pluginVersion": "2.2.50",
-      "computedHash": "868c4defe2c0854f5a3e27594d3fa0f20347c86a9b15d103483b7488bfa8affe"
-    },
-    "figma-use": {
-      "source": "claude-plugins-official/figma",
-      "sourceType": "plugin",
-      "pluginVersion": "2.2.50",
-      "computedHash": "6845635c0c79717feae41f1cd372cafbe9596a982d2aade18f2a7dac4c127a96"
-    },
-    "figma-use-figjam": {
-      "source": "claude-plugins-official/figma",
-      "sourceType": "plugin",
-      "pluginVersion": "2.2.50",
-      "computedHash": "16b15da304f777e6bdc79bf425da73fa1ce0ea41af726cab8ddd6f40180acd74"
-    },
-    "figma-use-slides": {
-      "source": "claude-plugins-official/figma",
-      "sourceType": "plugin",
-      "pluginVersion": "2.2.50",
-      "computedHash": "f59aed40f292700c276226fbfb0f7159cb410128d0af106aeea83569120263d9"
-    },
-    "finishing-a-development-branch": {
-      "source": "claude-plugins-official/superpowers",
-      "sourceType": "plugin",
-      "pluginVersion": "5.1.0",
-      "computedHash": "5c8d4b59aedb14c94e2f5d787a3265e858e8f53d4ceffe7ff1c15878a52b0e91"
-    },
-    "frontend-design": {
-      "source": "claude-plugins-official/frontend-design",
-      "sourceType": "plugin",
-      "computedHash": "d39adf3a983de7dafc75991590d54f091755f7e4163d5a5ed085ecd719157184"
-    },
-    "grill-me": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
-      "skillPath": "skills/productivity/grill-me/SKILL.md",
-      "computedHash": "6189dfceb7304a6e5558f75d87e68fa3bc7fcf7ba120e44f21f8a61fe01eba54"
-    },
-    "grill-with-docs": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
-      "skillPath": "skills/engineering/grill-with-docs/SKILL.md",
-      "computedHash": "610d091047bcfb9db0f75c057d15538481a721111579fc5ec7f83ad9131a2165"
-    },
-    "handoff": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
-      "skillPath": "skills/productivity/handoff/SKILL.md",
-      "computedHash": "94bee8c16cbfcf9f1e15187f7e5d0d5a93c4adb7c512feceecaab80c8ff7c059"
-    },
-    "implement": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
-      "skillPath": "skills/engineering/implement/SKILL.md",
-      "computedHash": "5b55552c4a0d90fe15c9ee44abce4498faa03b73e332024e30ab69c2b7065770"
-    },
-    "improve-codebase-architecture": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
-      "skillPath": "skills/engineering/improve-codebase-architecture/SKILL.md",
-      "computedHash": "0026900866ed2a542af0559cef11dd7ae707633b75cc6f668c2e7c0a33e35032"
-    },
-    "prototype": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
-      "skillPath": "skills/engineering/prototype/SKILL.md",
-      "computedHash": "efa2a92a2f0f8e7d9d0ecb0cfc65ffd5748c73fa3a25fe164e1c8f426938fb52"
-    },
-    "receiving-code-review": {
-      "source": "claude-plugins-official/superpowers",
-      "sourceType": "plugin",
-      "pluginVersion": "5.1.0",
-      "computedHash": "c9382e92b8f32363566068ecfed19d3b2651eaf40d3942b24840f839dedfc406"
-    },
-    "requesting-code-review": {
-      "source": "claude-plugins-official/superpowers",
-      "sourceType": "plugin",
-      "pluginVersion": "5.1.0",
-      "computedHash": "5a3a44a3667800e2dc836829c6b92fada51e6dc58ac144ec05fe59f47d6bcd84"
-    },
-    "research": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
-      "skillPath": "skills/engineering/research/SKILL.md",
-      "computedHash": "af378829f015775a3bcd65ff466826722e99359017ae6bae227ca4c9bd14049c"
-    },
-    "resolving-merge-conflicts": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
-      "skillPath": "skills/engineering/resolving-merge-conflicts/SKILL.md",
-      "computedHash": "c7c9ba81362a786aac05d2223123bf1bd2f8a99c3243a72882ede9c68bedfb24"
-    },
-    "seed-context": {
-      "source": "local",
-      "sourceType": "local",
-      "computedHash": "e356e64329f086c9ca224effa6ed566b44b9a563d390daaf051f12b544d3a6bf"
-    },
-    "skill-creator": {
-      "source": "claude-plugins-official/skill-creator",
-      "sourceType": "plugin",
-      "computedHash": "dcd4803e61e913e6fc27294184cd3a71f09f5e924ff20c8a9a20173e7b3c2bcf"
-    },
-    "subagent-driven-development": {
-      "source": "claude-plugins-official/superpowers",
-      "sourceType": "plugin",
-      "pluginVersion": "5.1.0",
-      "computedHash": "905a2b9be59b734dbe166525ad31dcaaf712a75926135adee1f554557aba5744"
-    },
-    "systematic-debugging": {
-      "source": "claude-plugins-official/superpowers",
-      "sourceType": "plugin",
-      "pluginVersion": "5.1.0",
-      "computedHash": "4999cb851360485eca5074e727bbdd62ef20549c5d5b01216fcbf5831badb473"
-    },
-    "tdd": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
-      "skillPath": "skills/engineering/tdd/SKILL.md",
-      "computedHash": "5363bb2775679fe9311fbb67947f95359169c6e7f1fac77c0f25e190bca6cf2f"
-    },
-    "test-driven-development": {
-      "source": "claude-plugins-official/superpowers",
-      "sourceType": "plugin",
-      "pluginVersion": "5.1.0",
-      "computedHash": "7dee67b4af6bdccc7a914ca34533184d64592d0f5b23aeae631538168db14994"
-    },
-    "to-issues": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
-      "skillPath": "skills/engineering/to-issues/SKILL.md",
-      "computedHash": "f8a72a5bc88aa830ae62b323a52b08934da52851b010984c55829a644c7f6ba6"
-    },
-    "to-prd": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
-      "skillPath": "skills/engineering/to-prd/SKILL.md",
-      "computedHash": "db7e7188ac4fd47f4925ae6550e0233365b3b05be40f45235ab3a0a6b0165156"
-    },
-    "triage": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
-      "skillPath": "skills/engineering/triage/SKILL.md",
-      "computedHash": "d45827c299c021f77b0f146fefa3ee679b13f99e9a2ffdf48e8de2347adeefe1"
-    },
-    "using-git-worktrees": {
-      "source": "claude-plugins-official/superpowers",
-      "sourceType": "plugin",
-      "pluginVersion": "5.1.0",
-      "computedHash": "085a45ee3de432bdb2768011591d9a882cb6c759e2317f379226451c5618fe8e"
-    },
-    "using-superpowers": {
-      "source": "claude-plugins-official/superpowers",
-      "sourceType": "plugin",
-      "pluginVersion": "5.1.0",
-      "computedHash": "316e29381219adf0cac62190c67aeabf427d6e6e5f2735541d502b3d339be7aa"
-    },
-    "verification-before-completion": {
-      "source": "claude-plugins-official/superpowers",
-      "sourceType": "plugin",
-      "pluginVersion": "5.1.0",
-      "computedHash": "ea52d15aabaf72bc6b558efe2c126f161b53961090ddcd712000273bfe8c7b6c"
-    },
-    "writing-plans": {
-      "source": "claude-plugins-official/superpowers",
-      "sourceType": "plugin",
-      "pluginVersion": "5.1.0",
-      "computedHash": "4fd4627d2c02367879c0307d7249270bed633317ff9be82e926a6d57bf5d331b"
-    },
-    "writing-skills": {
-      "source": "claude-plugins-official/superpowers",
-      "sourceType": "plugin",
-      "pluginVersion": "5.1.0",
-      "computedHash": "38ba648975ae6ba512d6695676f146163db61a496b867f716f4bdfb0ee3aca3e"
-    },
-    "composition-patterns": {
-      "source": "vercel-labs/agent-skills",
-      "sourceType": "github",
-      "skillPath": "skills/composition-patterns/SKILL.md",
-      "computedHash": "e38e0eaa609316b10423a9a138ed95e35099accd3f735585295c8a8f165c28a3"
-    },
-    "deploy-to-vercel": {
-      "source": "vercel-labs/agent-skills",
-      "sourceType": "github",
-      "skillPath": "skills/deploy-to-vercel/SKILL.md",
-      "computedHash": "cfcc3dd479ab2e0ae721ddf39b8af84d977321487672f1487c8d6855f576927b"
-    },
-    "react-best-practices": {
-      "source": "vercel-labs/agent-skills",
-      "sourceType": "github",
-      "skillPath": "skills/react-best-practices/SKILL.md",
-      "computedHash": "71ed7794962fa6e803ee83030517b5b93a9f70fbfeb431ec4535c5480a8d8355"
-    },
-    "react-view-transitions": {
-      "source": "vercel-labs/agent-skills",
-      "sourceType": "github",
-      "skillPath": "skills/react-view-transitions/SKILL.md",
-      "computedHash": "8c4c0f8b5581ef473fbf388b2df7d13e02d418ab2150a912b9b7eafdf4b76a01"
-    },
-    "vercel-cli-with-tokens": {
-      "source": "vercel-labs/agent-skills",
-      "sourceType": "github",
-      "skillPath": "skills/vercel-cli-with-tokens/SKILL.md",
-      "computedHash": "c06bea99e75eab07fde4fae26069baa002f82f39b53f07981704c2901551dd4c"
-    },
-    "vercel-optimize": {
-      "source": "vercel-labs/agent-skills",
-      "sourceType": "github",
-      "skillPath": "skills/vercel-optimize/SKILL.md",
-      "computedHash": "95ae2683b30d892d165af92a350c5628b68106f395a59b448857b654e306ed91"
-    },
-    "web-design-guidelines": {
-      "source": "vercel-labs/agent-skills",
-      "sourceType": "github",
-      "skillPath": "skills/web-design-guidelines/SKILL.md",
-      "computedHash": "f4647ca866a3accf763777f83e7682954f0187cd6bea7eea0399796652414e8f"
-    }
-  }
+	"version": 1,
+	"skills": {
+		"migrate-radix-to-base": {
+			"source": "shadcn/ui",
+			"sourceType": "github",
+			"skillPath": "skills/migrate-radix-to-base/SKILL.md",
+			"computedHash": "e1f2030ee5059be3dff0812ca0e4b995ee9fa3132176f049ebe6c90346a6755e"
+		},
+		"shadcn": {
+			"source": "shadcn/ui",
+			"sourceType": "github",
+			"skillPath": "skills/shadcn/SKILL.md",
+			"computedHash": "d81caa0f86aabab65b25e302d454f23a3328760386ed9078345584c0d5c8058e"
+		},
+		"brainstorming": {
+			"source": "claude-plugins-official/superpowers",
+			"sourceType": "plugin",
+			"pluginVersion": "5.1.0",
+			"computedHash": "bba47904a7f6bbee3bf8a107ebbe84e65d392be683bbb898ded736b29e415f90"
+		},
+		"claude-md-improver": {
+			"source": "claude-plugins-official/claude-md-management",
+			"sourceType": "plugin",
+			"pluginVersion": "1.0.0",
+			"computedHash": "b06c7420be08ca1c7f6d75f7f4709fdb787624a2d363e2f8052216d8c780f85b"
+		},
+		"code-review": {
+			"source": "mattpocock/skills",
+			"sourceType": "github",
+			"skillPath": "skills/engineering/code-review/SKILL.md",
+			"computedHash": "6a65cc61114f96db07ec41e3920e67c9c5bf70dd6e0901eb9460ebcb2bdc209f"
+		},
+		"codebase-design": {
+			"source": "mattpocock/skills",
+			"sourceType": "github",
+			"skillPath": "skills/engineering/codebase-design/SKILL.md",
+			"computedHash": "a8d50abac5a4018f60e1d911d4b6f4e36454ca14d6c390c0695a578c7de65dad"
+		},
+		"diagnosing-bugs": {
+			"source": "mattpocock/skills",
+			"sourceType": "github",
+			"skillPath": "skills/engineering/diagnosing-bugs/SKILL.md",
+			"computedHash": "7a0779480f323a66d109404646bcc1a14bf0232b45b3e3ea93b652a035718acb"
+		},
+		"dispatching-parallel-agents": {
+			"source": "claude-plugins-official/superpowers",
+			"sourceType": "plugin",
+			"pluginVersion": "5.1.0",
+			"computedHash": "76806091c7f923ba2596546b19cccd98a08e57a68745df77c3a7b998fe838e2b"
+		},
+		"domain-modeling": {
+			"source": "mattpocock/skills",
+			"sourceType": "github",
+			"skillPath": "skills/engineering/domain-modeling/SKILL.md",
+			"computedHash": "152e2c97239affb12a60c5f4a7e74ab546a49ae169688c81f4e2ccc42dafa579"
+		},
+		"executing-plans": {
+			"source": "claude-plugins-official/superpowers",
+			"sourceType": "plugin",
+			"pluginVersion": "5.1.0",
+			"computedHash": "e2102f11631433939f162d383d769f8257d859d6639e0e14969cda3ef0a95eca"
+		},
+		"figma-code-connect": {
+			"source": "claude-plugins-official/figma",
+			"sourceType": "plugin",
+			"pluginVersion": "2.2.50",
+			"computedHash": "d69cfc0e2080351f0182a8f3c2349349fb6696f63cede8972e12ca3b71bafe10"
+		},
+		"figma-create-new-file": {
+			"source": "claude-plugins-official/figma",
+			"sourceType": "plugin",
+			"pluginVersion": "2.2.50",
+			"computedHash": "82e0a018692d3d009b5d2c83ecce9203a4ce7dfbdb98b7b13a4f7e5b11832bc2"
+		},
+		"figma-generate-design": {
+			"source": "claude-plugins-official/figma",
+			"sourceType": "plugin",
+			"pluginVersion": "2.2.50",
+			"computedHash": "88b62be317b1a9fe665a99d4a3b65eb891b1a3b1ed4361e2605d7288f1c05da5"
+		},
+		"figma-generate-diagram": {
+			"source": "claude-plugins-official/figma",
+			"sourceType": "plugin",
+			"pluginVersion": "2.2.50",
+			"computedHash": "7297638dbf2130d1b37bfd85df65d290a4dd0b11a11b54abafcf7d07565922b5"
+		},
+		"figma-generate-library": {
+			"source": "claude-plugins-official/figma",
+			"sourceType": "plugin",
+			"pluginVersion": "2.2.50",
+			"computedHash": "2d919157a9f74b8478ad0148ab846ff2b31ded5a238b27c6032ecade08faab74"
+		},
+		"figma-swiftui": {
+			"source": "claude-plugins-official/figma",
+			"sourceType": "plugin",
+			"pluginVersion": "2.2.50",
+			"computedHash": "868c4defe2c0854f5a3e27594d3fa0f20347c86a9b15d103483b7488bfa8affe"
+		},
+		"figma-use": {
+			"source": "claude-plugins-official/figma",
+			"sourceType": "plugin",
+			"pluginVersion": "2.2.50",
+			"computedHash": "6845635c0c79717feae41f1cd372cafbe9596a982d2aade18f2a7dac4c127a96"
+		},
+		"figma-use-figjam": {
+			"source": "claude-plugins-official/figma",
+			"sourceType": "plugin",
+			"pluginVersion": "2.2.50",
+			"computedHash": "16b15da304f777e6bdc79bf425da73fa1ce0ea41af726cab8ddd6f40180acd74"
+		},
+		"figma-use-slides": {
+			"source": "claude-plugins-official/figma",
+			"sourceType": "plugin",
+			"pluginVersion": "2.2.50",
+			"computedHash": "f59aed40f292700c276226fbfb0f7159cb410128d0af106aeea83569120263d9"
+		},
+		"finishing-a-development-branch": {
+			"source": "claude-plugins-official/superpowers",
+			"sourceType": "plugin",
+			"pluginVersion": "5.1.0",
+			"computedHash": "5c8d4b59aedb14c94e2f5d787a3265e858e8f53d4ceffe7ff1c15878a52b0e91"
+		},
+		"frontend-design": {
+			"source": "claude-plugins-official/frontend-design",
+			"sourceType": "plugin",
+			"computedHash": "d39adf3a983de7dafc75991590d54f091755f7e4163d5a5ed085ecd719157184"
+		},
+		"grill-me": {
+			"source": "mattpocock/skills",
+			"sourceType": "github",
+			"skillPath": "skills/productivity/grill-me/SKILL.md",
+			"computedHash": "6189dfceb7304a6e5558f75d87e68fa3bc7fcf7ba120e44f21f8a61fe01eba54"
+		},
+		"grill-with-docs": {
+			"source": "mattpocock/skills",
+			"sourceType": "github",
+			"skillPath": "skills/engineering/grill-with-docs/SKILL.md",
+			"computedHash": "610d091047bcfb9db0f75c057d15538481a721111579fc5ec7f83ad9131a2165"
+		},
+		"handoff": {
+			"source": "mattpocock/skills",
+			"sourceType": "github",
+			"skillPath": "skills/productivity/handoff/SKILL.md",
+			"computedHash": "94bee8c16cbfcf9f1e15187f7e5d0d5a93c4adb7c512feceecaab80c8ff7c059"
+		},
+		"implement": {
+			"source": "mattpocock/skills",
+			"sourceType": "github",
+			"skillPath": "skills/engineering/implement/SKILL.md",
+			"computedHash": "5b55552c4a0d90fe15c9ee44abce4498faa03b73e332024e30ab69c2b7065770"
+		},
+		"improve-codebase-architecture": {
+			"source": "mattpocock/skills",
+			"sourceType": "github",
+			"skillPath": "skills/engineering/improve-codebase-architecture/SKILL.md",
+			"computedHash": "0026900866ed2a542af0559cef11dd7ae707633b75cc6f668c2e7c0a33e35032"
+		},
+		"prototype": {
+			"source": "mattpocock/skills",
+			"sourceType": "github",
+			"skillPath": "skills/engineering/prototype/SKILL.md",
+			"computedHash": "efa2a92a2f0f8e7d9d0ecb0cfc65ffd5748c73fa3a25fe164e1c8f426938fb52"
+		},
+		"receiving-code-review": {
+			"source": "claude-plugins-official/superpowers",
+			"sourceType": "plugin",
+			"pluginVersion": "5.1.0",
+			"computedHash": "c9382e92b8f32363566068ecfed19d3b2651eaf40d3942b24840f839dedfc406"
+		},
+		"requesting-code-review": {
+			"source": "claude-plugins-official/superpowers",
+			"sourceType": "plugin",
+			"pluginVersion": "5.1.0",
+			"computedHash": "5a3a44a3667800e2dc836829c6b92fada51e6dc58ac144ec05fe59f47d6bcd84"
+		},
+		"research": {
+			"source": "mattpocock/skills",
+			"sourceType": "github",
+			"skillPath": "skills/engineering/research/SKILL.md",
+			"computedHash": "af378829f015775a3bcd65ff466826722e99359017ae6bae227ca4c9bd14049c"
+		},
+		"resolving-merge-conflicts": {
+			"source": "mattpocock/skills",
+			"sourceType": "github",
+			"skillPath": "skills/engineering/resolving-merge-conflicts/SKILL.md",
+			"computedHash": "c7c9ba81362a786aac05d2223123bf1bd2f8a99c3243a72882ede9c68bedfb24"
+		},
+		"seed-context": {
+			"source": "local",
+			"sourceType": "local",
+			"computedHash": "e356e64329f086c9ca224effa6ed566b44b9a563d390daaf051f12b544d3a6bf"
+		},
+		"skill-creator": {
+			"source": "claude-plugins-official/skill-creator",
+			"sourceType": "plugin",
+			"computedHash": "dcd4803e61e913e6fc27294184cd3a71f09f5e924ff20c8a9a20173e7b3c2bcf"
+		},
+		"subagent-driven-development": {
+			"source": "claude-plugins-official/superpowers",
+			"sourceType": "plugin",
+			"pluginVersion": "5.1.0",
+			"computedHash": "905a2b9be59b734dbe166525ad31dcaaf712a75926135adee1f554557aba5744"
+		},
+		"systematic-debugging": {
+			"source": "claude-plugins-official/superpowers",
+			"sourceType": "plugin",
+			"pluginVersion": "5.1.0",
+			"computedHash": "4999cb851360485eca5074e727bbdd62ef20549c5d5b01216fcbf5831badb473"
+		},
+		"tdd": {
+			"source": "mattpocock/skills",
+			"sourceType": "github",
+			"skillPath": "skills/engineering/tdd/SKILL.md",
+			"computedHash": "5363bb2775679fe9311fbb67947f95359169c6e7f1fac77c0f25e190bca6cf2f"
+		},
+		"test-driven-development": {
+			"source": "claude-plugins-official/superpowers",
+			"sourceType": "plugin",
+			"pluginVersion": "5.1.0",
+			"computedHash": "7dee67b4af6bdccc7a914ca34533184d64592d0f5b23aeae631538168db14994"
+		},
+		"to-issues": {
+			"source": "mattpocock/skills",
+			"sourceType": "github",
+			"skillPath": "skills/engineering/to-issues/SKILL.md",
+			"computedHash": "f8a72a5bc88aa830ae62b323a52b08934da52851b010984c55829a644c7f6ba6"
+		},
+		"to-prd": {
+			"source": "mattpocock/skills",
+			"sourceType": "github",
+			"skillPath": "skills/engineering/to-prd/SKILL.md",
+			"computedHash": "db7e7188ac4fd47f4925ae6550e0233365b3b05be40f45235ab3a0a6b0165156"
+		},
+		"triage": {
+			"source": "mattpocock/skills",
+			"sourceType": "github",
+			"skillPath": "skills/engineering/triage/SKILL.md",
+			"computedHash": "d45827c299c021f77b0f146fefa3ee679b13f99e9a2ffdf48e8de2347adeefe1"
+		},
+		"using-git-worktrees": {
+			"source": "claude-plugins-official/superpowers",
+			"sourceType": "plugin",
+			"pluginVersion": "5.1.0",
+			"computedHash": "085a45ee3de432bdb2768011591d9a882cb6c759e2317f379226451c5618fe8e"
+		},
+		"using-superpowers": {
+			"source": "claude-plugins-official/superpowers",
+			"sourceType": "plugin",
+			"pluginVersion": "5.1.0",
+			"computedHash": "316e29381219adf0cac62190c67aeabf427d6e6e5f2735541d502b3d339be7aa"
+		},
+		"verification-before-completion": {
+			"source": "claude-plugins-official/superpowers",
+			"sourceType": "plugin",
+			"pluginVersion": "5.1.0",
+			"computedHash": "ea52d15aabaf72bc6b558efe2c126f161b53961090ddcd712000273bfe8c7b6c"
+		},
+		"writing-plans": {
+			"source": "claude-plugins-official/superpowers",
+			"sourceType": "plugin",
+			"pluginVersion": "5.1.0",
+			"computedHash": "4fd4627d2c02367879c0307d7249270bed633317ff9be82e926a6d57bf5d331b"
+		},
+		"writing-skills": {
+			"source": "claude-plugins-official/superpowers",
+			"sourceType": "plugin",
+			"pluginVersion": "5.1.0",
+			"computedHash": "38ba648975ae6ba512d6695676f146163db61a496b867f716f4bdfb0ee3aca3e"
+		},
+		"composition-patterns": {
+			"source": "vercel-labs/agent-skills",
+			"sourceType": "github",
+			"skillPath": "skills/composition-patterns/SKILL.md",
+			"computedHash": "e38e0eaa609316b10423a9a138ed95e35099accd3f735585295c8a8f165c28a3"
+		},
+		"deploy-to-vercel": {
+			"source": "vercel-labs/agent-skills",
+			"sourceType": "github",
+			"skillPath": "skills/deploy-to-vercel/SKILL.md",
+			"computedHash": "cfcc3dd479ab2e0ae721ddf39b8af84d977321487672f1487c8d6855f576927b"
+		},
+		"react-best-practices": {
+			"source": "vercel-labs/agent-skills",
+			"sourceType": "github",
+			"skillPath": "skills/react-best-practices/SKILL.md",
+			"computedHash": "71ed7794962fa6e803ee83030517b5b93a9f70fbfeb431ec4535c5480a8d8355"
+		},
+		"react-view-transitions": {
+			"source": "vercel-labs/agent-skills",
+			"sourceType": "github",
+			"skillPath": "skills/react-view-transitions/SKILL.md",
+			"computedHash": "8c4c0f8b5581ef473fbf388b2df7d13e02d418ab2150a912b9b7eafdf4b76a01"
+		},
+		"vercel-cli-with-tokens": {
+			"source": "vercel-labs/agent-skills",
+			"sourceType": "github",
+			"skillPath": "skills/vercel-cli-with-tokens/SKILL.md",
+			"computedHash": "c06bea99e75eab07fde4fae26069baa002f82f39b53f07981704c2901551dd4c"
+		},
+		"vercel-optimize": {
+			"source": "vercel-labs/agent-skills",
+			"sourceType": "github",
+			"skillPath": "skills/vercel-optimize/SKILL.md",
+			"computedHash": "95ae2683b30d892d165af92a350c5628b68106f395a59b448857b654e306ed91"
+		},
+		"web-design-guidelines": {
+			"source": "vercel-labs/agent-skills",
+			"sourceType": "github",
+			"skillPath": "skills/web-design-guidelines/SKILL.md",
+			"computedHash": "f4647ca866a3accf763777f83e7682954f0187cd6bea7eea0399796652414e8f"
+		}
+	}
 }
