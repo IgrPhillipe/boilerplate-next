@@ -17,7 +17,8 @@ pnpm db:generate
 pnpm db:migrate
 pnpm dev        # http://localhost:3000
 pnpm build
-pnpm lint       # biome + eslint (next lint)
+pnpm lint       # biome + eslint
+pnpm validate   # format + lint:fix + type-check (next lint)
 ```
 
 Copy `.env.example` to `.env` and set:
@@ -41,8 +42,10 @@ A local PostgreSQL instance is provided via Docker Compose ([`docker-compose.yml
 
 ```bash
 pnpm db:up        # start dockerized Postgres (detached)
-pnpm db:migrate   # apply the Prisma schema
-pnpm db:down      # stop the container
+pnpm db:migrate   # apply Prisma migrations
+pnpm db:generate  # regenerate Prisma client after schema changes
+pnpm docker:up    # build and start the full app (api + db)
+pnpm docker:down  # stop all containers
 ```
 
 Data persists across restarts in the `postgres-data` named volume.
