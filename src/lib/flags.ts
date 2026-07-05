@@ -1,1 +1,3 @@
-export const flagsSecret = process.env.FLAGS_SECRET;
+import { ServerConfig } from "@/config/config";
+
+export const flagsSecret = ServerConfig.FLAGS_SECRET;

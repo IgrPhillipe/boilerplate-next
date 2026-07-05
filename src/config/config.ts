@@ -1,52 +1,32 @@
+import { optionalNumberFieldSchema, textFieldSchema } from "@/features/shared";
+import { optionalTextFieldSchema } from "@/features/shared";
 import { z } from "zod";
 
-const emptyToUndefined = (value: unknown) =>
-  typeof value === "string" && value.trim() === "" ? undefined : value;
-
 const envSchema = z.object({
-  NEXT_PUBLIC_API_URL: z.preprocess(
-    emptyToUndefined,
-    z.string().min(1, "must not be empty").default("/api"),
-  ),
-  OPENAI_API_KEY: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
-  DB_HOST: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
-  DB_PORT: z.preprocess(emptyToUndefined, z.coerce.number().optional()),
-  DB_USER: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
-  DB_PASSWORD: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
-  DB_NAME: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
-  AUTH_SECRET: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
-  AUTH_GITHUB_ID: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
-  AUTH_GITHUB_SECRET: z.preprocess(
-    emptyToUndefined,
-    z.string().min(1).optional(),
-  ),
-  FLAGS_SECRET: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
+  NEXT_PUBLIC_API_URL: textFieldSchema,
+  OPENAI_API_KEY: optionalTextFieldSchema,
+  DB_HOST: optionalTextFieldSchema,
+  DB_PORT: optionalNumberFieldSchema,
+  DB_USER: optionalTextFieldSchema,
+  DB_PASSWORD: optionalTextFieldSchema,
+  DB_NAME: optionalTextFieldSchema,
+  AUTH_SECRET: optionalTextFieldSchema,
+  AUTH_GITHUB_ID: optionalTextFieldSchema,
+  AUTH_GITHUB_SECRET: optionalTextFieldSchema,
+  FLAGS_SECRET: optionalTextFieldSchema,
 });
 
-const parseEnv = (env: Record<string, unknown>) => {
-  const result = envSchema.safeParse(env);
+const env = envSchema.parse(process.env);
 
-  if (!result.success) {
-    const formatted = result.error.flatten().fieldErrors;
-    const message = Object.entries(formatted)
-      .map(([key, errors]) => `${key}: ${errors?.join(", ")}`)
-      .join("\n");
+export type Env = z.infer<typeof envSchema>;
 
-    throw new Error(`Invalid environment variables:\n${message}`);
-  }
-
-  return result.data;
+export const AppConfig = {
+  API_URL: env.NEXT_PUBLIC_API_URL,
+  OPENAI_API_KEY: env.OPENAI_API_KEY,
 };
 
-const env = parseEnv(process.env);
-
-export type Env = z.output<typeof envSchema>;
-
-export const API_URL = env.NEXT_PUBLIC_API_URL;
-export const OPENAI_API_KEY = env.OPENAI_API_KEY;
-
 /** @internal Server-only — import only from `src/server/` */
-export const serverEnv = {
+export const ServerConfig = {
   DATABASE_URL: `postgresql://${env.DB_USER}:${env.DB_PASSWORD}@${env.DB_HOST}:${env.DB_PORT}/${env.DB_NAME}?schema=public`,
   AUTH_SECRET: env.AUTH_SECRET,
   AUTH_GITHUB_ID: env.AUTH_GITHUB_ID,
