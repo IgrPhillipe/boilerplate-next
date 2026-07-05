@@ -1,2 +1,1 @@
-export { AppConfig } from "./config";
-export { ServerConfig } from "./config";
+export { AppConfig, ServerConfig } from "./config";
