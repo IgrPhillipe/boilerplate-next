@@ -387,20 +387,55 @@ Se os perfis não forem mencionados explicitamente na reunião, use os mais comu
 
 ## 11. DESIGN SYSTEM (para outputs visuais/HTML)
 
-Quando gerar **interfaces de visualização, dashboards ou protótipos HTML** junto ao PRD, aplique o design system do projeto atual, se disponível. Caso o usuário não especifique um design system, use um estilo limpo e profissional com as seguintes diretrizes genéricas:
+Quando gerar **interfaces de visualização, dashboards ou protótipos HTML** junto ao PRD, aplique o design system do projeto atual, se disponível. Caso o usuário não especifique outro design system, use o padrão do `boilerplate-next` deste workspace.
 
-**Diretrizes visuais padrão (quando não houver design system definido):**
+**Diretrizes visuais padrão (boilerplate-next):**
 ```
-Fonte: Inter ou system-ui (headings 600-700, body 400)
-Cor primária: definir conforme contexto do cliente ou usar #2563EB (azul neutro)
-Bg-app: #F8F9FA | Bg-surface: #FFFFFF
-Text-primary: #111827 | Text-secondary: #6B7280
-Border-default: #E5E7EB
-Radius padrão: 6px (inputs), 12px (cards), 999px (badges)
-Status: green #16A34A | amber #D97706 | red #DC2626
+Stack visual:
+- Tailwind CSS v4
+- shadcn style: new-york
+- shadcn baseColor: neutral
+- Componentes shadcn em @components/ui
+- Utilitario cn em @lib/utils
+- Primitivos interativos com @base-ui/react
+- Icones com lucide-react
+
+Tipografia:
+- Fonte: IBM Plex Sans Variable
+- Body: font-sans, text-foreground, bg-background
+- Headings: font-heading/font-sans, peso 500-600, sem letter-spacing negativo em interfaces compactas
+
+Tokens CSS obrigatorios:
+- --background: oklch(1 0 0)
+- --foreground: oklch(0.145 0 0)
+- --card: oklch(1 0 0)
+- --card-foreground: oklch(0.145 0 0)
+- --primary: oklch(0.205 0 0)
+- --primary-foreground: oklch(0.985 0 0)
+- --secondary: oklch(0.97 0 0)
+- --secondary-foreground: oklch(0.205 0 0)
+- --muted: oklch(0.97 0 0)
+- --muted-foreground: oklch(0.556 0 0)
+- --border: oklch(0.922 0 0)
+- --input: oklch(0.922 0 0)
+- --ring: oklch(0.708 0 0)
+- --radius: 0.625rem
+
+Componentes:
+- Buttons: usar Button de @components/ui/button, variantes default/outline/secondary/ghost/destructive/link
+- Radius: rounded-lg como base, derivados de --radius
+- Bordas: border-border
+- Focus: focus-visible:ring-ring/50
+- Estados: loading, empty e error sempre visiveis em tabelas/listas
+- Icones em botoes: lucide-react, tamanho padrao 16px
+
+Paleta:
+- Neutros shadcn como base, nao usar azul generico como primary
+- Destructive: oklch(0.577 0.245 27.325)
+- Graficos: --chart-1 a --chart-5 neutros
 ```
 
-> Se o projeto tiver um design system próprio, pergunte ao usuário ou consulte os arquivos de referência disponíveis antes de gerar o output visual.
+> Se o projeto tiver um design system próprio diferente do `boilerplate-next`, pergunte ao usuário ou consulte os arquivos de referência disponíveis antes de gerar o output visual.
 
 ---
 

@@ -309,6 +309,12 @@
 			"sourceType": "github",
 			"skillPath": "skills/web-design-guidelines/SKILL.md",
 			"computedHash": "f4647ca866a3accf763777f83e7682954f0187cd6bea7eea0399796652414e8f"
+		},
+		"prd-generator": {
+			"source": "local",
+			"sourceType": "local",
+			"skillPath": "skills/prd-generator/SKILL.md",
+			"computedHash": "c1624b0997fcc8f72b3ee543a6a5a6e37c9d2645593110945643fa0aeb99c7f3"
 		}
 	}
 }
