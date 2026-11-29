@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 
-export function MockProvider({ children }: { children: React.ReactNode }) {
+export const MockProvider = ({ children }: { children: React.ReactNode }) => {
 	useEffect(() => {
 		if (process.env.NODE_ENV === "development") {
 			import("@/mocks/browser").then(({ worker }) =>
@@ -12,4 +12,4 @@ export function MockProvider({ children }: { children: React.ReactNode }) {
 	}, []);
 
 	return <>{children}</>;
-}
+};
