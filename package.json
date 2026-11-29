@@ -34,6 +34,7 @@
 		"db:migrate": "prisma migrate dev",
 		"db:migrate:deploy": "prisma migrate deploy",
 		"db:studio": "prisma studio",
+		"check": "pnpm lint && pnpm type-check && pnpm test",
 		"validate": "pnpm format && pnpm lint:fix && pnpm type-check",
 		"prepare": "husky"
 	},
