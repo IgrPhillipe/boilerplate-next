@@ -1,91 +1,83 @@
-# boilerplate-next
+# Boilerplate Next
 
-Next.js 15 fullstack boilerplate. Opinionated stack, conventions documented, ready to extend.
+Starter template for full-stack Next.js apps. It comes with GitHub sign-in, a tRPC API, a PostgreSQL database through Prisma, tests, linting and AI-agent configuration already wired up, so a new project starts from working conventions instead of an empty folder.
 
-**Stack:** Next.js 15 · React 19 · TypeScript 6 · tRPC · TanStack Query 5 · Prisma · next-auth · Zustand · Zod · React Hook Form · ky · Tailwind CSS 4 · shadcn/ui · Vercel AI SDK
+## Features
+- GitHub sign-in with Auth.js (next-auth v5), JWT sessions and the Prisma adapter, plus sign-in and sign-up pages
+- Middleware that redirects unauthenticated requests under `/dashboard` to `/sign-in`
+- tRPC v11 endpoint at `/api/trpc` with superjson, a session-aware context and `publicProcedure` / `protectedProcedure` helpers
+- Prisma schema with the Auth.js models (`User`, `Account`, `Session`, `VerificationToken`) and a Docker Compose PostgreSQL 17 service
+- Client-side API layer per entity with ky, TanStack Query hooks, Zod schemas and MSW mocks started in development
+- Zod-validated environment variables, a preconfigured OpenAI client for the Vercel AI SDK and a `FLAGS_SECRET` slot for Vercel Flags
 
----
+## Tech Stack
+- **Frontend:** Next.js 15 (App Router, Turbopack, React Compiler), React 19, TypeScript 6, TanStack Query 5, Zustand, React Hook Form, Zod, ky
+- **Backend:** tRPC 11, Auth.js (next-auth v5)
+- **Database:** PostgreSQL 17, Prisma 6
+- **UI:** Tailwind CSS 4, shadcn/ui components on Base UI primitives, Lucide icons
+- **Testing:** Vitest, Testing Library, Playwright, MSW
+- **Tooling:** Biome, ESLint, Husky, EditorConfig, Docker Compose, pnpm
+- **AI tooling:** agent skills in `.agents/skills/` (linked into `.claude/skills/` for Claude Code), pinned in `skills-lock.json`. Some skills include Python helper scripts, which is why GitHub lists Python as a language.
 
-## Getting started
+## Getting Started
+
+### Prerequisites
+- Node.js, pnpm
+- Docker, for the local PostgreSQL database
+- A GitHub OAuth app, for sign-in
+
+### Installation
+Create a new repository from this template with **Use this template** on GitHub, or with the GitHub CLI:
 
 ```bash
-cp .env.example .env
-# Fill in DATABASE_URL, AUTH_SECRET, AUTH_GITHUB_ID, AUTH_GITHUB_SECRET
-
+gh repo create <your-app> --template IgrPhillipe/boilerplate-next --private --clone
+cd <your-app>
 pnpm install
+cp .env.example .env
+```
+
+Then rename the package in `package.json`, fill in `.env` and replace the `example` and `users` services and the `home` feature with your own. To work on the template itself:
+
+```bash
+git clone git@github.com:IgrPhillipe/boilerplate-next.git
+cd boilerplate-next
+pnpm install
+cp .env.example .env
+```
+
+`.env` holds the database connection (`DB_*`), the Docker Postgres credentials (`POSTGRES_*`), the Auth.js secret and GitHub OAuth keys (`AUTH_*`), the API base URL (`NEXT_PUBLIC_API_URL`) and the optional `OPENAI_API_KEY` and `FLAGS_SECRET`.
+
+### Running
+```bash
+pnpm db:up
 pnpm db:generate
 pnpm db:migrate
-pnpm dev        # http://localhost:3000
-pnpm build
-pnpm lint       # biome + eslint
-pnpm validate   # format + lint:fix + type-check (next lint)
+pnpm dev
 ```
 
-Copy `.env.example` to `.env` and set:
+The app runs at `http://localhost:3000`. Other scripts:
 
-| Variable | Required | Description |
-|----------|----------|-------------|
-| `DATABASE_URL` | Yes | PostgreSQL connection string |
-| `AUTH_SECRET` | Yes | next-auth secret |
-| `AUTH_GITHUB_ID` | Yes | GitHub OAuth client ID |
-| `AUTH_GITHUB_SECRET` | Yes | GitHub OAuth client secret |
-| `NEXT_PUBLIC_API_URL` | No (default: `/api`) | API base URL |
-| `OPENAI_API_KEY` | If using AI | OpenAI key for Vercel AI SDK |
+- `pnpm build` / `pnpm start`: build and serve for production
+- `pnpm db:studio`: open Prisma Studio; `pnpm db:down` stops the database
+- `pnpm test`: run unit tests in watch mode (`pnpm test:run` for a single run, `pnpm test:coverage` for coverage)
+- `pnpm test:e2e`: run Playwright end-to-end tests
+- `pnpm lint`: run Biome and `next lint`
+- `pnpm validate`: format, fix lint issues and type-check (also runs on `git push` through Husky)
 
-Env vars are validated at startup via `src/config/config.ts` — see [architecture.md](docs/architecture.md).
-
----
-
-## Database
-
-A local PostgreSQL instance is provided via Docker Compose ([`docker-compose.yml`](docker-compose.yml)), preconfigured to match the default `DATABASE_URL`.
-
-```bash
-pnpm db:up        # start dockerized Postgres (detached)
-pnpm db:migrate   # apply Prisma migrations
-pnpm db:generate  # regenerate Prisma client after schema changes
-pnpm docker:up    # build and start the full app (api + db)
-pnpm docker:down  # stop all containers
-```
-
-Data persists across restarts in the `postgres-data` named volume.
-
----
-
-## Docs
-
-| File | Contents |
-|------|----------|
-| [`docs/architecture.md`](docs/architecture.md) | Layer diagram, data flow, server/tRPC, RSC rules |
-| [`docs/conventions.md`](docs/conventions.md) | Naming, file structure, component/hook/service patterns |
-
-**Layout:** `app/` (routing) · `src/features/` (domains) · `src/services/` (API) · `src/server/` (tRPC, Prisma, auth) · `src/providers/` (`<Providers>` in root layout) · `src/tests/` (unit + e2e)
-
----
-
-## Project structure
-
-```
-app/                Next.js App Router (pages, layouts, API routes)
+## Project Structure
+```text
 src/
-  providers/        Global React providers (tRPC, React Query, etc.)
-  features/         Domain-driven feature modules
-  services/         Client API layer (per entity)
-  server/           Server-only (tRPC, Prisma, next-auth)
-  lib/              Singletons (http, queryClient, trpc, ai, flags)
-  config/           Validated env vars
-  components/ui/    shadcn/ui components
-  styles/           Global CSS
-  tests/
-    unit/           Vitest unit tests
-    e2e/            Playwright end-to-end tests
+  app/             App Router: (app) and (auth) route groups, auth and tRPC API routes
+  features/        Domain modules (pages, components, hooks, schemas, store)
+  services/        Client API layer per entity, with query hooks and MSW mocks
+  server/          Server-only code: Auth.js, Prisma client and schema, tRPC routers
+  providers/       Global providers (tRPC, React Query, mocks)
+  lib/             Singletons: http, query client, tRPC, AI, flags, utils
+  config/          Zod-validated environment variables
+  components/ui/   shadcn/ui components
+  tests/           Vitest unit tests and Playwright e2e tests
+docs/              Architecture and coding conventions
+.agents/skills/    AI-agent skills (linked from .claude/skills/)
 ```
 
----
-
-## Tech notes
-
-- **React Compiler** enabled — auto-memoises. Avoid manual `useMemo`/`useCallback` unless profiling shows need.
-- **Tailwind CSS 4** — no config file; customise via CSS variables in `src/styles/`.
-- **Biome** handles formatting + fast linting; ESLint adds Next.js and React-specific rules on top.
-- **shadcn/ui** components land in `src/components/ui/` via CLI — do not move them.
+See [docs/architecture.md](docs/architecture.md) for layers and data flow, and [docs/conventions.md](docs/conventions.md) for naming and file patterns.
