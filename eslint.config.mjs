@@ -2,7 +2,14 @@ import nextConfig from "eslint-config-next/core-web-vitals";
 import unusedImports from "eslint-plugin-unused-imports";
 
 const eslintConfig = [
-	{ ignores: [".claude/**", ".cursor/**", ".agents/**"] },
+	{
+		ignores: [
+			".claude/**",
+			".cursor/**",
+			".agents/**",
+			"src/server/db/generated/**",
+		],
+	},
 	...nextConfig,
 	{
 		rules: {
