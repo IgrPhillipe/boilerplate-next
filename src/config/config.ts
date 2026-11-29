@@ -1,16 +1,12 @@
 import { z } from "zod";
 
-import {
-	optionalNumberFieldSchema,
-	optionalTextFieldSchema,
-	textFieldSchema,
-} from "@/features/shared";
+import { optionalTextFieldSchema, textFieldSchema } from "@/features/shared";
 
 const envSchema = z.object({
 	NEXT_PUBLIC_API_URL: textFieldSchema,
 	OPENAI_API_KEY: optionalTextFieldSchema,
 	DB_HOST: optionalTextFieldSchema,
-	DB_PORT: optionalNumberFieldSchema,
+	DB_PORT: z.coerce.number().int().positive().optional(),
 	DB_USER: optionalTextFieldSchema,
 	DB_PASSWORD: optionalTextFieldSchema,
 	DB_NAME: optionalTextFieldSchema,
