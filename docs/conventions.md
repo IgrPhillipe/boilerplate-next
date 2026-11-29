@@ -163,7 +163,7 @@ Folder-per-unit, same as all other hooks. Re-exported via `@features/shared`.
 | Update | `mutations/` | `useUpdate<Entity>` | `useUpdateUser` |
 | Delete | `mutations/` | `useDelete<Entity>` | `useDeleteUser` |
 
-Use tRPC hooks (`trpc.<router>.<procedure>`) for internal fullstack type-safe calls.
+Use tRPC for internal fullstack type-safe calls: `const trpc = useTRPC()`, then pass `trpc.<router>.<procedure>.queryOptions()` / `.mutationOptions()` to TanStack Query's `useQuery` / `useMutation`.
 
 ---
 
@@ -190,7 +190,7 @@ src/services/<name>/hooks/
 
 | Type | Tool | Location |
 |------|------|----------|
-| Server (cache) | TanStack Query / tRPC | `services/<entity>/hooks/` or `trpc.*` |
+| Server (cache) | TanStack Query / tRPC | `services/<entity>/hooks/` or `useTRPC()` |
 | Global client | Zustand `useAppStore` | `features/shared/store/` |
 | Feature-scoped global | Zustand slice | `features/<feature>/store/` |
 | Local simple | `useState` | inline in component |

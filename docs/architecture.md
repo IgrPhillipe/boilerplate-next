@@ -117,7 +117,7 @@ Never import `src/server/` from client components.
 ## tRPC
 
 Add routers in `src/server/trpc/routers/`. Register in `appRouter` in `routers/app.ts`.  
-Access client-side via `trpc.<router>.<procedure>`.
+Access client-side with `useTRPC()` from `@lib/trpc` and TanStack Query, e.g. `useQuery(trpc.<router>.<procedure>.queryOptions(input))`.
 
 ---
 
@@ -140,7 +140,7 @@ src/providers/
 
 | Type | Tool | Location |
 |------|------|----------|
-| Server / cache | TanStack Query / tRPC | `services/<entity>/hooks/` or `trpc.*` |
+| Server / cache | TanStack Query / tRPC | `services/<entity>/hooks/` or `useTRPC()` |
 | Global client-side | Zustand (`useAppStore`) | `features/shared/store/` |
 | Feature-scoped global | Zustand slice | `features/<feature>/store/` |
 | Local component | `useState` | inline |
@@ -154,7 +154,7 @@ src/providers/
 |------|---------|-------|
 | `lib/http.ts` | `http` (ky) | HTTP client |
 | `lib/query-client.ts` | `queryClient` | TanStack Query instance |
-| `lib/trpc.ts` | `trpc` | tRPC React client |
+| `lib/trpc.ts` | `TRPCProvider`, `useTRPC`, `useTRPCClient` | tRPC client for TanStack Query |
 | `lib/ai.ts` | `openai` | OpenAI via Vercel AI SDK |
 | `lib/flags.ts` | flags helpers | Vercel feature flags |
 | `lib/utils.ts` | `cn` | Tailwind class merge |
