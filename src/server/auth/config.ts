@@ -1,7 +1,7 @@
 import type { NextAuthConfig } from "next-auth";
 import GitHub from "next-auth/providers/github";
 
-import { ServerConfig } from "@/config/config";
+import { ServerConfig } from "@/config/server";
 
 export const authConfig = {
 	providers: [

@@ -1,7 +1,7 @@
 import { PrismaAdapter } from "@auth/prisma-adapter";
 import NextAuth from "next-auth";
 
-import { ServerConfig } from "@/config";
+import { ServerConfig } from "@/config/server";
 import db from "@/server/db";
 
 import { authConfig } from "./config";
