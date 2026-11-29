@@ -35,3 +35,6 @@ test-artifacts/
 
 # Next.js generated types
 next-env.d.ts
+
+# Prisma generated client
+src/server/db/generated/

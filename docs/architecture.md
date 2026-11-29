@@ -107,7 +107,7 @@ Use services for external REST API calls. Use tRPC for internal fullstack type-s
 Server-only code in `src/server/`:
 
 - `trpc/` — routers, context, app router
-- `db/` — Prisma client and schema
+- `db/` — Prisma client, schema and migrations (the generated client in `db/generated/` is gitignored; `pnpm db:generate` creates it)
 - `auth/` — next-auth configuration
 
 Never import `src/server/` from client components.

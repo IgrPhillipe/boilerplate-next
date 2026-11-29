@@ -13,7 +13,7 @@ Starter template for full-stack Next.js apps. It comes with GitHub sign-in, a tR
 ## Tech Stack
 - **Frontend:** Next.js 16 (App Router, Turbopack, React Compiler), React 19, TypeScript 6, TanStack Query 5, Zustand, React Hook Form, Zod, ky
 - **Backend:** tRPC 11, Auth.js (next-auth v5)
-- **Database:** PostgreSQL 17, Prisma 6
+- **Database:** PostgreSQL 17, Prisma 7 (pg driver adapter)
 - **UI:** Tailwind CSS 4, shadcn/ui components on Base UI primitives, Lucide icons
 - **Testing:** Vitest, Testing Library, Playwright, MSW
 - **Tooling:** Biome, ESLint, Husky, EditorConfig, Docker Compose, pnpm

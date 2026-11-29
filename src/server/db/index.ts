@@ -1,18 +1,24 @@
-import { PrismaClient } from "@prisma/client";
+import { PrismaPg } from "@prisma/adapter-pg";
+import "server-only";
 
 import { ServerConfig } from "@/config";
 
-const globalForPrisma = globalThis as unknown as { prisma: PrismaClient };
+import { PrismaClient } from "./generated/client";
 
-const db =
-	globalForPrisma.prisma ??
+const createPrismaClient = () =>
 	new PrismaClient({
-		datasourceUrl: ServerConfig.DATABASE_URL,
+		adapter: new PrismaPg({ connectionString: ServerConfig.DATABASE_URL }),
 		log:
 			process.env.NODE_ENV === "development"
 				? ["query", "error", "warn"]
 				: ["error"],
 	});
+
+const globalForPrisma = globalThis as unknown as {
+	prisma?: ReturnType<typeof createPrismaClient>;
+};
+
+const db = globalForPrisma.prisma ?? createPrismaClient();
 
 if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = db;
 
