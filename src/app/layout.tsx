@@ -5,7 +5,7 @@ import "@/styles/index.css";
 
 export const metadata: Metadata = {
 	title: "Boilerplate",
-	description: "Next.js 15 fullstack boilerplate",
+	description: "Next.js 16 fullstack boilerplate",
 };
 
 export default function RootLayout({
