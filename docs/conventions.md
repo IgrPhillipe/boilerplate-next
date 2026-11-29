@@ -32,17 +32,17 @@ Project docs live in `docs/` at the repository root.
 
 ## Naming
 
-| Context | Pattern | Example |
-|---------|---------|---------|
-| Components / Pages | PascalCase | `FleetListPage`, `DataTable` |
-| Next.js page files | `page.tsx` | `app/(app)/dashboard/page.tsx` |
-| Hooks | `use<Action><Entity>` | `useGetUsers`, `useZodForm` |
-| API requests | camelCase verb+noun | `getUsers`, `createUser` |
-| Variables | camelCase | `pageCount`, `isLoading` |
-| Constants | UPPER_SNAKE_CASE | `PAGE_SIZE`, `API_URL` |
-| Schema files | kebab-case + `-schema.ts` | `vehicle-schema.ts` |
-| Service files | kebab-case | `query-keys.ts`, `requests.ts` |
-| UI components | kebab-case (shadcn) | `button.tsx` |
+| Context            | Pattern                   | Example                        |
+| ------------------ | ------------------------- | ------------------------------ |
+| Components / Pages | PascalCase                | `FleetListPage`, `DataTable`   |
+| Next.js page files | `page.tsx`                | `app/(app)/dashboard/page.tsx` |
+| Hooks              | `use<Action><Entity>`     | `useGetUsers`, `useZodForm`    |
+| API requests       | camelCase verb+noun       | `getUsers`, `createUser`       |
+| Variables          | camelCase                 | `pageCount`, `isLoading`       |
+| Constants          | UPPER_SNAKE_CASE          | `PAGE_SIZE`, `API_URL`         |
+| Schema files       | kebab-case + `-schema.ts` | `vehicle-schema.ts`            |
+| Service files      | kebab-case                | `query-keys.ts`, `requests.ts` |
+| UI components      | kebab-case (shadcn)       | `button.tsx`                   |
 
 ---
 
@@ -56,14 +56,14 @@ UnitName/
   index.ts       ← re-exports the named export
 ```
 
-| Location | Example |
-|----------|---------|
-| `features/<name>/components/` | `Hero/Hero.tsx` + `Hero/index.ts` |
-| `features/<name>/pages/` | `HomePage/HomePage.tsx` + `HomePage/index.ts` |
-| `features/<name>/hooks/` | `useCounter/useCounter.ts` + `useCounter/index.ts` |
-| `features/shared/hooks/` | `useLocalStorage/useLocalStorage.ts` + `useLocalStorage/index.ts` |
-| `services/<name>/hooks/queries/` | `useGetUser/useGetUser.ts` + `useGetUser/index.ts` |
-| `providers/` | `QueryProvider/QueryProvider.tsx` + `QueryProvider/index.ts` |
+| Location                         | Example                                                           |
+| -------------------------------- | ----------------------------------------------------------------- |
+| `features/<name>/components/`    | `Hero/Hero.tsx` + `Hero/index.ts`                                 |
+| `features/<name>/pages/`         | `HomePage/HomePage.tsx` + `HomePage/index.ts`                     |
+| `features/<name>/hooks/`         | `useCounter/useCounter.ts` + `useCounter/index.ts`                |
+| `features/shared/hooks/`         | `useLocalStorage/useLocalStorage.ts` + `useLocalStorage/index.ts` |
+| `services/<name>/hooks/queries/` | `useGetUser/useGetUser.ts` + `useGetUser/index.ts`                |
+| `providers/`                     | `QueryProvider/QueryProvider.tsx` + `QueryProvider/index.ts`      |
 
 ---
 
@@ -112,18 +112,18 @@ export * from "./types";
 
 Always use aliases — never relative paths between distinct modules.
 
-| Alias | Resolves to |
-|-------|-------------|
-| `@/*` | `src/*` |
-| `@components/*` | `src/components/*` |
-| `@features/*` | `src/features/*` |
-| `@config`, `@config/*` | `src/config` |
-| `@lib/*` | `src/lib/*` |
-| `@services/*` | `src/services/*` |
-| `@providers/*` | `src/providers/*` |
-| `@styles/*` | `src/styles/*` |
-| `@assets/*` | `src/assets/*` |
-| `@server/*` | `src/server/*` |
+| Alias                  | Resolves to        |
+| ---------------------- | ------------------ |
+| `@/*`                  | `src/*`            |
+| `@components/*`        | `src/components/*` |
+| `@features/*`          | `src/features/*`   |
+| `@config`, `@config/*` | `src/config`       |
+| `@lib/*`               | `src/lib/*`        |
+| `@services/*`          | `src/services/*`   |
+| `@providers/*`         | `src/providers/*`  |
+| `@styles/*`            | `src/styles/*`     |
+| `@assets/*`            | `src/assets/*`     |
+| `@server/*`            | `src/server/*`     |
 
 ---
 
@@ -155,13 +155,13 @@ Folder-per-unit, same as all other hooks. Re-exported via `@features/shared`.
 
 ### API hooks (`services/<entity>/hooks/`)
 
-| Operation | Folder | Pattern | Example |
-|-----------|--------|---------|---------|
-| Fetch list | `queries/` | `useGet<Entities>` | `useGetUsers` |
-| Fetch by id | `queries/` | `useGet<Entity>` | `useGetUser` |
-| Create | `mutations/` | `useCreate<Entity>` | `useCreateUser` |
-| Update | `mutations/` | `useUpdate<Entity>` | `useUpdateUser` |
-| Delete | `mutations/` | `useDelete<Entity>` | `useDeleteUser` |
+| Operation   | Folder       | Pattern             | Example         |
+| ----------- | ------------ | ------------------- | --------------- |
+| Fetch list  | `queries/`   | `useGet<Entities>`  | `useGetUsers`   |
+| Fetch by id | `queries/`   | `useGet<Entity>`    | `useGetUser`    |
+| Create      | `mutations/` | `useCreate<Entity>` | `useCreateUser` |
+| Update      | `mutations/` | `useUpdate<Entity>` | `useUpdateUser` |
+| Delete      | `mutations/` | `useDelete<Entity>` | `useDeleteUser` |
 
 Use tRPC for internal fullstack type-safe calls: `const trpc = useTRPC()`, then pass `trpc.<router>.<procedure>.queryOptions()` / `.mutationOptions()` to TanStack Query's `useQuery` / `useMutation`.
 
@@ -188,13 +188,13 @@ src/services/<name>/hooks/
 
 ## State
 
-| Type | Tool | Location |
-|------|------|----------|
-| Server (cache) | TanStack Query / tRPC | `services/<entity>/hooks/` or `useTRPC()` |
-| Global client | Zustand `useAppStore` | `features/shared/store/` |
-| Feature-scoped global | Zustand slice | `features/<feature>/store/` |
-| Local simple | `useState` | inline in component |
-| Local persisted | `useLocalStorage` from `@features/shared` | inline or dedicated hook |
+| Type                  | Tool                                      | Location                                  |
+| --------------------- | ----------------------------------------- | ----------------------------------------- |
+| Server (cache)        | TanStack Query / tRPC                     | `services/<entity>/hooks/` or `useTRPC()` |
+| Global client         | Zustand `useAppStore`                     | `features/shared/store/`                  |
+| Feature-scoped global | Zustand slice                             | `features/<feature>/store/`               |
+| Local simple          | `useState`                                | inline in component                       |
+| Local persisted       | `useLocalStorage` from `@features/shared` | inline or dedicated hook                  |
 
 ---
 
@@ -221,12 +221,12 @@ src/tests/
             └── home.e2e.ts
 ```
 
-| Rule | Detail |
-|------|--------|
-| Location | `src/tests/<mirrors-src-path>/` |
+| Rule        | Detail                               |
+| ----------- | ------------------------------------ |
+| Location    | `src/tests/<mirrors-src-path>/`      |
 | File naming | `<name>.test.ts` or `<name>.spec.ts` |
-| Imports | always via aliases — never relative |
-| Runner | Vitest (`pnpm test`) |
+| Imports     | always via aliases — never relative  |
+| Runner      | Vitest (`pnpm test`)                 |
 
 ---
 
@@ -235,13 +235,13 @@ src/tests/
 Validated in `src/config/config.ts` with Zod. Import via `@config` — never `process.env` directly in client code.
 
 ```typescript
-import { AppConfig, ServerConfig, type Env } from "@config"
+import { AppConfig, ServerConfig, type Env } from "@config";
 ```
 
-| Constant | Env var | Usage |
-|----------|---------|-------|
-| `AppConfig.API_URL` | `NEXT_PUBLIC_API_URL` | API base URL (default: `/api`) |
-| `ServerConfig.OPENAI_API_KEY` | `OPENAI_API_KEY` | OpenAI key (Vercel AI SDK, server only) |
+| Constant                      | Env var               | Usage                                   |
+| ----------------------------- | --------------------- | --------------------------------------- |
+| `AppConfig.API_URL`           | `NEXT_PUBLIC_API_URL` | API base URL (default: `/api`)          |
+| `ServerConfig.OPENAI_API_KEY` | `OPENAI_API_KEY`      | OpenAI key (Vercel AI SDK, server only) |
 
 Server-only values (`DATABASE_URL`, `AUTH_*`, `OPENAI_API_KEY`) live in `ServerConfig` and are consumed only by server code (`src/server/`, and `src/lib/ai.ts` / `src/lib/flags.ts`, which import `server-only`).
 

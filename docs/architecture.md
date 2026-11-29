@@ -77,6 +77,7 @@ features/
 ```
 
 Rules:
+
 - All 6 subfolders + `index.ts` are mandatory in every feature scaffold
 - Imports between features always via barrel: `@features/home` ✅, `@features/home/components/Hero` ❌
 - `features/shared` contains no business logic — only reusable utilities
@@ -138,26 +139,26 @@ src/providers/
 
 ## State
 
-| Type | Tool | Location |
-|------|------|----------|
-| Server / cache | TanStack Query / tRPC | `services/<entity>/hooks/` or `useTRPC()` |
-| Global client-side | Zustand (`useAppStore`) | `features/shared/store/` |
-| Feature-scoped global | Zustand slice | `features/<feature>/store/` |
-| Local component | `useState` | inline |
-| Local persisted | `useLocalStorage` | `features/shared/hooks/` |
+| Type                  | Tool                    | Location                                  |
+| --------------------- | ----------------------- | ----------------------------------------- |
+| Server / cache        | TanStack Query / tRPC   | `services/<entity>/hooks/` or `useTRPC()` |
+| Global client-side    | Zustand (`useAppStore`) | `features/shared/store/`                  |
+| Feature-scoped global | Zustand slice           | `features/<feature>/store/`               |
+| Local component       | `useState`              | inline                                    |
+| Local persisted       | `useLocalStorage`       | `features/shared/hooks/`                  |
 
 ---
 
 ## Lib (Singletons)
 
-| File | Exports | Usage |
-|------|---------|-------|
-| `lib/http.ts` | `http` (ky) | HTTP client |
-| `lib/query-client.ts` | `getQueryClient` | TanStack Query client (per request on the server) |
-| `lib/trpc.ts` | `TRPCProvider`, `useTRPC`, `useTRPCClient` | tRPC client for TanStack Query |
-| `lib/ai.ts` | `openai` | OpenAI via Vercel AI SDK (server only) |
-| `lib/flags.ts` | `exampleFlag` | Feature flags (Flags SDK) |
-| `lib/utils.ts` | `cn` | Tailwind class merge |
+| File                  | Exports                                    | Usage                                             |
+| --------------------- | ------------------------------------------ | ------------------------------------------------- |
+| `lib/http.ts`         | `http` (ky)                                | HTTP client                                       |
+| `lib/query-client.ts` | `getQueryClient`                           | TanStack Query client (per request on the server) |
+| `lib/trpc.ts`         | `TRPCProvider`, `useTRPC`, `useTRPCClient` | tRPC client for TanStack Query                    |
+| `lib/ai.ts`           | `openai`                                   | OpenAI via Vercel AI SDK (server only)            |
+| `lib/flags.ts`        | `exampleFlag`                              | Feature flags (Flags SDK)                         |
+| `lib/utils.ts`        | `cn`                                       | Tailwind class merge                              |
 
 ---
 
@@ -167,7 +168,7 @@ Environment variables validated in `src/config/config.ts` with Zod.
 Exported as `AppConfig` (safe for the client) and `ServerConfig` (server only) via `@config`.
 
 ```typescript
-import { AppConfig, ServerConfig, type Env } from "@config"
+import { AppConfig, ServerConfig, type Env } from "@config";
 ```
 
 Server-only values (`DATABASE_URL`, `AUTH_*`, `OPENAI_API_KEY`) are validated in the same schema but consumed only by server code.
