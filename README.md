@@ -95,3 +95,7 @@ docs/              Architecture and coding conventions
 ```
 
 See [docs/architecture.md](docs/architecture.md) for layers and data flow, and [docs/conventions.md](docs/conventions.md) for naming and file patterns.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
