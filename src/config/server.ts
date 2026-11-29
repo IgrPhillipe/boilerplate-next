@@ -36,6 +36,13 @@ const serverEnvSchema = z
 				32,
 				"AUTH_SECRET must be at least 32 characters (generate one with `npx auth secret`)",
 			),
+		// Read by Auth.js itself; validated here so a typo fails at startup.
+		AUTH_URL: z.url({ error: "AUTH_URL must be a URL" }).optional(),
+		AUTH_TRUST_HOST: z
+			.enum(["true", "false"], {
+				error: "AUTH_TRUST_HOST must be true or false",
+			})
+			.optional(),
 		AUTH_GITHUB_ID: optional,
 		AUTH_GITHUB_SECRET: optional,
 		OPENAI_API_KEY: optional,

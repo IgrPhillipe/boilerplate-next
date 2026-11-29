@@ -56,6 +56,8 @@ npx auth secret
 
 `AUTH_SECRET` signs the session cookies, so it is required and at least 32 characters long, and the app refuses to start in production with a placeholder such as `your-secret-here`. `npx auth secret` generates one and adds it to your env file; `openssl rand -base64 32` works too. Never reuse a secret from an example or another project.
 
+Auth.js trusts the request host only in development. `pnpm start` and deployed builds need `AUTH_URL` (the app's public URL) or `AUTH_TRUST_HOST=true` (behind a proxy that sets the `Host` header), otherwise every `/api/auth/*` call answers 500 `UntrustedHost`. `.env.example` sets both for `http://localhost:3000`; change them for your deployment.
+
 ### Running
 
 ```bash
