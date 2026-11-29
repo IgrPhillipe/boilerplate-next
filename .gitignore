@@ -38,3 +38,6 @@ next-env.d.ts
 
 # Prisma generated client
 src/server/db/generated/
+
+# Written by `next dev` for AI agents (set agentRules: false in next.config to stop it)
+AGENTS.md
