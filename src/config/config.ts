@@ -16,7 +16,6 @@ const envSchema = z.object({
 	AUTH_SECRET: optionalTextFieldSchema,
 	AUTH_GITHUB_ID: optionalTextFieldSchema,
 	AUTH_GITHUB_SECRET: optionalTextFieldSchema,
-	FLAGS_SECRET: optionalTextFieldSchema,
 });
 
 const env = envSchema.parse(process.env);
@@ -34,5 +33,4 @@ export const ServerConfig = {
 	AUTH_SECRET: env.AUTH_SECRET,
 	AUTH_GITHUB_ID: env.AUTH_GITHUB_ID,
 	AUTH_GITHUB_SECRET: env.AUTH_GITHUB_SECRET,
-	FLAGS_SECRET: env.FLAGS_SECRET,
 } as const;

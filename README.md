@@ -8,7 +8,7 @@ Starter template for full-stack Next.js apps. It comes with GitHub sign-in, a tR
 - tRPC v11 endpoint at `/api/trpc` with superjson, a session-aware context and `publicProcedure` / `protectedProcedure` helpers
 - Prisma schema with the Auth.js models (`User`, `Account`, `Session`, `VerificationToken`) and a Docker Compose PostgreSQL 17 service
 - Client-side API layer per entity with ky, TanStack Query hooks, Zod schemas and MSW mocks started in development
-- Zod-validated environment variables, a preconfigured OpenAI client for the Vercel AI SDK and a `FLAGS_SECRET` slot for Vercel Flags
+- Zod-validated environment variables, a preconfigured OpenAI client for the Vercel AI SDK and an example feature flag with the Flags SDK (`src/lib/flags.ts`)
 
 ## Tech Stack
 - **Frontend:** Next.js 16 (App Router, Turbopack, React Compiler), React 19, TypeScript 6, TanStack Query 5, Zustand, React Hook Form, Zod, ky

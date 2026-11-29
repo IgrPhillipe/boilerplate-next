@@ -156,7 +156,7 @@ src/providers/
 | `lib/query-client.ts` | `getQueryClient` | TanStack Query client (per request on the server) |
 | `lib/trpc.ts` | `TRPCProvider`, `useTRPC`, `useTRPCClient` | tRPC client for TanStack Query |
 | `lib/ai.ts` | `openai` | OpenAI via Vercel AI SDK |
-| `lib/flags.ts` | flags helpers | Vercel feature flags |
+| `lib/flags.ts` | `exampleFlag` | Feature flags (Flags SDK) |
 | `lib/utils.ts` | `cn` | Tailwind class merge |
 
 ---
