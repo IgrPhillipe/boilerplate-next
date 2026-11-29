@@ -32,3 +32,6 @@ tsconfig.tsbuildinfo
 
 # Test artifacts
 test-artifacts/
+
+# Next.js generated types
+next-env.d.ts

@@ -2,7 +2,7 @@
 
 Patterns to ensure consistency across contributors.
 
-Stack: React 19 + Next.js 15 + TanStack Query + tRPC + Zustand + Zod + react-hook-form + ky + Tailwind CSS 4 + shadcn/ui
+Stack: React 19 + Next.js 16 + TanStack Query + tRPC + Zustand + Zod + react-hook-form + ky + Tailwind CSS 4 + shadcn/ui
 
 ---
 
