@@ -3,6 +3,7 @@
 Starter template for full-stack Next.js apps. It comes with GitHub sign-in, a tRPC API, a PostgreSQL database through Prisma, tests, linting and AI-agent configuration already wired up, so a new project starts from working conventions instead of an empty folder.
 
 ## Features
+
 - GitHub sign-in with Auth.js (next-auth v5), JWT sessions and the Prisma adapter, plus sign-in and sign-up pages
 - A proxy (`src/proxy.ts`) that redirects unauthenticated requests under `/dashboard` to `/sign-in`
 - tRPC v11 endpoint at `/api/trpc` with superjson, a session-aware context and `publicProcedure` / `protectedProcedure` helpers
@@ -11,6 +12,7 @@ Starter template for full-stack Next.js apps. It comes with GitHub sign-in, a tR
 - Zod-validated environment variables, a preconfigured OpenAI client for the Vercel AI SDK and an example feature flag with the Flags SDK (`src/lib/flags.ts`)
 
 ## Tech Stack
+
 - **Frontend:** Next.js 16 (App Router, Turbopack, React Compiler), React 19, TypeScript 6, TanStack Query 5, Zustand, React Hook Form, Zod, ky
 - **Backend:** tRPC 11, Auth.js (next-auth v5)
 - **Database:** PostgreSQL 17, Prisma 7 (pg driver adapter)
@@ -22,11 +24,13 @@ Starter template for full-stack Next.js apps. It comes with GitHub sign-in, a tR
 ## Getting Started
 
 ### Prerequisites
+
 - Node.js, pnpm
 - Docker, for the local PostgreSQL database
 - A GitHub OAuth app, for sign-in
 
 ### Installation
+
 Create a new repository from this template with **Use this template** on GitHub, or with the GitHub CLI:
 
 ```bash
@@ -48,6 +52,7 @@ cp .env.example .env
 `.env` holds the database connection (`DB_*`, also used by the Docker Postgres service; change `DB_PORT` if 5432 is taken), the Auth.js secret and GitHub OAuth keys (`AUTH_*`), the API base URL (`NEXT_PUBLIC_API_URL`) and the optional `OPENAI_API_KEY` and `FLAGS_SECRET`.
 
 ### Running
+
 ```bash
 pnpm db:up
 pnpm db:generate
@@ -65,6 +70,7 @@ The app runs at `http://localhost:3000`. Other scripts:
 - `pnpm validate`: format, fix lint issues and type-check (also runs on `git push` through Husky)
 
 ## Project Structure
+
 ```text
 src/
   app/             App Router: (app) and (auth) route groups, auth and tRPC API routes
