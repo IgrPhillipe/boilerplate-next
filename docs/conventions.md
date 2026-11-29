@@ -14,7 +14,7 @@ src/
 ├── components/
 │   └── ui/                 # shadcn/Radix primitives — kebab-case, no own folder
 │   └── <ComponentName>/    # shared components — PascalCase folder + barrel
-├── config/                 # validated env vars (config.ts)
+├── config/                 # validated env vars (client.ts, server.ts)
 ├── features/
 │   ├── shared/             # cross-feature utilities (hooks, schemas, store, types)
 │   └── <feature>/          # mandatory scaffold (see Feature Scaffold below)
@@ -232,18 +232,24 @@ src/tests/
 
 ## Environment Variables
 
-Validated in `src/config/config.ts` with Zod. Import via `@config` — never `process.env` directly in client code.
+Validated with Zod in two modules:
+
+- `src/config/client.ts`: `AppConfig`, safe for the browser. Import it via `@config`. Next.js inlines `NEXT_PUBLIC_*` only when each one is read by its full name (`process.env.NEXT_PUBLIC_API_URL`), so list new public variables one by one there; never pass `process.env` as a whole.
+- `src/config/server.ts`: `ServerConfig`, which imports `server-only`. Import it via `@config/server` from server code only.
 
 ```typescript
-import { AppConfig, ServerConfig, type Env } from "@config";
+import { AppConfig } from "@config";
+import { ServerConfig } from "@config/server";
 ```
 
 | Constant                      | Env var               | Usage                                   |
 | ----------------------------- | --------------------- | --------------------------------------- |
 | `AppConfig.API_URL`           | `NEXT_PUBLIC_API_URL` | API base URL (default: `/api`)          |
+| `ServerConfig.DATABASE_URL`   | `DB_*`                | Postgres connection (required)          |
+| `ServerConfig.AUTH_SECRET`    | `AUTH_SECRET`         | Auth.js secret (required, 32+ chars)    |
 | `ServerConfig.OPENAI_API_KEY` | `OPENAI_API_KEY`      | OpenAI key (Vercel AI SDK, server only) |
 
-Server-only values (`DATABASE_URL`, `AUTH_*`, `OPENAI_API_KEY`) live in `ServerConfig` and are consumed only by server code (`src/server/`, and `src/lib/ai.ts` / `src/lib/flags.ts`, which import `server-only`).
+Never read `process.env` directly in client code.
 
 ---
 

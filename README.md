@@ -39,6 +39,7 @@ gh repo create <your-app> --template IgrPhillipe/boilerplate-next --private --cl
 cd <your-app>
 pnpm install
 cp .env.example .env
+npx auth secret
 ```
 
 Then rename the package in `package.json`, fill in `.env` and replace the `example` and `users` services and the `home` feature with your own. To work on the template itself:
@@ -48,9 +49,12 @@ git clone git@github.com:IgrPhillipe/boilerplate-next.git
 cd boilerplate-next
 pnpm install
 cp .env.example .env
+npx auth secret
 ```
 
-`.env` holds the database connection (`DB_*`, also used by the Docker Postgres service; change `DB_PORT` if 5432 is taken), the Auth.js secret and GitHub OAuth keys (`AUTH_*`), the API base URL (`NEXT_PUBLIC_API_URL`) and the optional `OPENAI_API_KEY` and `FLAGS_SECRET`.
+`.env` holds the database connection (`DB_*`, required, also used by the Docker Postgres service; change `DB_PORT` if 5432 is taken), the Auth.js secret and GitHub OAuth keys (`AUTH_*`), the API base URL (`NEXT_PUBLIC_API_URL`, defaults to `/api`) and the optional `OPENAI_API_KEY` and `FLAGS_SECRET`.
+
+`AUTH_SECRET` signs the session cookies, so it is required and at least 32 characters long, and the app refuses to start in production with a placeholder such as `your-secret-here`. `npx auth secret` generates one and adds it to your env file; `openssl rand -base64 32` works too. Never reuse a secret from an example or another project.
 
 ### Running
 

@@ -164,14 +164,14 @@ src/providers/
 
 ## Config
 
-Environment variables validated in `src/config/config.ts` with Zod.  
-Exported as `AppConfig` (safe for the client) and `ServerConfig` (server only) via `@config`.
+Environment variables are validated with Zod in `src/config/client.ts` (`AppConfig`, safe for the browser, via `@config`) and `src/config/server.ts` (`ServerConfig`, server only, via `@config/server`).
 
 ```typescript
-import { AppConfig, ServerConfig, type Env } from "@config";
+import { AppConfig } from "@config";
+import { ServerConfig } from "@config/server";
 ```
 
-Server-only values (`DATABASE_URL`, `AUTH_*`, `OPENAI_API_KEY`) are validated in the same schema but consumed only by server code.
+The client module reads each `NEXT_PUBLIC_*` variable by its full name so Next.js can inline it. The server module imports `server-only`, so importing it from a Client Component fails the build. The database variables and `AUTH_SECRET` are required.
 
 ---
 
