@@ -1,4 +1,4 @@
-import { resolve } from "path";
+import { resolve } from "node:path";
 
 import { defineConfig } from "vitest/config";
 
@@ -16,16 +16,16 @@ export default defineConfig({
 	},
 	resolve: {
 		alias: {
-			"@": resolve(__dirname, "src"),
-			"@components": resolve(__dirname, "src/components"),
-			"@features": resolve(__dirname, "src/features"),
-			"@config": resolve(__dirname, "src/config"),
-			"@lib": resolve(__dirname, "src/lib"),
-			"@services": resolve(__dirname, "src/services"),
-			"@server": resolve(__dirname, "src/server"),
-			"@providers": resolve(__dirname, "src/providers"),
-			"@styles": resolve(__dirname, "src/styles"),
-			"@assets": resolve(__dirname, "src/assets"),
+			"@": resolve(import.meta.dirname, "src"),
+			"@components": resolve(import.meta.dirname, "src/components"),
+			"@features": resolve(import.meta.dirname, "src/features"),
+			"@config": resolve(import.meta.dirname, "src/config"),
+			"@lib": resolve(import.meta.dirname, "src/lib"),
+			"@services": resolve(import.meta.dirname, "src/services"),
+			"@server": resolve(import.meta.dirname, "src/server"),
+			"@providers": resolve(import.meta.dirname, "src/providers"),
+			"@styles": resolve(import.meta.dirname, "src/styles"),
+			"@assets": resolve(import.meta.dirname, "src/assets"),
 		},
 	},
 });
