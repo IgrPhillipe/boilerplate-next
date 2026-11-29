@@ -1,7 +1,8 @@
 import { createOpenAI } from "@ai-sdk/openai";
+import "server-only";
 
-import { AppConfig } from "@/config";
+import { ServerConfig } from "@/config";
 
 export const openai = createOpenAI({
-	apiKey: AppConfig.OPENAI_API_KEY,
+	apiKey: ServerConfig.OPENAI_API_KEY,
 });

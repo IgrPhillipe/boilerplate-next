@@ -24,7 +24,6 @@ export type Env = z.infer<typeof envSchema>;
 
 export const AppConfig = {
 	API_URL: env.NEXT_PUBLIC_API_URL,
-	OPENAI_API_KEY: env.OPENAI_API_KEY,
 };
 
 /** @internal Server-only — import only from `src/server/` */
@@ -33,4 +32,5 @@ export const ServerConfig = {
 	AUTH_SECRET: env.AUTH_SECRET,
 	AUTH_GITHUB_ID: env.AUTH_GITHUB_ID,
 	AUTH_GITHUB_SECRET: env.AUTH_GITHUB_SECRET,
+	OPENAI_API_KEY: env.OPENAI_API_KEY,
 } as const;
