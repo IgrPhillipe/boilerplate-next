@@ -26,15 +26,11 @@
 		"test:e2e:ui": "playwright test --ui",
 		"db:up": "docker compose up -d",
 		"db:down": "docker compose down",
-		"db:generate": "prisma generate --config src/server/db/prisma.config.ts",
-		"db:migrate": "prisma migrate dev --config src/server/db/prisma.config.ts",
-		"db:studio": "prisma studio --config src/server/db/prisma.config.ts",
+		"db:generate": "prisma generate",
+		"db:migrate": "prisma migrate dev",
+		"db:studio": "prisma studio",
 		"prepare": "husky",
 		"validate": "pnpm format && pnpm lint:fix && pnpm type-check"
-	},
-	"prisma": {
-		"config": "src/server/db/prisma.config.ts",
-		"schema": "src/server/db/schema.prisma"
 	},
 	"dependencies": {
 		"@ai-sdk/openai": "^3.0.74",
