@@ -1,5 +1,7 @@
+type SearchParamValue = string | number | boolean;
+
 export const toSearchParams = (
-	obj: Record<string, unknown>,
+	obj: Record<string, SearchParamValue | SearchParamValue[] | null | undefined>,
 ): URLSearchParams => {
 	const searchParams = new URLSearchParams();
 
@@ -8,9 +10,7 @@ export const toSearchParams = (
 
 		if (Array.isArray(value)) {
 			value.forEach((v) => {
-				if (v !== undefined && v !== null) {
-					searchParams.append(key, String(v));
-				}
+				searchParams.append(key, String(v));
 			});
 		} else {
 			searchParams.set(key, String(value));
