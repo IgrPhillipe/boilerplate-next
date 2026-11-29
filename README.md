@@ -45,7 +45,7 @@ pnpm install
 cp .env.example .env
 ```
 
-`.env` holds the database connection (`DB_*`), the Docker Postgres credentials (`POSTGRES_*`), the Auth.js secret and GitHub OAuth keys (`AUTH_*`), the API base URL (`NEXT_PUBLIC_API_URL`) and the optional `OPENAI_API_KEY` and `FLAGS_SECRET`.
+`.env` holds the database connection (`DB_*`, also used by the Docker Postgres service; change `DB_PORT` if 5432 is taken), the Auth.js secret and GitHub OAuth keys (`AUTH_*`), the API base URL (`NEXT_PUBLIC_API_URL`) and the optional `OPENAI_API_KEY` and `FLAGS_SECRET`.
 
 ### Running
 ```bash
