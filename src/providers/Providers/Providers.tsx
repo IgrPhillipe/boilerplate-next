@@ -6,8 +6,8 @@ import { TrpcProvider } from "@/providers/TrpcProvider";
 
 export const Providers = ({ children }: { children: React.ReactNode }) => (
 	<MockProvider>
-		<TrpcProvider>
-			<QueryProvider>{children}</QueryProvider>
-		</TrpcProvider>
+		<QueryProvider>
+			<TrpcProvider>{children}</TrpcProvider>
+		</QueryProvider>
 	</MockProvider>
 );
