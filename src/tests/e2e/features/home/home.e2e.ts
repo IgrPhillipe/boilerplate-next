@@ -1,11 +1,14 @@
 import { expect, test } from "@playwright/test";
 
-test("home page loads", async ({ page }) => {
-	await page.goto("/");
-	await expect(page).toHaveTitle(/boilerplate/i);
-});
+test("home page renders without runtime errors", async ({ page }) => {
+	const errors: string[] = [];
+	page.on("pageerror", (error) => errors.push(error.message));
 
-test("home page renders content", async ({ page }) => {
 	await page.goto("/");
-	await expect(page.locator("body")).toBeVisible();
+
+	await expect(page).toHaveTitle(/boilerplate/i);
+	await expect(
+		page.getByRole("heading", { name: "boilerplate-next" }),
+	).toBeVisible();
+	expect(errors).toEqual([]);
 });
