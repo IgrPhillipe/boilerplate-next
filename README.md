@@ -64,7 +64,7 @@ The app runs at `http://localhost:3000`. Other scripts:
 
 - `pnpm build` / `pnpm start`: build and serve for production
 - `pnpm db:studio`: open Prisma Studio; `pnpm db:down` stops the database
-- `pnpm test`: run unit tests in watch mode (`pnpm test:run` for a single run, `pnpm test:coverage` for coverage)
+- `pnpm test`: run unit tests once (`pnpm test:watch` for watch mode, `pnpm test:coverage` for coverage)
 - `pnpm test:e2e`: run Playwright end-to-end tests
 - `pnpm lint`: run Biome and ESLint
 - `pnpm validate`: format, fix lint issues and type-check (also runs on `git push` through Husky)
