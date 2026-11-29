@@ -1,14 +1,15 @@
 "use client";
 
 import { queryClient } from "@lib/query-client";
-import { trpc } from "@lib/trpc";
-import { httpBatchLink } from "@trpc/client";
+import { TRPCProvider } from "@lib/trpc";
+import type { AppRouter } from "@server/trpc/routers/app";
+import { createTRPCClient, httpBatchLink } from "@trpc/client";
 import { useState } from "react";
 import superjson from "superjson";
 
 export const TrpcProvider = ({ children }: { children: React.ReactNode }) => {
 	const [trpcClient] = useState(() =>
-		trpc.createClient({
+		createTRPCClient<AppRouter>({
 			links: [
 				httpBatchLink({
 					url: "/api/trpc",
@@ -19,8 +20,8 @@ export const TrpcProvider = ({ children }: { children: React.ReactNode }) => {
 	);
 
 	return (
-		<trpc.Provider client={trpcClient} queryClient={queryClient}>
+		<TRPCProvider trpcClient={trpcClient} queryClient={queryClient}>
 			{children}
-		</trpc.Provider>
+		</TRPCProvider>
 	);
 };
