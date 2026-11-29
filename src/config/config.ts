@@ -1,6 +1,9 @@
 import { z } from "zod";
 
-import { optionalTextFieldSchema, textFieldSchema } from "@/features/shared";
+import {
+	optionalTextFieldSchema,
+	textFieldSchema,
+} from "@/features/shared/schemas";
 
 const envSchema = z.object({
 	NEXT_PUBLIC_API_URL: textFieldSchema,
