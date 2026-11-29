@@ -6,7 +6,7 @@ import { httpBatchLink } from "@trpc/client";
 import { useState } from "react";
 import superjson from "superjson";
 
-export function TrpcProvider({ children }: { children: React.ReactNode }) {
+export const TrpcProvider = ({ children }: { children: React.ReactNode }) => {
 	const [trpcClient] = useState(() =>
 		trpc.createClient({
 			links: [
@@ -23,4 +23,4 @@ export function TrpcProvider({ children }: { children: React.ReactNode }) {
 			{children}
 		</trpc.Provider>
 	);
-}
+};
