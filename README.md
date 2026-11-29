@@ -4,14 +4,14 @@ Starter template for full-stack Next.js apps. It comes with GitHub sign-in, a tR
 
 ## Features
 - GitHub sign-in with Auth.js (next-auth v5), JWT sessions and the Prisma adapter, plus sign-in and sign-up pages
-- Middleware that redirects unauthenticated requests under `/dashboard` to `/sign-in`
+- A proxy (`src/proxy.ts`) that redirects unauthenticated requests under `/dashboard` to `/sign-in`
 - tRPC v11 endpoint at `/api/trpc` with superjson, a session-aware context and `publicProcedure` / `protectedProcedure` helpers
 - Prisma schema with the Auth.js models (`User`, `Account`, `Session`, `VerificationToken`) and a Docker Compose PostgreSQL 17 service
 - Client-side API layer per entity with ky, TanStack Query hooks, Zod schemas and MSW mocks started in development
 - Zod-validated environment variables, a preconfigured OpenAI client for the Vercel AI SDK and a `FLAGS_SECRET` slot for Vercel Flags
 
 ## Tech Stack
-- **Frontend:** Next.js 15 (App Router, Turbopack, React Compiler), React 19, TypeScript 6, TanStack Query 5, Zustand, React Hook Form, Zod, ky
+- **Frontend:** Next.js 16 (App Router, Turbopack, React Compiler), React 19, TypeScript 6, TanStack Query 5, Zustand, React Hook Form, Zod, ky
 - **Backend:** tRPC 11, Auth.js (next-auth v5)
 - **Database:** PostgreSQL 17, Prisma 6
 - **UI:** Tailwind CSS 4, shadcn/ui components on Base UI primitives, Lucide icons
@@ -61,7 +61,7 @@ The app runs at `http://localhost:3000`. Other scripts:
 - `pnpm db:studio`: open Prisma Studio; `pnpm db:down` stops the database
 - `pnpm test`: run unit tests in watch mode (`pnpm test:run` for a single run, `pnpm test:coverage` for coverage)
 - `pnpm test:e2e`: run Playwright end-to-end tests
-- `pnpm lint`: run Biome and `next lint`
+- `pnpm lint`: run Biome and ESLint
 - `pnpm validate`: format, fix lint issues and type-check (also runs on `git push` through Husky)
 
 ## Project Structure
