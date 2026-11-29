@@ -9,23 +9,24 @@ Starter template for full-stack Next.js apps. It comes with GitHub sign-in, a tR
 - tRPC v11 endpoint at `/api/trpc` with superjson, a session-aware context and `publicProcedure` / `protectedProcedure` helpers
 - Prisma schema with the Auth.js models (`User`, `Account`, `Session`, `VerificationToken`) and a Docker Compose PostgreSQL 17 service
 - Client-side API layer per entity with ky, TanStack Query hooks, Zod schemas and MSW mocks started in development
-- Zod-validated environment variables, a preconfigured OpenAI client for the Vercel AI SDK and an example feature flag with the Flags SDK (`src/lib/flags.ts`)
+- Zod-validated environment variables, a server-only OpenAI client for the Vercel AI SDK and an example feature flag with the Flags SDK (`src/lib/flags.ts`)
 
 ## Tech Stack
 
 - **Frontend:** Next.js 16 (App Router, Turbopack, React Compiler), React 19, TypeScript 6, TanStack Query 5, Zustand, React Hook Form, Zod, ky
-- **Backend:** tRPC 11, Auth.js (next-auth v5)
+- **Backend:** tRPC 11 (TanStack Query integration), Auth.js (next-auth v5)
 - **Database:** PostgreSQL 17, Prisma 7 (pg driver adapter)
 - **UI:** Tailwind CSS 4, shadcn/ui components on Base UI primitives, Lucide icons
 - **Testing:** Vitest, Testing Library, Playwright, MSW
-- **Tooling:** Biome, ESLint, Husky, EditorConfig, Docker Compose, pnpm
+- **Tooling:** Biome, ESLint, Husky, EditorConfig, Docker Compose, pnpm, GitHub Actions CI, Dependabot
 - **AI tooling:** agent skills in `.agents/skills/` (linked into `.claude/skills/` for Claude Code), pinned in `skills-lock.json`. Some skills include Python helper scripts, which is why GitHub lists Python as a language.
 
 ## Getting Started
 
 ### Prerequisites
 
-- Node.js, pnpm
+- Node.js 24 (see `.nvmrc`)
+- pnpm 12 (pinned in `package.json`; `corepack enable` picks it up)
 - Docker, for the local PostgreSQL database
 - A GitHub OAuth app, for sign-in
 
