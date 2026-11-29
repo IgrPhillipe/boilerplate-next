@@ -235,15 +235,15 @@ src/tests/
 Validated in `src/config/config.ts` with Zod. Import via `@config` — never `process.env` directly in client code.
 
 ```typescript
-import { API_URL, OPENAI_API_KEY, type Env } from "@config"
+import { AppConfig, ServerConfig, type Env } from "@config"
 ```
 
 | Constant | Env var | Usage |
 |----------|---------|-------|
-| `API_URL` | `NEXT_PUBLIC_API_URL` | API base URL (default: `/api`) |
-| `OPENAI_API_KEY` | `OPENAI_API_KEY` | OpenAI key (Vercel AI SDK) |
+| `AppConfig.API_URL` | `NEXT_PUBLIC_API_URL` | API base URL (default: `/api`) |
+| `ServerConfig.OPENAI_API_KEY` | `OPENAI_API_KEY` | OpenAI key (Vercel AI SDK, server only) |
 
-Server-only vars (`DATABASE_URL`, `AUTH_*`, etc.) are validated in the same schema but consumed only in `src/server/`.
+Server-only values (`DATABASE_URL`, `AUTH_*`, `OPENAI_API_KEY`) live in `ServerConfig` and are consumed only by server code (`src/server/`, and `src/lib/ai.ts` / `src/lib/flags.ts`, which import `server-only`).
 
 ---
 

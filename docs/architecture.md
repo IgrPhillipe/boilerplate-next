@@ -155,7 +155,7 @@ src/providers/
 | `lib/http.ts` | `http` (ky) | HTTP client |
 | `lib/query-client.ts` | `getQueryClient` | TanStack Query client (per request on the server) |
 | `lib/trpc.ts` | `TRPCProvider`, `useTRPC`, `useTRPCClient` | tRPC client for TanStack Query |
-| `lib/ai.ts` | `openai` | OpenAI via Vercel AI SDK |
+| `lib/ai.ts` | `openai` | OpenAI via Vercel AI SDK (server only) |
 | `lib/flags.ts` | `exampleFlag` | Feature flags (Flags SDK) |
 | `lib/utils.ts` | `cn` | Tailwind class merge |
 
@@ -164,13 +164,13 @@ src/providers/
 ## Config
 
 Environment variables validated in `src/config/config.ts` with Zod.  
-Exported as named constants via `@config`.
+Exported as `AppConfig` (safe for the client) and `ServerConfig` (server only) via `@config`.
 
 ```typescript
-import { API_URL, OPENAI_API_KEY, type Env } from "@config"
+import { AppConfig, ServerConfig, type Env } from "@config"
 ```
 
-Server-only vars (`DATABASE_URL`, `AUTH_*`) validated in the same schema but consumed only in `src/server/`.
+Server-only values (`DATABASE_URL`, `AUTH_*`, `OPENAI_API_KEY`) are validated in the same schema but consumed only by server code.
 
 ---
 
