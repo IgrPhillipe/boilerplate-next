@@ -1,6 +1,24 @@
+import eslintComments from "@eslint-community/eslint-plugin-eslint-comments";
+import vitest from "@vitest/eslint-plugin";
 import nextConfig from "eslint-config-next/core-web-vitals";
+import playwright from "eslint-plugin-playwright";
 import unusedImports from "eslint-plugin-unused-imports";
 import tseslint from "typescript-eslint";
+
+// Test titles state a behavior (docs/testing.md, section 3).
+const titleRules = (plugin) => ({
+	[`${plugin}/valid-title`]: [
+		"error",
+		{ disallowedWords: ["should", "works", "correctly", "properly", "test"] },
+	],
+	[`${plugin}/prefer-lowercase-title`]: [
+		"error",
+		{ ignoreTopLevelDescribe: true },
+	],
+});
+
+const SPEC_FILES = ["src/**/*.spec.{ts,tsx}"];
+const E2E_FILES = ["src/tests/e2e/**/*.ts"];
 
 const eslintConfig = [
 	{
@@ -47,6 +65,45 @@ const eslintConfig = [
 	{
 		files: ["src/components/ui/**/*.{ts,tsx}", "src/lib/utils.ts"],
 		rules: { "func-style": "off" },
+	},
+	{
+		files: SPEC_FILES,
+		...vitest.configs.recommended,
+		rules: {
+			...vitest.configs.recommended.rules,
+			...titleRules("vitest"),
+			"vitest/consistent-test-it": [
+				"error",
+				{ fn: "test", withinDescribe: "test" },
+			],
+			"vitest/expect-expect": "error",
+			"vitest/no-conditional-in-test": "error",
+			"vitest/no-disabled-tests": "error",
+			"vitest/no-focused-tests": "error",
+		},
+	},
+	{
+		files: E2E_FILES,
+		...playwright.configs["flat/recommended"],
+		rules: {
+			...playwright.configs["flat/recommended"].rules,
+			...titleRules("playwright"),
+			"playwright/expect-expect": "error",
+			"playwright/no-conditional-in-test": "error",
+			"playwright/no-focused-test": "error",
+			"playwright/no-skipped-test": ["error", { allowConditional: true }],
+			"playwright/no-wait-for-timeout": "error",
+			// Playwright fixtures call `use`, which is not React's hook.
+			"react-hooks/rules-of-hooks": "off",
+		},
+	},
+	{
+		// A skipped test needs `-- <reason>` on its eslint-disable comment.
+		files: [...SPEC_FILES, ...E2E_FILES],
+		plugins: { "@eslint-community/eslint-comments": eslintComments },
+		rules: {
+			"@eslint-community/eslint-comments/require-description": "error",
+		},
 	},
 ];
 
