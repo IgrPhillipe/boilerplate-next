@@ -4,7 +4,7 @@ import { TIME_ZONE } from "@/tests/fixtures/clock";
 
 export default defineConfig({
 	testDir: "./src/tests/e2e",
-	testMatch: "**/*.e2e.ts",
+	testMatch: "*.e2e.ts",
 	fullyParallel: true,
 	forbidOnly: true,
 	retries: 0,
