@@ -2,16 +2,26 @@ import { resolve } from "node:path";
 
 import { defineConfig } from "vitest/config";
 
+/** Modules on the sensitive list (docs/testing.md, section 2). */
+const SENSITIVE_MODULES = ["src/config/*.ts", "src/server/trpc/index.ts"];
+
 export default defineConfig({
 	test: {
-		environment: "jsdom",
-		globals: true,
+		environment: "node",
 		setupFiles: ["./vitest.setup.ts"],
-		include: ["src/tests/unit/**/*.{test,spec}.{ts,tsx}"],
+		include: ["src/**/*.spec.{ts,tsx}"],
 		coverage: {
 			provider: "v8",
 			reportsDirectory: "./test-artifacts/coverage",
-			exclude: ["node_modules", ".next", "src/tests/e2e"],
+			include: ["src/**/*.{ts,tsx}"],
+			exclude: [
+				"src/**/*.spec.{ts,tsx}",
+				"src/tests/**",
+				"src/server/db/generated/**",
+			],
+			thresholds: Object.fromEntries(
+				SENSITIVE_MODULES.map((glob) => [glob, { lines: 90, branches: 90 }]),
+			),
 		},
 	},
 	resolve: {

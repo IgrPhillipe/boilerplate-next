@@ -1,0 +1,70 @@
+import { describe, expect, test } from "vitest";
+
+import { parseServerEnv } from "@/config/server";
+import { buildServerEnv } from "@/tests/fixtures/env";
+
+const PLACEHOLDER_SECRET = "your-secret-here-padded-to-32-characters";
+
+describe("parseServerEnv", () => {
+	test("the port is read as a number when the environment is complete", () => {
+		const env = buildServerEnv();
+
+		const result = parseServerEnv(env);
+
+		expect(result.DB_PORT).toBe(5432);
+	});
+
+	test.each([
+		"AUTH_SECRET",
+		"DB_HOST",
+		"DB_PORT",
+		"DB_USER",
+		"DB_PASSWORD",
+		"DB_NAME",
+	])("parsing fails and names %s when it is empty", (name) => {
+		const env = buildServerEnv({ [name]: "" });
+
+		expect(() => parseServerEnv(env)).toThrow(name);
+	});
+
+	test("parsing fails when AUTH_SECRET is shorter than 32 characters", () => {
+		const env = buildServerEnv({ AUTH_SECRET: "too-short" });
+
+		expect(() => parseServerEnv(env)).toThrow(
+			/AUTH_SECRET must be at least 32 characters/,
+		);
+	});
+
+	test("parsing fails when AUTH_SECRET is a placeholder in production", () => {
+		const env = buildServerEnv({ AUTH_SECRET: PLACEHOLDER_SECRET });
+
+		expect(() => parseServerEnv(env)).toThrow(/AUTH_SECRET is a placeholder/);
+	});
+
+	test("an optional key is unset when it is blank", () => {
+		const env = buildServerEnv({ OPENAI_API_KEY: "  " });
+
+		const result = parseServerEnv(env);
+
+		expect(result.OPENAI_API_KEY).toBeUndefined();
+	});
+
+	test("an optional key is kept when it is set", () => {
+		const env = buildServerEnv({ OPENAI_API_KEY: "fake-openai-key" });
+
+		const result = parseServerEnv(env);
+
+		expect(result.OPENAI_API_KEY).toBe("fake-openai-key");
+	});
+
+	test("a placeholder AUTH_SECRET is accepted in development", () => {
+		const env = buildServerEnv({
+			NODE_ENV: "development",
+			AUTH_SECRET: PLACEHOLDER_SECRET,
+		});
+
+		const result = parseServerEnv(env);
+
+		expect(result.AUTH_SECRET).toBe(PLACEHOLDER_SECRET);
+	});
+});
