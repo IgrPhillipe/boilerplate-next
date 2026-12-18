@@ -1,5 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
+import { TIME_ZONE } from "@/tests/fixtures/clock";
+
 export default defineConfig({
 	testDir: "./src/tests/e2e",
 	testMatch: "**/*.e2e.ts",
@@ -11,6 +13,8 @@ export default defineConfig({
 	reporter: [["html", { outputFolder: "./test-artifacts/playwright/report" }]],
 	use: {
 		baseURL: "http://localhost:3000",
+		locale: "en-US",
+		timezoneId: TIME_ZONE,
 		trace: "on-first-retry",
 	},
 	projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
