@@ -23,7 +23,7 @@ src/
 ├── server/                 # server-only: tRPC, Prisma, next-auth
 ├── services/               # API requests + hooks, organized per entity
 ├── styles/                 # index.css + CSS variables
-└── tests/                  # mirrors src structure (unit/ + e2e/)
+└── tests/                  # e2e/ journeys and fixtures/ (specs sit next to their source)
 ```
 
 Project docs live in `docs/` at the repository root.
@@ -137,7 +137,7 @@ Always use aliases — never relative paths between distinct modules.
 - Types inferred from Zod schemas: `z.infer<typeof schema>`
 - Server-only code lives in `src/server/` — never import in client components
 - Arrow functions only — no `function` declarations (exceptions: Next.js page/layout exports; shadcn/ui primitives in `src/components/ui/` and `src/lib/utils.ts`)
-- Tests live in `src/tests/` mirroring `src/` (`unit/` for Vitest, `e2e/` for Playwright)
+- Tests follow [docs/testing.md](testing.md): `<file>.spec.ts` next to the source, journeys in `src/tests/e2e/<area>.e2e.ts`
 - Global React providers go in `src/providers/`, each following the folder-per-unit pattern
 - Prefer object params when a function has 2+ arguments
 
@@ -206,27 +206,28 @@ src/services/<name>/hooks/
 
 ## Tests
 
+The standard is [docs/testing.md](testing.md): which code gets a test, file names, titles, shape, determinism and coverage. In short:
+
 ```
-src/tests/
-├── unit/
-│   ├── lib/
-│   │   └── utils.test.ts
-│   └── features/
-│       └── shared/
-│           └── hooks/
-│               └── useLocalStorage.test.ts
-└── e2e/
-    └── features/
-        └── home/
-            └── home.e2e.ts
+src/
+├── config/
+│   ├── server.ts
+│   └── server.spec.ts      # rule test, next to its source
+└── tests/
+    ├── e2e/
+    │   ├── app.ts          # app fixture: fixed clock, no network, fails on console errors
+    │   ├── auth.e2e.ts     # one journey file per area, flat
+    │   └── routes.e2e.ts
+    └── fixtures/           # builders and fake data shared by tests
 ```
 
-| Rule        | Detail                               |
-| ----------- | ------------------------------------ |
-| Location    | `src/tests/<mirrors-src-path>/`      |
-| File naming | `<name>.test.ts` or `<name>.spec.ts` |
-| Imports     | always via aliases — never relative  |
-| Runner      | Vitest (`pnpm test`)                 |
+| Rule       | Detail                                                                            |
+| ---------- | --------------------------------------------------------------------------------- |
+| Unit tests | `<file>.spec.ts` next to the source, only for the sensitive list                  |
+| Journeys   | `src/tests/e2e/<area>.e2e.ts`, importing `test` and `expect` from the app fixture |
+| Titles     | `test(...)`, never `it`; English, lowercase, "<result> when <condition>"          |
+| Imports    | always via aliases — never relative                                               |
+| Runners    | Vitest (`pnpm test`), Playwright (`pnpm test:e2e`)                                |
 
 ---
 

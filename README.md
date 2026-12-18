@@ -17,7 +17,7 @@ Starter template for full-stack Next.js apps. It comes with GitHub sign-in, a tR
 - **Backend:** tRPC 11 (TanStack Query integration), Auth.js (next-auth v5)
 - **Database:** PostgreSQL 17, Prisma 7 (pg driver adapter)
 - **UI:** Tailwind CSS 4, shadcn/ui components on Base UI primitives, Lucide icons
-- **Testing:** Vitest, Testing Library, Playwright, MSW
+- **Testing:** Vitest, Playwright, MSW
 - **Tooling:** Biome, ESLint, Husky, EditorConfig, Docker Compose, pnpm, GitHub Actions CI, Dependabot
 - **AI tooling:** agent skills in `.agents/skills/` (linked into `.claude/skills/` for Claude Code), pinned in `skills-lock.json`. Some skills include Python helper scripts, which is why GitHub lists Python as a language.
 
@@ -71,7 +71,7 @@ The app runs at `http://localhost:3000`. Other scripts:
 
 - `pnpm build` / `pnpm start`: build and serve for production
 - `pnpm db:studio`: open Prisma Studio; `pnpm db:down` stops the database
-- `pnpm test`: run unit tests once (`pnpm test:watch` for watch mode, `pnpm test:coverage` for coverage)
+- `pnpm test`: run the Vitest specs once (`pnpm test:watch` for watch mode, `pnpm test:coverage` to enforce the coverage thresholds)
 - `pnpm test:e2e`: run Playwright end-to-end tests against `pnpm dev` (run `pnpm exec playwright install chromium` once first)
 - `pnpm lint`: run Biome and ESLint
 - `pnpm check`: lint, type-check and test without changing files (runs on `git push` through Husky)
@@ -89,12 +89,12 @@ src/
   lib/             Singletons: http, query client, tRPC, AI, flags, utils
   config/          Zod-validated environment variables
   components/ui/   shadcn/ui components
-  tests/           Vitest unit tests and Playwright e2e tests
+  tests/           Playwright journeys and shared test fixtures
 docs/              Architecture and coding conventions
 .agents/skills/    AI-agent skills (linked from .claude/skills/)
 ```
 
-See [docs/architecture.md](docs/architecture.md) for layers and data flow, and [docs/conventions.md](docs/conventions.md) for naming and file patterns.
+See [docs/architecture.md](docs/architecture.md) for layers and data flow, [docs/conventions.md](docs/conventions.md) for naming and file patterns, and [docs/testing.md](docs/testing.md) for the test standard.
 
 ## License
 
