@@ -1,13 +1,13 @@
+import { memoryAdapter } from "better-auth/adapters/memory";
+import { describe, expect, test } from "vitest";
+import { z } from "zod";
+
 import {
 	createCallerFactory,
 	createTRPCRouter,
 	protectedProcedure,
 	publicProcedure,
-} from "@server/trpc";
-import { memoryAdapter } from "better-auth/adapters/memory";
-import { describe, expect, test } from "vitest";
-import { z } from "zod";
-
+} from "@/server/trpc";
 import { buildTestAuth, signIn } from "@/tests/fixtures/auth";
 import { buildContext, buildSession } from "@/tests/fixtures/session";
 import { callOverHttp } from "@/tests/fixtures/trpc";

@@ -1,11 +1,12 @@
 "use client";
 
-import { TRPCProvider } from "@lib/trpc";
-import type { AppRouter } from "@server/trpc/routers/app";
 import { useQueryClient } from "@tanstack/react-query";
 import { createTRPCClient, httpBatchLink } from "@trpc/client";
 import { useState } from "react";
 import superjson from "superjson";
+
+import { TRPCProvider } from "@/lib/trpc";
+import type { AppRouter } from "@/server/trpc/routers/app";
 
 export const TrpcProvider = ({ children }: { children: React.ReactNode }) => {
 	const queryClient = useQueryClient();

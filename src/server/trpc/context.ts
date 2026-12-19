@@ -1,8 +1,8 @@
-import { auth } from "@server/auth";
-import type { SessionReader } from "@server/auth/session";
 import type { FetchCreateContextFnOptions } from "@trpc/server/adapters/fetch";
 
 import type { Session } from "@/server/auth";
+import { auth } from "@/server/auth";
+import type { SessionReader } from "@/server/auth/session";
 import db from "@/server/db";
 
 type Db = typeof db;

@@ -16,17 +16,7 @@
 			}
 		],
 		"paths": {
-			"@/*": ["./src/*"],
-			"@components/*": ["./src/components/*"],
-			"@features/*": ["./src/features/*"],
-			"@config": ["./src/config"],
-			"@config/*": ["./src/config/*"],
-			"@lib/*": ["./src/lib/*"],
-			"@services/*": ["./src/services/*"],
-			"@server/*": ["./src/server/*"],
-			"@providers/*": ["./src/providers/*"],
-			"@styles/*": ["./src/styles/*"],
-			"@assets/*": ["./src/assets/*"]
+			"@/*": ["./src/*"]
 		}
 	},
 	"include": [
