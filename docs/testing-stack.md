@@ -205,14 +205,14 @@ Journey map:
 
 ## 7. Commands and CI
 
-| Command              | Runs here                                                                                                                                                                                                                   |
-| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `pnpm test`          | `vitest run --project unit`: rules and contracts without a database                                                                                                                                                         |
-| `pnpm test:coverage` | The same, with the thresholds of section 2                                                                                                                                                                                  |
-| `pnpm test:e2e`      | `vitest run --project db`, then `playwright test` against a `pnpm dev` it starts on `<DB_NAME>_e2e`. Needs Postgres: run `pnpm db:up` first, and stop your own `pnpm dev`                                                   |
-| `pnpm check`         | `pnpm lint` (Biome and ESLint), `pnpm type-check` and `pnpm test`; the pre-push hook. Lint and type-check run `pnpm typegen` (`next typegen`) first, so the route types (`LayoutProps`, `PageProps`) exist on a fresh clone |
+| Command              | Runs here                                                                                                                                                                                                                                                                                        |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `pnpm test`          | `vitest run --project unit`: rules and contracts without a database                                                                                                                                                                                                                              |
+| `pnpm test:coverage` | The same, with the thresholds of section 2                                                                                                                                                                                                                                                       |
+| `pnpm test:e2e`      | `vitest run --project db`, then `playwright test` against a `pnpm dev` it starts on `<DB_NAME>_e2e`. Needs Postgres: run `pnpm db:up` first, and stop your own `pnpm dev`                                                                                                                        |
+| `pnpm check`         | `pnpm standards` (the shared files match `standards/manifest.json`), `pnpm lint` (Biome and ESLint), `pnpm type-check` and `pnpm test`; the pre-push hook. Lint and type-check run `pnpm typegen` (`next typegen`) first, so the route types (`LayoutProps`, `PageProps`) exist on a fresh clone |
 
-CI has two jobs. `ci` runs type-check, lint, `pnpm test:coverage` and the build. `e2e` starts a Postgres service, installs Chromium and runs `pnpm test:e2e`: each global setup (Vitest's, then Playwright's) creates its test database, applies the migrations and drops the database at the end. A failed run uploads the Playwright report.
+CI has two jobs. `ci` runs `pnpm standards`, generates the Prisma client, then runs type-check, lint, `pnpm test:coverage` and the build. `e2e` starts a Postgres service, generates the Prisma client, installs Chromium and runs `pnpm test:e2e`: each global setup (Vitest's, then Playwright's) creates its test database, applies the migrations and drops the database at the end. A failed run uploads the Playwright report.
 
 ## 8. Enforcement
 
