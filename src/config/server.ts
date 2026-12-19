@@ -40,6 +40,8 @@ const serverEnvSchema = z
 		GITHUB_CLIENT_ID: optional,
 		GITHUB_CLIENT_SECRET: optional,
 		OPENAI_API_KEY: optional,
+		// Read by the Flags SDK itself; listed so the schema covers every variable.
+		FLAGS_SECRET: optional,
 	})
 	.superRefine((env, ctx) => {
 		if (

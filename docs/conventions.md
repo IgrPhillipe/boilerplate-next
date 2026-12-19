@@ -251,6 +251,7 @@ import { ServerConfig } from "@config/server";
 | `ServerConfig.BETTER_AUTH_URL`                          | `BETTER_AUTH_URL`     | Public URL of the app (required)                    |
 | `ServerConfig.GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | `GITHUB_CLIENT_*`     | GitHub OAuth app; sign-in is off until both are set |
 | `ServerConfig.OPENAI_API_KEY`                           | `OPENAI_API_KEY`      | OpenAI key (Vercel AI SDK, server only)             |
+| none (the Flags SDK reads it)                           | `FLAGS_SECRET`        | Flags SDK secret (optional)                         |
 
 Never read `process.env` directly in client code.
 
