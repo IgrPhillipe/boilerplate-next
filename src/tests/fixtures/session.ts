@@ -15,8 +15,23 @@ export const buildSession = (user: Partial<Session["user"]> = {}): Session => ({
 	expires: new Date(NOW.getTime() + ONE_DAY_IN_MS).toISOString(),
 });
 
-/** A tRPC context with no database: enough for procedures that don't read data. */
-export const buildContext = (session: Session | null): Context => ({
-	session,
-	db: {} as Context["db"],
-});
+/** Stands in for the database of a contract that has none: any use fails loudly. */
+const NO_DATABASE = new Proxy(
+	{},
+	{
+		get: (_target, property) => {
+			throw new Error(
+				`This context has no database (read "${String(property)}"): pass buildDb() to buildContext`,
+			);
+		},
+	},
+) as Context["db"];
+
+/**
+ * A tRPC context for a contract. Without `db`, it has none, which is enough for
+ * procedures that don't read data; pass `buildDb()` for the ones that do.
+ */
+export const buildContext = (
+	session: Session | null,
+	db: Context["db"] = NO_DATABASE,
+): Context => ({ session, db });

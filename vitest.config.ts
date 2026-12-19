@@ -3,13 +3,38 @@ import { resolve } from "node:path";
 import { defineConfig } from "vitest/config";
 
 /** Modules on the sensitive list (docs/testing.md, section 2). */
-const SENSITIVE_MODULES = ["src/config/*.ts", "src/server/trpc/index.ts"];
+const SENSITIVE_MODULES = [
+	"src/config/*.ts",
+	"src/server/trpc/index.ts",
+];
 
 export default defineConfig({
 	test: {
 		environment: "node",
 		setupFiles: ["./vitest.setup.ts"],
-		include: ["src/**/*.spec.{ts,tsx}"],
+		projects: [
+			{
+				// Rules and contracts without a database: `pnpm test`.
+				extends: true,
+				test: {
+					name: "unit",
+					include: ["src/**/*.spec.{ts,tsx}"],
+					exclude: ["src/**/*.db.spec.ts"],
+				},
+			},
+			{
+				// Contracts against a test database made for the run: `pnpm test:e2e`.
+				// Files that share a database run one at a time.
+				extends: true,
+				test: {
+					name: "db",
+					include: ["src/**/*.db.spec.ts"],
+					globalSetup: ["./src/tests/global-setup.ts"],
+					setupFiles: ["./src/tests/setup-db.ts"],
+					fileParallelism: false,
+				},
+			},
+		],
 		coverage: {
 			provider: "v8",
 			reportsDirectory: "./test-artifacts/coverage",
@@ -20,7 +45,10 @@ export default defineConfig({
 				"src/server/db/generated/**",
 			],
 			thresholds: Object.fromEntries(
-				SENSITIVE_MODULES.map((glob) => [glob, { lines: 90, branches: 90 }]),
+				SENSITIVE_MODULES.map((glob) => [
+					glob,
+					{ lines: 90, branches: 90, perFile: true },
+				]),
 			),
 		},
 	},
