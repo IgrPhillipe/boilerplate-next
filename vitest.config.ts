@@ -7,6 +7,8 @@ const SENSITIVE_MODULES = [
 	"src/config/*.ts",
 	"src/server/trpc/index.ts",
 	"src/proxy.ts",
+	"src/features/shared/schemas/primitives.ts",
+	"src/features/shared/utils/**/*.ts",
 ];
 
 export default defineConfig({
