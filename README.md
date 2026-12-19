@@ -94,7 +94,7 @@ docs/              Architecture and coding conventions
 .agents/skills/    AI-agent skills (linked from .claude/skills/)
 ```
 
-See [docs/architecture.md](docs/architecture.md) for layers and data flow, [docs/conventions.md](docs/conventions.md) for naming and file patterns, and [docs/testing.md](docs/testing.md) for the test standard.
+See [docs/architecture.md](docs/architecture.md) for layers and data flow, [docs/conventions.md](docs/conventions.md) for naming and file patterns, and [docs/testing.md](docs/testing.md) for the test standard and [docs/testing-stack.md](docs/testing-stack.md) for how this repo meets it.
 
 ## License
 

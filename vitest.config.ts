@@ -2,7 +2,7 @@ import { resolve } from "node:path";
 
 import { defineConfig } from "vitest/config";
 
-/** Modules on the sensitive list (docs/testing.md, section 2). */
+/** Modules on the sensitive list (docs/testing-stack.md, section 2). */
 const SENSITIVE_MODULES = [
 	"src/config/*.ts",
 	"src/server/trpc/index.ts",
