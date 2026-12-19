@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Next.js 16 app with tRPC 11, Prisma 7 and Auth.js. Structure and conventions: `docs/architecture.md` and `docs/conventions.md`.
+Next.js 16 app with tRPC 11, Prisma 7 and Better Auth. Structure and conventions: `docs/architecture.md` and `docs/conventions.md`.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

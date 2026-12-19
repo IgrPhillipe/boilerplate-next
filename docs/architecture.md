@@ -15,7 +15,7 @@ src/features/         — Domain-driven feature modules
 ↓
 src/services/         — Client API layer (requests, hooks, query-keys, types)
 ↓
-src/server/           — Server-only (tRPC routers, Prisma, next-auth)
+src/server/           — Server-only (tRPC routers, Prisma, Better Auth)
 ↓
 src/lib/              — Singletons (http, queryClient, trpc, ai, flags, utils)
 ↓
@@ -36,18 +36,19 @@ Imports use `@` path aliases — see `docs/conventions.md`.
 
 - Pages and layouts live in `app/`
 - Thin route files import page components from `@features/<name>`
-- API routes in `app/api/` (tRPC, next-auth)
+- API routes in `app/api/` (tRPC, Better Auth)
 
 ```
 app/
 ├── layout.tsx
 ├── (app)/
-│   └── page.tsx        # imports HomePage from @features/home
+│   ├── page.tsx        # imports HomePage from @features/home
+│   └── dashboard/      # protected: layout.tsx checks the session
 ├── (auth)/
 │   ├── sign-in/page.tsx
 │   └── sign-up/page.tsx
 └── api/
-    ├── auth/[...nextauth]/route.ts
+    ├── auth/[...all]/route.ts
     └── trpc/[trpc]/route.ts
 ```
 
@@ -109,7 +110,7 @@ Server-only code in `src/server/`:
 
 - `trpc/` — routers, context, app router
 - `db/` — Prisma client, schema and migrations (the generated client in `db/generated/` is gitignored; `pnpm db:generate` creates it)
-- `auth/` — next-auth configuration
+- `auth/` — Better Auth: the shared options (`config.ts`), the session helpers (`session.ts`), the instance (`index.ts`), and the sign-in and sign-out flows (`flows.ts`) behind the server actions (`actions.ts`)
 
 Never import `src/server/` from client components.
 
@@ -171,7 +172,27 @@ import { AppConfig } from "@config";
 import { ServerConfig } from "@config/server";
 ```
 
-The client module reads each `NEXT_PUBLIC_*` variable by its full name so Next.js can inline it. The server module imports `server-only`, so importing it from a Client Component fails the build. The database variables and `AUTH_SECRET` are required.
+The client module reads each `NEXT_PUBLIC_*` variable by its full name so Next.js can inline it. The server module imports `server-only`, so importing it from a Client Component fails the build. The database variables, `BETTER_AUTH_SECRET` and `BETTER_AUTH_URL` are required.
+
+---
+
+## Auth
+
+[Better Auth](https://www.better-auth.com) with the Prisma adapter, GitHub as the only provider, and sessions stored in the database (`Session` table). A session lasts 7 days and is renewed once a day while in use (`SESSION_LIFETIME` in `config.ts`). The cookie holds a signed session token; every check reads the session from the database, so signing out or deleting a user ends the session at once.
+
+| Piece                                     | Role                                                                                                                                                                                                                                                                                   |
+| ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/server/auth/config.ts`               | `buildAuthOptions()`: providers, secret, base URL and session lifetime; `isGitHubConfigured()`. Imports nothing server-only, so test fixtures build the same rules on their own database                                                                                               |
+| `src/server/auth/index.ts`                | `auth` (the instance, with `nextCookies()` last), `GITHUB_SIGN_IN`, and `getSession()` / `requireSession()` built by `buildSessionHelpers()` in `session.ts`: `getSession()` reads the session once per render (React `cache`), `requireSession()` redirects to `/sign-in` without one |
+| `src/server/auth/actions.ts`              | Server actions that wrap the flows of `flows.ts` (`buildAuthFlows()`): `signInWithGitHub` (starts OAuth, back to `/`; back to `/sign-in` when GitHub isn't configured) and `signOut` (back to `/sign-in`)                                                                              |
+| `src/app/api/auth/[...all]/route.ts`      | Better Auth's HTTP API under `/api/auth` (OAuth callback, `get-session`, `sign-out`)                                                                                                                                                                                                   |
+| `src/proxy.ts`                            | Redirects a request under `/dashboard` without a session cookie to `/sign-in`. It only checks that the cookie exists (`getSessionCookie`), without a database read, so it is fast but can be fooled by a stale or forged cookie                                                        |
+| `src/app/(app)/dashboard/`                | `layout.tsx` and `page.tsx` both call `requireSession()`. The layout alone isn't enough: a page renders and runs alongside its layout, so a page that skips the check leaks its output and runs its server code even when the layout redirects                                         |
+| `protectedProcedure` (`src/server/trpc/`) | The real check for the API: `createContext` (built by `buildCreateContext({ auth, db })`) reads the session from the request's cookie; without one the call fails with `UNAUTHORIZED`                                                                                                  |
+
+The rule: **every protected page, server action and data access calls `requireSession()`** (or reads `ctx.session` through `protectedProcedure`). The proxy and a layout only redirect early; neither one protects what renders or runs below it. A new protected area adds its prefix to `PROTECTED_ROUTES` in `proxy.ts`, calls `requireSession()` in its layout and in each of its pages, actions and data functions. `src/app/protected-pages.spec.ts` fails when a page under a protected prefix doesn't call it.
+
+GitHub sign-in is enabled only when `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` are set; until then the sign-in pages show a note instead of the button (they render per request, so the keys are read at runtime); the OAuth app's callback URL is `<BETTER_AUTH_URL>/api/auth/callback/github`. Add a provider in `buildAuthOptions()` and a server action next to `signInWithGitHub`.
 
 ---
 
