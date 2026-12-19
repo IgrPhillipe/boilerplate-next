@@ -176,15 +176,15 @@ src/providers/
 
 ## Lib (Singletons)
 
-| File                  | Exports                                    | Usage                                             |
-| --------------------- | ------------------------------------------ | ------------------------------------------------- |
-| `lib/http.ts`         | `http` (ky)                                | HTTP client                                       |
-| `lib/query-client.ts` | `getQueryClient`                           | TanStack Query client (per request on the server) |
-| `lib/trpc.ts`         | `TRPCProvider`, `useTRPC`, `useTRPCClient` | tRPC client for TanStack Query                    |
-| `lib/ai.ts`           | `openai`                                   | OpenAI via Vercel AI SDK (server only)            |
-| `lib/flags.ts`        | `exampleFlag`                              | Feature flags (Flags SDK, server only)            |
-| `lib/dayjs.ts`        | `dayjs` (default)                          | dayjs with the `pt-br` locale and its plugins     |
-| `lib/utils.ts`        | `cn`                                       | Tailwind class merge                              |
+| File                    | Exports                                    | Usage                                             |
+| ----------------------- | ------------------------------------------ | ------------------------------------------------- |
+| `lib/http.ts`           | `http` (ky)                                | HTTP client                                       |
+| `lib/getQueryClient.ts` | `getQueryClient`                           | TanStack Query client (per request on the server) |
+| `lib/trpc.ts`           | `TRPCProvider`, `useTRPC`, `useTRPCClient` | tRPC client for TanStack Query                    |
+| `lib/ai.ts`             | `openai`                                   | OpenAI via Vercel AI SDK (server only)            |
+| `lib/flags.ts`          | `exampleFlag`                              | Feature flags (Flags SDK, server only)            |
+| `lib/dayjs.ts`          | `dayjs` (default)                          | dayjs with the `pt-br` locale and its plugins     |
+| `lib/utils.ts`          | `cn`                                       | Tailwind class merge                              |
 
 ---
 

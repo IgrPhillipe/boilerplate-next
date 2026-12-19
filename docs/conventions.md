@@ -19,7 +19,7 @@ src/
 ├── features/
 │   ├── shared/             # cross-feature code (components, hooks, schemas, store, types, utils)
 │   └── <feature>/          # mandatory scaffold (see Feature Scaffold below)
-├── lib/                    # ai.ts, dayjs.ts, flags.ts, http.ts, query-client.ts, trpc.ts, utils.ts
+├── lib/                    # ai.ts, dayjs.ts, flags.ts, getQueryClient.ts, http.ts, trpc.ts, utils.ts
 ├── mocks/                  # MSW worker and the list of service handlers
 ├── providers/              # global React providers composed into <Providers>
 ├── server/                 # server-only: tRPC, Prisma, Better Auth
