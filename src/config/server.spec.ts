@@ -15,7 +15,8 @@ describe("parseServerEnv", () => {
 	});
 
 	test.each([
-		"AUTH_SECRET",
+		"BETTER_AUTH_SECRET",
+		"BETTER_AUTH_URL",
 		"DB_HOST",
 		"DB_PORT",
 		"DB_USER",
@@ -27,18 +28,26 @@ describe("parseServerEnv", () => {
 		expect(() => parseServerEnv(env)).toThrow(name);
 	});
 
-	test("parsing fails when AUTH_SECRET is shorter than 32 characters", () => {
-		const env = buildServerEnv({ AUTH_SECRET: "too-short" });
+	test("parsing fails when BETTER_AUTH_SECRET is shorter than 32 characters", () => {
+		const env = buildServerEnv({ BETTER_AUTH_SECRET: "too-short" });
 
 		expect(() => parseServerEnv(env)).toThrow(
-			/AUTH_SECRET must be at least 32 characters/,
+			/BETTER_AUTH_SECRET must be at least 32 characters/,
 		);
 	});
 
-	test("parsing fails when AUTH_SECRET is a placeholder in production", () => {
-		const env = buildServerEnv({ AUTH_SECRET: PLACEHOLDER_SECRET });
+	test("parsing fails when BETTER_AUTH_SECRET is a placeholder in production", () => {
+		const env = buildServerEnv({ BETTER_AUTH_SECRET: PLACEHOLDER_SECRET });
 
-		expect(() => parseServerEnv(env)).toThrow(/AUTH_SECRET is a placeholder/);
+		expect(() => parseServerEnv(env)).toThrow(
+			/BETTER_AUTH_SECRET is a placeholder/,
+		);
+	});
+
+	test("parsing fails when BETTER_AUTH_URL is not a URL", () => {
+		const env = buildServerEnv({ BETTER_AUTH_URL: "app dot test" });
+
+		expect(() => parseServerEnv(env)).toThrow(/BETTER_AUTH_URL must be a URL/);
 	});
 
 	test("an optional key is unset when it is blank", () => {
@@ -57,14 +66,14 @@ describe("parseServerEnv", () => {
 		expect(result.OPENAI_API_KEY).toBe("fake-openai-key");
 	});
 
-	test("a placeholder AUTH_SECRET is accepted in development", () => {
+	test("a placeholder BETTER_AUTH_SECRET is accepted in development", () => {
 		const env = buildServerEnv({
 			NODE_ENV: "development",
-			AUTH_SECRET: PLACEHOLDER_SECRET,
+			BETTER_AUTH_SECRET: PLACEHOLDER_SECRET,
 		});
 
 		const result = parseServerEnv(env);
 
-		expect(result.AUTH_SECRET).toBe(PLACEHOLDER_SECRET);
+		expect(result.BETTER_AUTH_SECRET).toBe(PLACEHOLDER_SECRET);
 	});
 });

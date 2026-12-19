@@ -5,6 +5,11 @@ import { defineConfig } from "vitest/config";
 /** Modules on the sensitive list (docs/testing-stack.md, section 2). */
 const SENSITIVE_MODULES = [
 	"src/config/*.ts",
+	"src/server/auth/config.ts",
+	"src/server/auth/flows.ts",
+	"src/server/auth/index.ts",
+	"src/server/auth/session.ts",
+	"src/server/trpc/context.ts",
 	"src/server/trpc/index.ts",
 	"src/proxy.ts",
 	"src/features/shared/schemas/primitives.ts",
@@ -15,9 +20,6 @@ export default defineConfig({
 	test: {
 		environment: "node",
 		setupFiles: ["./vitest.setup.ts"],
-		// next-auth imports "next/server" without an extension, which Node's ESM
-		// loader refuses; Vite resolves it.
-		server: { deps: { inline: ["next-auth"] } },
 		projects: [
 			{
 				// Rules and contracts without a database: `pnpm test`.

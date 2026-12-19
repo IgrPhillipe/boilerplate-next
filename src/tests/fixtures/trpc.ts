@@ -1,10 +1,11 @@
 import type { AnyTRPCRouter } from "@trpc/server";
 import { fetchRequestHandler } from "@trpc/server/adapters/fetch";
-import type { Session } from "next-auth";
 import type { SuperJSONResult } from "superjson";
 import superjson from "superjson";
 
-import { buildContext } from "@/tests/fixtures/session";
+import { buildCreateContext, type Context } from "@/server/trpc/context";
+import { buildTestAuth, type TestAuth } from "@/tests/fixtures/auth";
+import { NO_DATABASE } from "@/tests/fixtures/session";
 
 type ErrorShape = {
 	message: string;
@@ -22,26 +23,34 @@ type HttpResult = {
 };
 
 /**
- * Calls a query through the same fetch adapter as `/api/trpc`, in memory, and
- * returns what the client would receive. Without a `session`, nobody is signed in.
+ * Calls a query through the same fetch adapter and context builder as
+ * `/api/trpc`, in memory, and returns what the client would receive. The
+ * session comes from the `headers` cookie, read by `auth` (by default an empty
+ * test auth, so nobody is signed in); without `db`, the call has no database.
  */
 export const callOverHttp = async ({
 	router,
 	path,
 	input,
-	session = null,
+	headers,
+	auth = buildTestAuth(),
+	db = NO_DATABASE,
 }: {
 	router: AnyTRPCRouter;
 	path: string;
 	input: unknown;
-	session?: Session | null;
+	headers?: Headers;
+	auth?: TestAuth;
+	db?: Context["db"];
 }): Promise<HttpResult> => {
 	const query = encodeURIComponent(JSON.stringify(superjson.serialize(input)));
 	const response = await fetchRequestHandler({
 		endpoint: "/api/trpc",
-		req: new Request(`http://app.test/api/trpc/${path}?input=${query}`),
+		req: new Request(`http://app.test/api/trpc/${path}?input=${query}`, {
+			headers,
+		}),
 		router,
-		createContext: () => buildContext(session),
+		createContext: buildCreateContext({ auth, db }),
 	});
 	const body = (await response.json()) as {
 		result?: { data: SuperJSONResult };
