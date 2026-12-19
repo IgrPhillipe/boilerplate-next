@@ -195,7 +195,7 @@ CI has two jobs. `ci` runs type-check, lint, `pnpm test:coverage` and the build.
 
 - **ESLint on `src/**/*.spec.{ts,tsx}`** (`@vitest/eslint-plugin`): `consistent-test-it` (`test`, never `it`), `valid-title` with the banned words, `prefer-lowercase-title`, `no-focused-tests`, `no-disabled-tests`, `no-conditional-in-test`, `no-conditional-expect`, `expect-expect`.
 - **ESLint on `src/tests/e2e/**/*.ts`** (`eslint-plugin-playwright`): the same title rules, `no-focused-test`, `no-skipped-test`, `no-conditional-in-test`, `no-wait-for-timeout`, `expect-expect`.
-- **Both:** `eslint-comments/require-description`, so a skipped test carries its reason in the disable comment.
+- **Both:** `eslint-comments/require-description`, so a skipped test carries its reason in the disable comment; `no-restricted-syntax` rejects a `try` inside `test`; `no-restricted-globals` and `no-restricted-imports` reject `setTimeout`, `setInterval` and `timers/promises`.
 - **Vitest:** `environment: "node"`, no globals (the default), project `unit` includes `src/**/*.spec.{ts,tsx}` and leaves out `*.db.spec.ts`, project `db` includes only `src/**/*.db.spec.ts`, `fileParallelism: false` in `db`, and `retry` at its default, 0. `coverage.thresholds` hold the section 2 paths at 90, per file.
 - **Playwright:** `testMatch` is a regex on the whole path, `/src\/tests\/e2e\/[^/]+\.e2e\.ts$/`, so nested files are not picked up (a string pattern matches the basename); `forbidOnly: true`, `retries: 0`, `timezoneId` and `webServer.env.TZ` set to `TIME_ZONE`.
 

@@ -5,6 +5,8 @@ import playwright from "eslint-plugin-playwright";
 import unusedImports from "eslint-plugin-unused-imports";
 import tseslint from "typescript-eslint";
 
+const FIXED_WAIT = "Wait for an outcome, never a fixed time.";
+
 // Test titles state a behavior (docs/testing.md, section 3).
 const titleRules = (plugin) => ({
 	[`${plugin}/valid-title`]: [
@@ -103,6 +105,24 @@ const eslintConfig = [
 		plugins: { "@eslint-community/eslint-comments": eslintComments },
 		rules: {
 			"@eslint-community/eslint-comments/require-description": "error",
+			// No try and no fixed wait in a test (docs/testing.md, sections 4 and 5).
+			"no-restricted-syntax": [
+				"error",
+				{
+					selector: "CallExpression[callee.name='test'] TryStatement",
+					message: "No try in a test body: assert on the outcome.",
+				},
+			],
+			"no-restricted-globals": [
+				"error",
+				{ name: "setTimeout", message: FIXED_WAIT },
+				{ name: "setInterval", message: FIXED_WAIT },
+			],
+			"no-restricted-imports": [
+				"error",
+				{ name: "node:timers/promises", message: FIXED_WAIT },
+				{ name: "timers/promises", message: FIXED_WAIT },
+			],
 		},
 	},
 ];
