@@ -90,6 +90,22 @@
 			}
 		},
 		{
+			"includes": ["src/app/**/_components/**"],
+			"linter": {
+				"rules": {
+					"style": {
+						"useFilenamingConvention": {
+							"level": "error",
+							"options": {
+								"strictCase": false,
+								"filenameCases": ["camelCase", "PascalCase"]
+							}
+						}
+					}
+				}
+			}
+		},
+		{
 			"includes": ["src/components/ui/**"],
 			"linter": {
 				"rules": {
@@ -108,7 +124,11 @@
 			"includes": [
 				"src/services/*/query-keys.ts",
 				"src/tests/**/global-setup.ts",
-				"src/tests/setup-*.ts"
+				"src/tests/setup-*.ts",
+				"src/tests/e2e/*.e2e.ts",
+				"src/features/shared/hooks/use-*.ts",
+				"src/instrumentation-client.ts",
+				"src/mdx-components.tsx"
 			],
 			"linter": {
 				"rules": {
