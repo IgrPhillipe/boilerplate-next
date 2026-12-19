@@ -1,4 +1,4 @@
-import { ChangeEvent } from "react";
+import type { ChangeEvent } from "react";
 
 import { parseCents, parseNumber } from "@/features/shared/utils/parser";
 

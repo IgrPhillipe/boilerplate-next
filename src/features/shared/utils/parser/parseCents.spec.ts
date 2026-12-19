@@ -4,14 +4,23 @@ import { parseCents } from "./parseCents";
 
 describe("parseCents", () => {
 	test.each([
-		["1.234,56", 1234.56],
-		["R$ 1.234,56", 1234.56],
-		["0,05", 0.05],
-		["100", 1],
-		["", 0],
-	])("%j becomes %d", (value, expected) => {
-		const amount = parseCents(value);
+		{ input: "1.234,56", expected: 1234.56 },
+		{ input: "R$ 1.234,56", expected: 1234.56 },
+		{ input: "R$ 0,05", expected: 0.05 },
+		{ input: "12", expected: 0.12 },
+		{ input: "100", expected: 1 },
+	])("$input parses to $expected", ({ input, expected }) => {
+		const value = parseCents(input);
 
-		expect(amount).toBe(expected);
+		expect(value).toBe(expected);
 	});
+
+	test.each(["", "abc"])(
+		"%j parses to zero when it holds no digits",
+		(input) => {
+			const value = parseCents(input);
+
+			expect(value).toBe(0);
+		},
+	);
 });

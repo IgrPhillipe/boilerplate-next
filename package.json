@@ -35,9 +35,11 @@
 		"db:migrate": "prisma migrate dev",
 		"db:migrate:deploy": "prisma migrate deploy",
 		"db:studio": "prisma studio",
-		"check": "pnpm lint && pnpm type-check && pnpm test",
+		"check": "pnpm standards && pnpm lint && pnpm type-check && pnpm test",
 		"validate": "pnpm format && pnpm lint:fix && pnpm type-check",
-		"prepare": "husky"
+		"prepare": "husky",
+		"standards": "node standards/check-standards.mjs",
+		"standards:update": "node standards/check-standards.mjs --update"
 	},
 	"dependencies": {
 		"@ai-sdk/openai": "^4.0.133",
@@ -76,6 +78,8 @@
 	},
 	"devDependencies": {
 		"@biomejs/biome": "2.6.10",
+		"@commitlint/cli": "^21.3.0",
+		"@commitlint/config-conventional": "^21.3.0",
 		"@eslint-community/eslint-plugin-eslint-comments": "^4.8.1",
 		"@playwright/test": "^1.65.2",
 		"@tailwindcss/postcss": "^4.3.5",
@@ -103,5 +107,10 @@
 		"workerDirectory": [
 			"public"
 		]
+	},
+	"standards": {
+		"stack": "next",
+		"migration": "0000",
+		"base": null
 	}
 }

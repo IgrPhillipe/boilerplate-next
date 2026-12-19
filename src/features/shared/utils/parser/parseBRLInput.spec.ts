@@ -4,19 +4,22 @@ import { parseBRLInput } from "./parseBRLInput";
 
 describe("parseBRLInput", () => {
 	test.each([
-		["1", "0,01"],
-		["12345", "123,45"],
-		["R$ 1.234,56", "1.234,56"],
-		[500, "5,00"],
-	])("%j shows as %s", (value, expected) => {
-		const shown = parseBRLInput(value);
+		{ input: "1", expected: "0,01" },
+		{ input: "123456", expected: "1.234,56" },
+		{ input: "R$ 1.234,5", expected: "123,45" },
+		{ input: 500, expected: "5,00" },
+	])("$input shows as $expected", ({ input, expected }) => {
+		const value = parseBRLInput(input);
 
-		expect(shown).toBe(expected);
+		expect(value).toBe(expected);
 	});
 
-	test("no digits show as zero", () => {
-		const shown = parseBRLInput("abc");
+	test.each([undefined, "", "abc"])(
+		"%j shows as zero reais when it holds no digits",
+		(input) => {
+			const value = parseBRLInput(input);
 
-		expect(shown).toBe("0,00");
-	});
+			expect(value).toBe("0,00");
+		},
+	);
 });

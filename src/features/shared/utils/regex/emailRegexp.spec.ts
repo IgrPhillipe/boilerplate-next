@@ -3,18 +3,21 @@ import { describe, expect, test } from "vitest";
 import { isValidEmail } from "./emailRegexp";
 
 describe("isValidEmail", () => {
-	test("an address with a local part, an @ and a dotted domain is valid", () => {
+	test("an address is valid when it has a local part, an @ and a dotted domain", () => {
 		const valid = isValidEmail("ana@example.test");
 
 		expect(valid).toBe(true);
 	});
 
-	test.each(["ana", "ana@example", "@example.test", "ana @example.test", ""])(
-		"%j is not a valid address",
-		(value) => {
-			const valid = isValidEmail(value);
+	test.each([
+		["ana", "no @"],
+		["ana@example", "a domain without a dot"],
+		["@example.test", "no local part"],
+		["ana @example.test", "a space"],
+		["", "nothing"],
+	])("%j is invalid when it has %s", (input) => {
+		const valid = isValidEmail(input);
 
-			expect(valid).toBe(false);
-		},
-	);
+		expect(valid).toBe(false);
+	});
 });

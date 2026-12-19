@@ -4,21 +4,24 @@ import { parseNumber } from "./parseNumber";
 
 describe("parseNumber", () => {
 	test.each([
-		["1.234,56", 1234.56],
-		["12,5", 12.5],
-		["R$ 7", 7],
-	])("%j becomes %d", (value, expected) => {
-		const parsed = parseNumber(value);
+		{ input: "1.234,56", expected: 1234.56 },
+		{ input: "1.234,5", expected: 1234.5 },
+		{ input: "12,5", expected: 12.5 },
+		{ input: "R$ 7", expected: 7 },
+	])("$input parses to $expected", ({ input, expected }) => {
+		const value = parseNumber(input);
 
-		expect(parsed).toBe(expected);
+		expect(value).toBe(expected);
 	});
 
-	test.each([undefined, "", "abc", "1,2,3"])(
-		"%j becomes 0 when it holds no number",
-		(value) => {
-			const parsed = parseNumber(value);
+	test.each([
+		{ state: "missing", input: undefined },
+		{ state: "empty", input: "" },
+		{ state: "only letters", input: "abc" },
+		{ state: "not a number", input: "1,2,3" },
+	])("the result is zero when the input is $state", ({ input }) => {
+		const value = parseNumber(input);
 
-			expect(parsed).toBe(0);
-		},
-	);
+		expect(value).toBe(0);
+	});
 });
