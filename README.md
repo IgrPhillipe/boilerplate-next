@@ -16,7 +16,7 @@ Starter template for full-stack Next.js apps. It comes with GitHub sign-in, a tR
 - **Frontend:** Next.js 16 (App Router, Turbopack, React Compiler), React 19, TypeScript 6, TanStack Query 5, Zustand, React Hook Form, Zod, ky
 - **Backend:** tRPC 11 (TanStack Query integration), Better Auth
 - **Database:** PostgreSQL 17, Prisma 7 (pg driver adapter)
-- **UI:** Tailwind CSS 4, shadcn/ui components on Base UI primitives, Lucide icons
+- **UI:** Tailwind CSS 4, shadcn/ui components on Base UI primitives, Lucide as the shadcn icon library (`shadcn add` installs `lucide-react` with the first component that uses it)
 - **Testing:** Vitest, Playwright, MSW
 - **Tooling:** Biome, ESLint, Husky, EditorConfig, Docker Compose, pnpm, GitHub Actions CI, Dependabot
 - **AI tooling:** agent skills in `.agents/skills/` (linked into `.claude/skills/` for Claude Code), pinned in `skills-lock.json`. Some skills include Python helper scripts, which is why GitHub lists Python as a language.
