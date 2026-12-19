@@ -207,4 +207,3 @@ CI has two jobs. `ci` runs type-check, lint, `pnpm test:coverage` and the build.
 - The dev server's clock is real in journeys; only the browser clock starts at `NOW`.
 - The MSW worker starts after the first render, so a page that calls the API on mount can race it. Journeys call `app.mocksReady()` first; gate the first render on the worker when such a screen arrives.
 - `src/lib/http.ts` (the retry policy) and the session callback in `src/server/auth/config.ts` are not on the sensitive list yet.
-- `public/mockServiceWorker.js` is from MSW 3.0.8 and the installed MSW is 3.0.10: the browser console prints a warning. `npx msw init public` updates it.
