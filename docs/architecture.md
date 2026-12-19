@@ -29,8 +29,8 @@ What each folder imports:
 | ---------------- | -------------------------------------------------------------------------------------------------- |
 | `app/`           | `features/`, `components/`, `providers/`, `server/`, `styles/`                                     |
 | `providers/`     | `lib/`, `mocks/` (loaded in the browser, in development only), the `AppRouter` type from `server/` |
-| `features/`      | `components/`, `lib/`, its own folders, other features through their barrel (`@features/shared`)   |
-| `services/`      | `lib/` (`http`) and `@features/shared` (`ApiResponse`)                                             |
+| `features/`      | `components/`, `lib/`, its own folders, other features through their barrel (`@/features/shared`)  |
+| `services/`      | `lib/` (`http`) and `@/features/shared` (`ApiResponse`)                                            |
 | `mocks/`         | the `mocks/handlers.ts` of each service                                                            |
 | `server/`        | `config/` and itself                                                                               |
 | `lib/`           | `config/`, and the `AppRouter` type from `server/` (`lib/trpc.ts`)                                 |
@@ -41,14 +41,14 @@ Only server code (pages, layouts, route handlers and server actions in `app/`) i
 
 Route groups: `src/app/(app)/` for main pages, `src/app/(auth)/` for auth flows.
 
-Imports use `@` path aliases — see `docs/conventions.md`.
+Imports go through the `@/*` alias — see `docs/standards.md`, "Imports".
 
 ---
 
 ## Routing (App Router)
 
 - Pages and layouts live in `src/app/`
-- A route file stays thin and imports its page component from `@features/<name>`, as `/` does with `HomePage`. The dashboard and the sign-in and sign-up pages are still written in their route files, where they call the session and the auth server actions
+- A route file stays thin and imports its page component from `@/features/<name>`, as `/` does with `HomePage`. The dashboard and the sign-in and sign-up pages are still written in their route files, where they call the session and the auth server actions
 - API routes in `src/app/api/` (tRPC, Better Auth)
 
 ```
@@ -56,7 +56,7 @@ src/app/
 ├── layout.tsx                # root layout: <Providers>, global CSS
 ├── protected-pages.spec.ts   # fails when a protected page skips requireSession()
 ├── (app)/
-│   ├── page.tsx              # imports HomePage from @features/home
+│   ├── page.tsx              # imports HomePage from @/features/home
 │   └── dashboard/            # protected: layout.tsx and page.tsx call requireSession()
 │       ├── layout.tsx
 │       └── page.tsx
@@ -97,7 +97,7 @@ features/
 Rules:
 
 - All 6 subfolders + `index.ts` are mandatory in every feature scaffold (`shared` has no `pages/` and adds `utils/`)
-- Imports between features always via barrel: `@features/home` ✅, `@features/home/components/Hero` ❌
+- Imports between features always via barrel: `@/features/home` ✅, `@/features/home/components/Hero` ❌
 - `features/shared` contains no business logic — only reusable utilities
 
 ---
@@ -143,7 +143,7 @@ Never import `src/server/` from client components.
 ## tRPC
 
 Add routers in `src/server/trpc/routers/`. Register in `appRouter` in `routers/app.ts`.  
-Access client-side with `useTRPC()` from `@lib/trpc` and TanStack Query, e.g. `useQuery(trpc.<router>.<procedure>.queryOptions(input))`.
+Access client-side with `useTRPC()` from `@/lib/trpc` and TanStack Query, e.g. `useQuery(trpc.<router>.<procedure>.queryOptions(input))`.
 
 ---
 
@@ -190,11 +190,11 @@ src/providers/
 
 ## Config
 
-Environment variables are validated with Zod in `src/config/client.ts` (`AppConfig`, safe for the browser, via `@config`) and `src/config/server.ts` (`ServerConfig`, server only, via `@config/server`).
+Environment variables are validated with Zod in `src/config/client.ts` (`AppConfig`, safe for the browser, via `@/config`) and `src/config/server.ts` (`ServerConfig`, server only, via `@/config/server`).
 
 ```typescript
-import { AppConfig } from "@config";
-import { ServerConfig } from "@config/server";
+import { AppConfig } from "@/config";
+import { ServerConfig } from "@/config/server";
 ```
 
 The client module reads each `NEXT_PUBLIC_*` variable by its full name so Next.js can inline it. The server module imports `server-only`, so importing it from a Client Component fails the build. The database variables, `BETTER_AUTH_SECRET` and `BETTER_AUTH_URL` are required; the GitHub keys and `OPENAI_API_KEY` are optional. `FLAGS_SECRET` is optional and validated by the server schema, but `ServerConfig` doesn't export it: the Flags SDK reads it from the environment itself. The full list is in `docs/conventions.md` and `.env.example`.

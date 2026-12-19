@@ -1,6 +1,7 @@
-import { createContext } from "@server/trpc/context";
-import { appRouter } from "@server/trpc/routers/app";
 import { fetchRequestHandler } from "@trpc/server/adapters/fetch";
+
+import { createContext } from "@/server/trpc/context";
+import { appRouter } from "@/server/trpc/routers/app";
 
 const handler = (req: Request) =>
 	fetchRequestHandler({

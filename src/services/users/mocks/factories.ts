@@ -1,5 +1,5 @@
-import type { ApiResponse } from "@features/shared";
-import type { User, UserList } from "@services/users/schemas";
+import type { ApiResponse } from "@/features/shared";
+import type { User, UserList } from "@/services/users/schemas";
 
 export const makeUser = (overrides?: Partial<User>): ApiResponse<User> => ({
 	data: {

@@ -137,29 +137,16 @@ export * from "./types";
 
 ---
 
-## Path Aliases
+## Imports
 
-Between modules, import through the `@/*` alias or one of the shorter aliases below; the code uses both (`@/config/server`, `@server/auth`). A `./` import is fine for a sibling file or a barrel; `../` is forbidden.
-
-| Alias                  | Resolves to                         |
-| ---------------------- | ----------------------------------- |
-| `@/*`                  | `src/*`                             |
-| `@components/*`        | `src/components/*`                  |
-| `@features/*`          | `src/features/*`                    |
-| `@config`, `@config/*` | `src/config`, `src/config/*`        |
-| `@lib/*`               | `src/lib/*`                         |
-| `@services/*`          | `src/services/*`                    |
-| `@providers/*`         | `src/providers/*`                   |
-| `@styles/*`            | `src/styles/*`                      |
-| `@assets/*`            | `src/assets/*` (no such folder yet) |
-| `@server/*`            | `src/server/*`                      |
+The one alias is `@/*`, which is `src/*` (`docs/standards.md`, "Imports"): `@/lib/http`, `@/features/home`, `@/config/server`, `@/server/auth`. A file imports a sibling or a barrel with `./`; `../` is an error, and so is a per-folder alias such as `@lib` or `@features`.
 
 ---
 
 ## Rules
 
-- Between modules, use `@` aliases; `./` only for a sibling file or a barrel; never `../`
-- Never import internals of a feature: `@features/home` ✅, `@features/home/components/Hero` ❌
+- Import through `@/*`; `./` only for a sibling file or a barrel; never `../`
+- Never import internals of a feature: `@/features/home` ✅, `@/features/home/components/Hero` ❌
 - `services/requests.ts` must be pure functions (no React hooks)
 - `"use client"` only where strictly needed (hooks, event handlers, browser APIs)
 - Forms: always `useZodForm` — never bare `useForm`
@@ -180,7 +167,7 @@ UI/logic only — no API calls.
 
 ### Shared hooks (`features/shared/hooks/`)
 
-Folder-per-unit, same as all other hooks. Re-exported via `@features/shared`.
+Folder-per-unit, same as all other hooks. Re-exported via `@/features/shared`.
 
 ### API hooks (`services/<entity>/hooks/`)
 
@@ -217,19 +204,19 @@ src/services/<name>/hooks/
 
 ## State
 
-| Type                  | Tool                                      | Location                                  |
-| --------------------- | ----------------------------------------- | ----------------------------------------- |
-| Server (cache)        | TanStack Query / tRPC                     | `services/<entity>/hooks/` or `useTRPC()` |
-| Global client         | Zustand `useAppStore`                     | `features/shared/store/`                  |
-| Feature-scoped global | Zustand slice                             | `features/<feature>/store/`               |
-| Local simple          | `useState`                                | inline in component                       |
-| Local persisted       | `useLocalStorage` from `@features/shared` | inline or dedicated hook                  |
+| Type                  | Tool                                       | Location                                  |
+| --------------------- | ------------------------------------------ | ----------------------------------------- |
+| Server (cache)        | TanStack Query / tRPC                      | `services/<entity>/hooks/` or `useTRPC()` |
+| Global client         | Zustand `useAppStore`                      | `features/shared/store/`                  |
+| Feature-scoped global | Zustand slice                              | `features/<feature>/store/`               |
+| Local simple          | `useState`                                 | inline in component                       |
+| Local persisted       | `useLocalStorage` from `@/features/shared` | inline or dedicated hook                  |
 
 ---
 
 ## HTTP Client
 
-`http` instance exported from `@lib/http` (ky). Never import ky directly.
+`http` instance exported from `@/lib/http` (ky). Never import ky directly.
 
 ---
 
@@ -260,7 +247,7 @@ src/
 | Database   | `<file>.db.spec.ts` next to the router or schema, on a test database                  |
 | Journeys   | `src/tests/e2e/<area>.e2e.ts`, importing `test` and `expect` from the app fixture     |
 | Titles     | `test(...)`, never `it`; English, lowercase, "<result> when <condition>"              |
-| Imports    | `@/*` between modules; `./` for a sibling or a barrel; never `../`                    |
+| Imports    | `@/*`; `./` for a sibling or a barrel; never `../`                                    |
 | Runners    | Vitest (`pnpm test`; `*.db.spec.ts` in `pnpm test:e2e`), Playwright (`pnpm test:e2e`) |
 
 ---
@@ -269,12 +256,12 @@ src/
 
 Validated with Zod in two modules:
 
-- `src/config/client.ts`: `AppConfig`, safe for the browser. Import it via `@config`. Next.js inlines `NEXT_PUBLIC_*` only when each one is read by its full name (`process.env.NEXT_PUBLIC_API_URL`), so list new public variables one by one there; never pass `process.env` as a whole.
-- `src/config/server.ts`: `ServerConfig`, which imports `server-only`. Import it via `@config/server` from server code only.
+- `src/config/client.ts`: `AppConfig`, safe for the browser. Import it via `@/config`. Next.js inlines `NEXT_PUBLIC_*` only when each one is read by its full name (`process.env.NEXT_PUBLIC_API_URL`), so list new public variables one by one there; never pass `process.env` as a whole.
+- `src/config/server.ts`: `ServerConfig`, which imports `server-only`. Import it via `@/config/server` from server code only.
 
 ```typescript
-import { AppConfig } from "@config";
-import { ServerConfig } from "@config/server";
+import { AppConfig } from "@/config";
+import { ServerConfig } from "@/config/server";
 ```
 
 | Constant                                                | Env var                                                   | Usage                                                                           |
@@ -297,7 +284,7 @@ Never read `process.env` directly in client code.
 ## Framework-specific (Next.js)
 
 - **Routing:** App Router in `src/app/`; route groups `(app)/`, `(auth)/`
-- **Pages:** thin `src/app/**/page.tsx` files import from `@features/<name>` (`/` does; the dashboard and auth pages still hold their markup)
+- **Pages:** thin `src/app/**/page.tsx` files import from `@/features/<name>` (`/` does; the dashboard and auth pages still hold their markup)
 - **Proxy:** `src/proxy.ts` (Next.js 16's `proxy`, formerly `middleware`) redirects protected routes without a session cookie; pages still call `requireSession()`
 - **RSC:** default Server Component; add `"use client"` only for hooks, events, browser APIs, Zustand, TanStack Query
 - **Server:** tRPC routers in `src/server/trpc/routers/`; Prisma in `src/server/db/`

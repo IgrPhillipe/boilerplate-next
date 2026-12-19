@@ -1,7 +1,8 @@
-import { Button } from "@components/ui/button";
-import { GITHUB_SIGN_IN } from "@server/auth";
-import { signInWithGitHub } from "@server/auth/actions";
 import { connection } from "next/server";
+
+import { Button } from "@/components/ui/button";
+import { GITHUB_SIGN_IN } from "@/server/auth";
+import { signInWithGitHub } from "@/server/auth/actions";
 
 export default async function SignUpPage() {
 	// Renders per request, so the GitHub keys are read at runtime, not at build.

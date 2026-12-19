@@ -1,5 +1,5 @@
-import type { ApiResponse } from "@features/shared";
-import { http } from "@lib/http";
+import type { ApiResponse } from "@/features/shared";
+import { http } from "@/lib/http";
 
 import { ExampleEndpoints as e } from "./endpoints";
 import type { Example, ExampleList } from "./schemas";

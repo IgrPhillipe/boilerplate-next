@@ -1,5 +1,5 @@
-import type { ApiResponse } from "@features/shared";
-import type { Example, ExampleList } from "@services/example/schemas";
+import type { ApiResponse } from "@/features/shared";
+import type { Example, ExampleList } from "@/services/example/schemas";
 
 export const makeExample = (
 	overrides?: Partial<Example>,
