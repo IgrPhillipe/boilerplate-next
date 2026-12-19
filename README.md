@@ -25,7 +25,7 @@ Starter template for full-stack Next.js apps. It comes with GitHub sign-in, a tR
 
 ### Prerequisites
 
-- Node.js 24 (see `.nvmrc`)
+- Node.js 26 (see `.nvmrc`)
 - pnpm 12 (pinned in `package.json`; `corepack enable` picks it up)
 - Docker, for the local PostgreSQL database
 - A GitHub OAuth app, for sign-in
