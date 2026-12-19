@@ -45,20 +45,41 @@ describe("protectedProcedure", () => {
 	});
 });
 
+describe("callOverHttp", () => {
+	test("the response carries the result when the call succeeds", async () => {
+		const request = { router, path: "greet", input: { name: "Ana" } };
+
+		const response = await callOverHttp(request);
+
+		expect(response).toMatchObject({ status: 200, data: "Hello, Ana" });
+	});
+
+	test("the response carries the session user when the caller is signed in", async () => {
+		const session = buildSession({ id: "user-9" });
+		const request = { router, path: "whoAmI", input: undefined, session };
+
+		const response = await callOverHttp(request);
+
+		expect(response).toMatchObject({ status: 200, data: "user-9" });
+	});
+});
+
 describe("errorFormatter", () => {
 	test("the error lists the invalid field when the input fails validation", async () => {
 		const request = { router, path: "greet", input: { name: "" } };
 
-		const error = await callOverHttp(request);
+		const { status, error } = await callOverHttp(request);
 
-		expect(error.data.zodError?.fieldErrors).toHaveProperty("name");
+		expect(status).toBe(400);
+		expect(error?.data.zodError?.fieldErrors).toHaveProperty("name");
 	});
 
 	test("the error has no field list when it is not a validation error", async () => {
 		const request = { router, path: "whoAmI", input: undefined };
 
-		const error = await callOverHttp(request);
+		const { status, error } = await callOverHttp(request);
 
-		expect(error.data).toMatchObject({ code: "UNAUTHORIZED", zodError: null });
+		expect(status).toBe(401);
+		expect(error?.data).toMatchObject({ code: "UNAUTHORIZED", zodError: null });
 	});
 });
