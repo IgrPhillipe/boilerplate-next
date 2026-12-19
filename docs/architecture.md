@@ -7,26 +7,39 @@ Overview of the architectural decisions for this boilerplate.
 ## Layers
 
 ```
-app/                  — Next.js pages, layouts, API routes (App Router)
-↓
-src/providers/        — Global React providers (tRPC, React Query, etc.)
-↓
-src/features/         — Domain-driven feature modules
-↓
-src/services/         — Client API layer (requests, hooks, query-keys, types)
-↓
-src/server/           — Server-only (tRPC routers, Prisma, Better Auth)
-↓
-src/lib/              — Singletons (http, queryClient, trpc, ai, flags, utils)
-↓
-src/config/           — Validated env vars (Zod)
-src/components/ui/    — shadcn/ui primitives
-src/styles/           — Global CSS
-
-src/tests/            — Journeys (e2e/) and test fixtures (fixtures/)
+src/
+├── app/              — Next.js routes: pages, layouts, route handlers (App Router)
+├── proxy.ts          — Next.js proxy: the cookie check in front of protected routes
+├── providers/        — Global React providers (MSW, React Query, tRPC)
+├── features/         — Domain-driven feature modules
+├── services/         — Client API layer per entity (requests, query hooks, schemas, MSW mocks)
+├── mocks/            — MSW worker that serves the services' mocks in development
+├── server/           — Server-only: Better Auth, Prisma, tRPC
+├── lib/              — Singletons (http, query client, tRPC, AI, flags, dayjs, utils)
+├── config/           — Validated env vars (Zod)
+├── components/ui/    — shadcn/ui primitives
+├── styles/           — Global CSS
+├── types/            — Ambient declarations
+└── tests/            — Journeys (e2e/), fixtures (fixtures/) and the test database setup
 ```
 
-Route groups: `app/(app)/` for main pages, `app/(auth)/` for auth flows.
+What each folder imports:
+
+| Folder           | Imports from                                                                                       |
+| ---------------- | -------------------------------------------------------------------------------------------------- |
+| `app/`           | `features/`, `components/`, `providers/`, `server/`, `styles/`                                     |
+| `providers/`     | `lib/`, `mocks/` (loaded in the browser, in development only), the `AppRouter` type from `server/` |
+| `features/`      | `components/`, `lib/`, its own folders, other features through their barrel (`@features/shared`)   |
+| `services/`      | `lib/` (`http`) and `@features/shared` (`ApiResponse`)                                             |
+| `mocks/`         | the `mocks/handlers.ts` of each service                                                            |
+| `server/`        | `config/` and itself                                                                               |
+| `lib/`           | `config/`, and the `AppRouter` type from `server/` (`lib/trpc.ts`)                                 |
+| `config/`        | nothing in `src/`                                                                                  |
+| `components/ui/` | `lib/utils`                                                                                        |
+
+Only server code (pages, layouts, route handlers and server actions in `app/`) imports values from `server/`; client code may import its types (`import type { AppRouter }`), which the build erases. Nothing imports `app/`.
+
+Route groups: `src/app/(app)/` for main pages, `src/app/(auth)/` for auth flows.
 
 Imports use `@` path aliases — see `docs/conventions.md`.
 
@@ -34,16 +47,19 @@ Imports use `@` path aliases — see `docs/conventions.md`.
 
 ## Routing (App Router)
 
-- Pages and layouts live in `app/`
-- Thin route files import page components from `@features/<name>`
-- API routes in `app/api/` (tRPC, Better Auth)
+- Pages and layouts live in `src/app/`
+- A route file stays thin and imports its page component from `@features/<name>`, as `/` does with `HomePage`. The dashboard and the sign-in and sign-up pages are still written in their route files, where they call the session and the auth server actions
+- API routes in `src/app/api/` (tRPC, Better Auth)
 
 ```
-app/
-├── layout.tsx
+src/app/
+├── layout.tsx                # root layout: <Providers>, global CSS
+├── protected-pages.spec.ts   # fails when a protected page skips requireSession()
 ├── (app)/
-│   ├── page.tsx        # imports HomePage from @features/home
-│   └── dashboard/      # protected: layout.tsx checks the session
+│   ├── page.tsx              # imports HomePage from @features/home
+│   └── dashboard/            # protected: layout.tsx and page.tsx call requireSession()
+│       ├── layout.tsx
+│       └── page.tsx
 ├── (auth)/
 │   ├── sign-in/page.tsx
 │   └── sign-up/page.tsx
@@ -63,9 +79,10 @@ features/
 ├── shared/
 │   ├── components/
 │   ├── hooks/       # folder-per-unit (useLocalStorage/, useZodForm/)
-│   ├── schemas/
-│   ├── store/
-│   ├── types/
+│   ├── schemas/     # Zod primitives (CPF, CNPJ, e-mail, phone, CEP, numbers)
+│   ├── store/       # useAppStore
+│   ├── types/       # ApiResponse and other shared types
+│   ├── utils/       # formatters/, parser/, regex/: one function per file
 │   └── index.ts
 └── <feature>/
     ├── pages/
@@ -79,7 +96,7 @@ features/
 
 Rules:
 
-- All 6 subfolders + `index.ts` are mandatory in every feature scaffold
+- All 6 subfolders + `index.ts` are mandatory in every feature scaffold (`shared` has no `pages/` and adds `utils/`)
 - Imports between features always via barrel: `@features/home` ✅, `@features/home/components/Hero` ❌
 - `features/shared` contains no business logic — only reusable utilities
 
@@ -92,15 +109,22 @@ API access layer for external REST calls. Each entity gets its own folder.
 ```
 services/<entity>/
 ├── index.ts
-├── requests.ts
+├── endpoints.ts      # the entity's paths, shared by requests and mocks
+├── requests.ts       # pure functions on `http` (ky)
 ├── query-keys.ts
 ├── types.ts
+├── schemas/
+│   ├── <entity>.schema.ts
+│   └── index.ts
+├── mocks/
+│   ├── factories.ts  # fake responses
+│   └── handlers.ts   # MSW handlers, listed in src/mocks/handlers/index.ts
 └── hooks/
     ├── queries/
     └── mutations/
 ```
 
-Use services for external REST API calls. Use tRPC for internal fullstack type-safe calls.
+Use services for external REST API calls. Use tRPC for internal fullstack type-safe calls. In development, `MockProvider` starts the MSW worker (`src/mocks/browser.ts`) with every service's handlers, so the API layer works without a backend.
 
 ---
 
@@ -158,7 +182,8 @@ src/providers/
 | `lib/query-client.ts` | `getQueryClient`                           | TanStack Query client (per request on the server) |
 | `lib/trpc.ts`         | `TRPCProvider`, `useTRPC`, `useTRPCClient` | tRPC client for TanStack Query                    |
 | `lib/ai.ts`           | `openai`                                   | OpenAI via Vercel AI SDK (server only)            |
-| `lib/flags.ts`        | `exampleFlag`                              | Feature flags (Flags SDK)                         |
+| `lib/flags.ts`        | `exampleFlag`                              | Feature flags (Flags SDK, server only)            |
+| `lib/dayjs.ts`        | `dayjs` (default)                          | dayjs with the `pt-br` locale and its plugins     |
 | `lib/utils.ts`        | `cn`                                       | Tailwind class merge                              |
 
 ---
@@ -172,7 +197,7 @@ import { AppConfig } from "@config";
 import { ServerConfig } from "@config/server";
 ```
 
-The client module reads each `NEXT_PUBLIC_*` variable by its full name so Next.js can inline it. The server module imports `server-only`, so importing it from a Client Component fails the build. The database variables, `BETTER_AUTH_SECRET` and `BETTER_AUTH_URL` are required.
+The client module reads each `NEXT_PUBLIC_*` variable by its full name so Next.js can inline it. The server module imports `server-only`, so importing it from a Client Component fails the build. The database variables, `BETTER_AUTH_SECRET` and `BETTER_AUTH_URL` are required; the GitHub keys and `OPENAI_API_KEY` are optional. `FLAGS_SECRET` is optional and validated by the server schema, but `ServerConfig` doesn't export it: the Flags SDK reads it from the environment itself. The full list is in `docs/conventions.md` and `.env.example`.
 
 ---
 
@@ -210,8 +235,14 @@ Journeys run in Playwright against `pnpm dev`; rule and contract tests run in Vi
 
 ```
 src/
-├── **/<file>.spec.ts    — rule and contract tests, next to their source
+├── **/<file>.spec.ts     — rule and contract tests, next to their source (no database)
+├── **/<file>.db.spec.ts  — contracts on the test database
 └── tests/
-    ├── e2e/             — journeys, one <area>.e2e.ts per area, and the app fixture (app.ts)
-    └── fixtures/        — builders and fake data
+    ├── e2e/              — journeys, one <area>.e2e.ts per area, the app fixture (app.ts) and its global setup
+    ├── fixtures/         — builders and fake data
+    ├── database.ts       — creates, migrates and drops test databases
+    ├── global-setup.ts   — the `db` project's database for the run
+    └── setup-db.ts       — empties the tables before each `db` file
 ```
+
+How this stack runs them is in [docs/testing-stack.md](testing-stack.md).

@@ -16,7 +16,7 @@ Starter template for full-stack Next.js apps. It comes with GitHub sign-in, a tR
 - **Frontend:** Next.js 16 (App Router, Turbopack, React Compiler), React 19, TypeScript 6, TanStack Query 5, Zustand, React Hook Form, Zod, ky
 - **Backend:** tRPC 11 (TanStack Query integration), Better Auth
 - **Database:** PostgreSQL 17, Prisma 7 (pg driver adapter)
-- **UI:** Tailwind CSS 4, shadcn/ui components on Base UI primitives, Lucide icons
+- **UI:** Tailwind CSS 4, shadcn/ui components on Base UI primitives, Lucide as the shadcn icon library (`shadcn add` installs `lucide-react` with the first component that uses it)
 - **Testing:** Vitest, Playwright, MSW
 - **Tooling:** Biome, ESLint, Husky, EditorConfig, Docker Compose, pnpm, GitHub Actions CI, Dependabot
 - **AI tooling:** agent skills in `.agents/skills/` (linked into `.claude/skills/` for Claude Code), pinned in `skills-lock.json`. Some skills include Python helper scripts, which is why GitHub lists Python as a language.
@@ -26,7 +26,7 @@ Starter template for full-stack Next.js apps. It comes with GitHub sign-in, a tR
 ### Prerequisites
 
 - Node.js 26 (see `.nvmrc`)
-- pnpm 12 (pinned in `package.json`; `corepack enable` picks it up)
+- pnpm 12 (pinned in `package.json`; Node 26 no longer ships corepack, so `npm install --global corepack@latest && corepack enable` picks it up)
 - Docker, for the local PostgreSQL database
 - A GitHub OAuth app, for sign-in
 
@@ -70,11 +70,11 @@ pnpm dev
 The app runs at `http://localhost:3000`. Other scripts:
 
 - `pnpm build` / `pnpm start`: build and serve for production
-- `pnpm db:studio`: open Prisma Studio; `pnpm db:down` stops the database
+- `pnpm db:studio`: open Prisma Studio; `pnpm db:down` stops the database; `pnpm db:migrate:deploy` applies the migrations without creating one (production)
 - `pnpm test`: run the unit specs once, without a database (`pnpm test:watch` for watch mode, `pnpm test:coverage` to enforce the coverage thresholds)
 - `pnpm test:e2e`: run the database contracts (needs `pnpm db:up`), then the Playwright journeys against a `pnpm dev` it starts on its own database (stop your own `pnpm dev` first; run `pnpm exec playwright install chromium` once)
 - `pnpm lint`: generate the route types (`pnpm typegen`), then run Biome and ESLint
-- `pnpm check`: lint, type-check and test without changing files (runs on `git push` through Husky)
+- `pnpm check`: check the shared standard files (`pnpm standards`), lint, type-check and test without changing files (runs on `git push` through Husky)
 - `pnpm validate`: format, fix lint issues and type-check
 
 ## Project Structure
@@ -82,15 +82,19 @@ The app runs at `http://localhost:3000`. Other scripts:
 ```text
 src/
   app/             App Router: (app) and (auth) route groups, auth and tRPC API routes
-  features/        Domain modules (pages, components, hooks, schemas, store)
+  proxy.ts         Redirects protected routes without a session cookie to /sign-in
+  features/        Domain modules (pages, components, hooks, schemas, store, types)
   services/        Client API layer per entity, with query hooks and MSW mocks
+  mocks/           MSW worker for development
   server/          Server-only code: Better Auth, Prisma client and schema, tRPC routers
   providers/       Global providers (tRPC, React Query, mocks)
-  lib/             Singletons: http, query client, tRPC, AI, flags, utils
+  lib/             Singletons: http, query client, tRPC, AI, flags, dayjs, utils
   config/          Zod-validated environment variables
-  components/ui/   shadcn/ui components
-  tests/           Playwright journeys and shared test fixtures
-docs/              Architecture and coding conventions
+  components/ui/   shadcn/ui components (Base UI)
+  styles/          Global CSS and theme variables
+  tests/           Playwright journeys, test fixtures and the test database setup
+docs/              Architecture, conventions, standards and the test standard
+standards/         Configs and docs shared with the other boilerplates
 .agents/skills/    AI-agent skills (linked from .claude/skills/)
 ```
 
