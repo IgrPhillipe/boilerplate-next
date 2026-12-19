@@ -19,7 +19,7 @@ src/
 ├── features/
 │   ├── shared/             # cross-feature code (components, hooks, schemas, store, types, utils)
 │   └── <feature>/          # mandatory scaffold (see Feature Scaffold below)
-├── lib/                    # ai.ts, dayjs.ts, flags.ts, http.ts, query-client.ts, trpc.ts, utils.ts
+├── lib/                    # ai.ts, dayjs.ts, flags.ts, getQueryClient.ts, http.ts, trpc.ts, utils.ts
 ├── mocks/                  # MSW worker and the list of service handlers
 ├── providers/              # global React providers composed into <Providers>
 ├── server/                 # server-only: tRPC, Prisma, Better Auth
@@ -46,11 +46,32 @@ Project docs live in `docs/` at the repository root.
 | Variables              | camelCase                                                                             | `pageCount`, `isLoading`                       |
 | Constants              | UPPER_SNAKE_CASE                                                                      | `PAGE_SIZE`, `API_URL`                         |
 | Schema files           | `<entity>.schema.ts` in a service's `schemas/`; a topic name in `features/*/schemas/` | `user.schema.ts`, `primitives.ts`              |
-| Service files          | kebab-case                                                                            | `query-keys.ts`, `requests.ts`, `endpoints.ts` |
+| Service files          | role names (`docs/standards.md`, "Naming")                                            | `requests.ts`, `endpoints.ts`, `query-keys.ts` |
 | Shared utils           | camelCase, one function per file                                                      | `toBRL.ts`, `cpfRegexp.ts`                     |
-| Lib and server modules | kebab-case or one lowercase word                                                      | `query-client.ts`, `session.ts`                |
+| Lib and server modules | named after the export, or a role name                                                | `getQueryClient.ts`, `session.ts`              |
 | UI components          | kebab-case (shadcn)                                                                   | `button.tsx`                                   |
 | Tests                  | `<file>.spec.ts`, `<file>.db.spec.ts`, `<area>.e2e.ts`                                | `proxy.spec.ts`, `auth.e2e.ts`                 |
+
+### Files and folders
+
+The names in every stack are in `docs/standards.md`, "Naming". Here a file is named after what it exports, in its case; route folders and route files are kebab-case, since they become URLs; generated code keeps the generator's names. Biome's `useFilenamingConvention` checks the case of each file, with one override per folder in `biome.json` on top of the shared kebab-case default. It doesn't check folders or whether a name matches its export: review does.
+
+| Folder                                                                                | Convention                                                                                                                        | Example                                                                        | Biome                   |
+| ------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | ----------------------- |
+| root, `standards/`                                                                    | kebab-case                                                                                                                        | `next.config.ts`, `playwright.config.ts`, `vitest.setup.ts`                    | kebab-case (shared)     |
+| `src/app/`                                                                            | Next.js's reserved file names; route folders kebab-case, with `(group)`, `[param]` and `[...param]`                               | `(auth)/sign-in/page.tsx`, `api/auth/[...all]/route.ts`, `layout.tsx`          | kebab-case              |
+| `src/components/ui/`                                                                  | as `shadcn add` writes them                                                                                                       | `button.tsx`                                                                   | kebab-case              |
+| `src/features/`, `src/providers/`, `src/components/<Name>/`                           | folder per unit, the file named after its export; utils one function per file                                                     | `HomePage/HomePage.tsx`, `useZodForm/useZodForm.ts`, `parseCents.ts`           | camelCase or PascalCase |
+| `src/services/<entity>/`                                                              | role files, hooks named after their export, `schemas/<entity>.schema.ts`                                                          | `requests.ts`, `useGetUsers/useGetUsers.ts`, `user.schema.ts`                  | camelCase or PascalCase |
+| `src/services/<entity>/query-keys.ts`                                                 | a role name in kebab-case                                                                                                         | `query-keys.ts`                                                                | kebab-case              |
+| `src/lib/`, `src/server/`, `src/config/`, `src/mocks/`, `src/types/`, files in `src/` | named after the export, or a role name; Next.js's `proxy.ts` and `instrumentation.ts`                                             | `getQueryClient.ts`, `session.ts`, `css.d.ts`, `proxy.ts`                      | camelCase or PascalCase |
+| `src/tests/`                                                                          | role names and fixtures by topic; journeys `e2e/<area>.e2e.ts`; specs `<file>.spec.ts` and `<file>.db.spec.ts` next to the source | `fixtures/auth.ts`, `e2e/auth.e2e.ts`, `config.db.spec.ts`                     | camelCase or PascalCase |
+| `src/app/**/_components/`                                                             | private folders of a route, named after their export                                                                              | `(app)/dashboard/_components/UserCard.tsx`                                     | camelCase or PascalCase |
+| `src/tests/**/global-setup.ts`, `src/tests/setup-*.ts`, `src/tests/e2e/*.e2e.ts`      | the test runners' setup files and the journeys                                                                                    | `global-setup.ts`, `setup-db.ts`, `sign-in.e2e.ts`                             | kebab-case              |
+| `src/features/shared/hooks/use-*.ts`                                                  | hooks `shadcn add` writes there (`components.json`)                                                                               | `use-mobile.ts`                                                                | kebab-case              |
+| `src/instrumentation-client.ts`, `src/mdx-components.tsx`                             | Next.js's reserved file names with a dash                                                                                         | `instrumentation-client.ts`                                                    | kebab-case              |
+| `src/server/db/generated/`, `next-env.d.ts`                                           | as Prisma and Next.js write them                                                                                                  | gitignored, so Biome skips them                                                | none                    |
+| folders                                                                               | kebab-case; a unit's folder is named like the unit                                                                                | `features/home/`, `services/users/hooks/queries/`, `HomePage/`, `useGetUsers/` | not checked             |
 
 ---
 

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 
-import { isValidEmail } from "./emailRegexp";
+import { isValidEmail } from "./emailRegex";
 
 describe("isValidEmail", () => {
 	test("an address is valid when it has a local part, an @ and a dotted domain", () => {
