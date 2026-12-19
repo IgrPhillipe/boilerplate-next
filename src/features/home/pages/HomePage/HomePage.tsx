@@ -1,3 +1,3 @@
-import { Hero } from "../../components/Hero";
+import { Hero } from "@features/home/components";
 
 export const HomePage = () => <Hero />;

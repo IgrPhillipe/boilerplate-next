@@ -1,6 +1,6 @@
+import { ExampleEndpoints as e } from "@services/example/endpoints";
 import { HttpResponse, http } from "msw";
 
-import { ExampleEndpoints as e } from "../endpoints";
 import { makeExample, makeExampleList } from "./factories";
 
 const url = (path: string) => `/api/${path}`;
