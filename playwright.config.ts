@@ -4,7 +4,9 @@ import { TIME_ZONE } from "@/tests/fixtures/clock";
 
 export default defineConfig({
 	testDir: "./src/tests/e2e",
-	testMatch: "*.e2e.ts",
+	// Flat <area>.e2e.ts files only: Playwright matches a string against the
+	// basename, so a nested file would still match; a regex sees the whole path.
+	testMatch: /src\/tests\/e2e\/[^/]+\.e2e\.ts$/,
 	fullyParallel: true,
 	forbidOnly: true,
 	retries: 0,
