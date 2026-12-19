@@ -1,7 +1,9 @@
 import type { Session } from "next-auth";
+import { encode } from "next-auth/jwt";
 
 import type { Context } from "@/server/trpc/context";
 import { NOW } from "@/tests/fixtures/clock";
+import { SERVER_ENV } from "@/tests/fixtures/env";
 
 const ONE_DAY_IN_MS = 24 * 60 * 60 * 1000;
 
@@ -35,3 +37,25 @@ export const buildContext = (
 	session: Session | null,
 	db: Context["db"] = NO_DATABASE,
 ): Context => ({ session, db });
+
+const SESSION_COOKIE = "authjs.session-token";
+
+/**
+ * The `Cookie` header of a signed-in request, as Auth.js writes it over HTTP.
+ * Signed with the test secret, unless `secret` says otherwise.
+ */
+export const buildSessionCookie = async ({
+	userId = "user-1",
+	secret = SERVER_ENV.AUTH_SECRET,
+}: {
+	userId?: string;
+	secret?: string;
+} = {}) => {
+	const token = await encode({
+		token: { sub: userId },
+		secret,
+		salt: SESSION_COOKIE,
+	});
+
+	return `${SESSION_COOKIE}=${token}`;
+};
