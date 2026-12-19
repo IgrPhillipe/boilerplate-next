@@ -9,10 +9,10 @@ const deleting = {
 
 describe("toMask", () => {
 	test.each([
-		["cpf", "00000000949", "000.000.009-49"],
-		["cpf", "000000", "000.000"],
-		["cnpj", "00000009000100", "00.000.009/0001-00"],
-		["cep", "01310100", "01310-100"],
+		["cpf", "74185296355", "741.852.963-55"],
+		["cpf", "741852", "741.852"],
+		["cnpj", "47385216000186", "47.385.216/0001-86"],
+		["cep", "12345678", "12345-678"],
 		["cnj", "00012345620268260100", "0001234-56.2026.8.26.0100"],
 		["phone", "1134567890", "(11) 3456-7890"],
 		["phone", "11912345678", "(11) 91234-5678"],
@@ -22,51 +22,51 @@ describe("toMask", () => {
 			"123e4567-e89b-12d3-a456-426614174000",
 			"123e4567-e89b-12d3-a456-426614174000",
 		],
-	] as const)("%s mask shows %j as %s", (mask, value, expected) => {
-		const shown = toMask[mask](value, {});
+	] as const)("the %s mask shows %j as %s", (mask, value, expected) => {
+		const text = toMask[mask](value, {});
 
-		expect(shown).toBe(expected);
+		expect(text).toBe(expected);
 	});
 
 	test("a mask shows nothing when the value is empty", () => {
-		const shown = toMask.cpf("", {});
+		const text = toMask.cpf("", {});
 
-		expect(shown).toBe("");
+		expect(text).toBe("");
 	});
 
-	test("the letters mask drops digits and punctuation", () => {
-		const shown = toMask.cpf("a1b2c3", { maskType: "letters" });
+	test("a mask keeps only letters when its type is letters", () => {
+		const text = toMask.cpf("a1b2c3", { maskType: "letters" });
 
-		expect(shown).toBe("abc");
+		expect(text).toBe("abc");
 	});
 
-	test("the brl mask shows typed digits as an amount", () => {
-		const shown = toMask.brl("123456", {});
+	test("the brl mask shows typed digits as an amount in cents", () => {
+		const text = toMask.brl("123456", {});
 
-		expect(shown).toBe("R$ 1.234,56");
+		expect(text).toBe("R$ 1.234,56");
 	});
 
 	test("the percentage mask shows the typed number as a percentage", () => {
-		const shown = toMask.percentage("12,5", {});
+		const text = toMask.percentage("12,5", {});
 
-		expect(shown).toBe("13%");
+		expect(text).toBe("13%");
 	});
 
 	test("the percentage mask drops the last digit when the user deletes", () => {
-		const shown = toMask.percentage("125", { event: deleting });
+		const text = toMask.percentage("125", { event: deleting });
 
-		expect(shown).toBe("12%");
+		expect(text).toBe("12%");
 	});
 
 	test("the percentage mask is empty when the user deletes the only digit", () => {
-		const shown = toMask.percentage("5", { event: deleting });
+		const text = toMask.percentage("5", { event: deleting });
 
-		expect(shown).toBe("");
+		expect(text).toBe("");
 	});
 
 	test("the percentage mask is empty when the value is empty", () => {
-		const shown = toMask.percentage("", {});
+		const text = toMask.percentage("", {});
 
-		expect(shown).toBe("");
+		expect(text).toBe("");
 	});
 });

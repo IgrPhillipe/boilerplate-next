@@ -3,15 +3,21 @@ import { describe, expect, test } from "vitest";
 import { toDateTime } from "./toDateTime";
 
 describe("toDateTime", () => {
-	test("a UTC instant shows in the local time zone", () => {
-		const shown = toDateTime("2026-01-15T01:30:00Z");
+	test("a UTC time shows in the local time zone when the local day is earlier", () => {
+		const utc = "2024-01-01T01:00:00.000Z";
 
-		expect(shown).toBe("14/01/2026 22:30");
+		const text = toDateTime(utc);
+
+		expect(text).toBe("31/12/2023 22:00");
 	});
 
-	test("a missing date shows as a dash", () => {
-		const shown = toDateTime(undefined);
+	test.each([
+		{ label: "null", input: null },
+		{ label: "undefined", input: undefined },
+		{ label: "an empty string", input: "" },
+	])("$label shows as a dash", ({ input }) => {
+		const text = toDateTime(input);
 
-		expect(shown).toBe("-");
+		expect(text).toBe("-");
 	});
 });

@@ -4,12 +4,12 @@ import { centsToNumber } from "./centsToNumber";
 
 describe("centsToNumber", () => {
 	test.each([
-		[12345, 123.45],
-		[5, 0.05],
-		[0, 0],
-	])("%d cents are %d", (cents, expected) => {
-		const amount = centsToNumber(cents);
+		{ cents: 123456, expected: 1234.56 },
+		{ cents: 5, expected: 0.05 },
+		{ cents: 0, expected: 0 },
+	])("$cents cents become $expected reais", ({ cents, expected }) => {
+		const reais = centsToNumber(cents);
 
-		expect(amount).toBe(expected);
+		expect(reais).toBe(expected);
 	});
 });
