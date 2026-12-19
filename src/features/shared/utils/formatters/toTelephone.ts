@@ -17,10 +17,7 @@ export const toTelephone = (value?: string | null): string => {
 				/(\d{2})(\d{2})(\d+)(\d{4})$/,
 				"$1 $2 $3-$4",
 			);
-			if (formatted !== digits) {
-				return `+${formatted}`;
-			}
-			return `+${digits.replace(/(\d{2,3})(?=\d)/g, "$1 ")}`;
+			return `+${formatted}`;
 		}
 
 		if (digits.length === 11) {

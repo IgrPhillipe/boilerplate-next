@@ -23,7 +23,7 @@ src/config/           — Validated env vars (Zod)
 src/components/ui/    — shadcn/ui primitives
 src/styles/           — Global CSS
 
-src/tests/            — All tests (mirrors src/ structure)
+src/tests/            — Journeys (e2e/) and test fixtures (fixtures/)
 ```
 
 Route groups: `app/(app)/` for main pages, `app/(auth)/` for auth flows.
@@ -185,13 +185,12 @@ The client module reads each `NEXT_PUBLIC_*` variable by its full name so Next.j
 
 ## Tests
 
-```
-src/tests/
-├── unit/
-│   ├── lib/
-│   └── features/
-└── e2e/
-    └── features/
-```
+Journeys run in Playwright against `pnpm dev`; rule and contract tests run in Vitest. The standard, including what gets a test and the journey map, is [docs/testing.md](testing.md).
 
-No test files alongside source files — `src/tests/` is the single test root.
+```
+src/
+├── **/<file>.spec.ts    — rule and contract tests, next to their source
+└── tests/
+    ├── e2e/             — journeys, one <area>.e2e.ts per area, and the app fixture (app.ts)
+    └── fixtures/        — builders and fake data
+```
