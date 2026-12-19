@@ -4,7 +4,7 @@ import { isValidCNPJ } from "./cnpjRegexp";
 
 describe("isValidCNPJ", () => {
 	test("a formatted CNPJ with correct check digits is valid", () => {
-		const valid = isValidCNPJ("11.222.333/0001-81");
+		const valid = isValidCNPJ("00.000.009/0001-00");
 
 		expect(valid).toBe(true);
 	});
@@ -19,10 +19,10 @@ describe("isValidCNPJ", () => {
 	});
 
 	test.each([
-		["has a wrong first check digit", "11.222.333/0001-91"],
-		["has a wrong second check digit", "11.222.333/0001-82"],
+		["has a wrong first check digit", "00.000.009/0001-10"],
+		["has a wrong second check digit", "00.000.009/0001-01"],
 		["repeats one digit", "11.111.111/1111-11"],
-		["has no punctuation", "11222333000181"],
+		["has no punctuation", "00000009000100"],
 		["is empty", ""],
 	])("a CNPJ that %s is invalid", (_reason, value) => {
 		const valid = isValidCNPJ(value);

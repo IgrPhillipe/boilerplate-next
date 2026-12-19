@@ -30,8 +30,8 @@ import {
 	urlSchema,
 } from "./primitives";
 
-const VALID_CPF = "529.982.247-25";
-const VALID_CNPJ = "11.222.333/0001-81";
+const VALID_CPF = "000.000.009-49";
+const VALID_CNPJ = "00.000.009/0001-00";
 
 describe("schemas", () => {
 	test.each([
@@ -74,10 +74,10 @@ describe("schemas", () => {
 		["emailSchema", emailSchema, "ana@", REQUIRED_EMAIL],
 		["textFieldSchema", textFieldSchema, "   ", REQUIRED_ERROR],
 		["rgSchema", rgSchema, "123", REQUIRED_RG],
-		["cpfSchema", cpfSchema, "529.982.247-26", REQUIRED_CPF],
-		["cnpjSchema", cnpjSchema, "11.222.333/0001-82", REQUIRED_CNPJ],
-		["cpfCnpjSchema", cpfCnpjSchema, "529.982.247-26", REQUIRED_CPF_CNPJ],
-		["cpfCnpjSchema", cpfCnpjSchema, "11.222.333/0001-82", REQUIRED_CPF_CNPJ],
+		["cpfSchema", cpfSchema, "000.000.009-48", REQUIRED_CPF],
+		["cnpjSchema", cnpjSchema, "00.000.009/0001-01", REQUIRED_CNPJ],
+		["cpfCnpjSchema", cpfCnpjSchema, "000.000.009-48", REQUIRED_CPF_CNPJ],
+		["cpfCnpjSchema", cpfCnpjSchema, "00.000.009/0001-01", REQUIRED_CPF_CNPJ],
 		["cpfCnpjSchema", cpfCnpjSchema, "12345", REQUIRED_CPF_CNPJ],
 		["cepSchema", cepSchema, "0131-100", REQUIRED_CEP],
 		["phoneSchema", phoneSchema, "123", REQUIRED_PHONE],

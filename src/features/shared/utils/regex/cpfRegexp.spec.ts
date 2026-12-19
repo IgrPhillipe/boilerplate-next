@@ -4,16 +4,16 @@ import { isValidCPF } from "./cpfRegexp";
 
 describe("isValidCPF", () => {
 	test("a formatted CPF with correct check digits is valid", () => {
-		const valid = isValidCPF("529.982.247-25");
+		const valid = isValidCPF("000.000.009-49");
 
 		expect(valid).toBe(true);
 	});
 
 	test.each([
-		["has wrong check digits", "529.982.247-26"],
+		["has wrong check digits", "000.000.009-48"],
 		["repeats one digit", "111.111.111-11"],
-		["has no punctuation", "52998224725"],
-		["is too short", "529.982.247"],
+		["has no punctuation", "00000000949"],
+		["is too short", "000.000.009"],
 		["is empty", ""],
 	])("a CPF that %s is invalid", (_reason, value) => {
 		const valid = isValidCPF(value);
