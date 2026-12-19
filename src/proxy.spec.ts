@@ -31,6 +31,14 @@ describe("proxy", () => {
 		expect(response?.headers.get("location")).toBe("http://app.test/sign-in");
 	});
 
+	test("a visitor is redirected to sign-in when the session cookie has expired", async () => {
+		const cookie = await buildSessionCookie({ maxAge: -60 });
+
+		const response = await callProxy("/dashboard", { cookie });
+
+		expect(response?.headers.get("location")).toBe("http://app.test/sign-in");
+	});
+
 	test("a signed-in user passes through when opening /dashboard", async () => {
 		const cookie = await buildSessionCookie();
 

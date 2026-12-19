@@ -42,18 +42,22 @@ const SESSION_COOKIE = "authjs.session-token";
 
 /**
  * The `Cookie` header of a signed-in request, as Auth.js writes it over HTTP.
- * Signed with the test secret, unless `secret` says otherwise.
+ * Signed with the test secret, unless `secret` says otherwise; it lasts 30 days, unless `maxAge` says otherwise.
  */
 export const buildSessionCookie = async ({
 	userId = "user-1",
 	secret = SERVER_ENV.AUTH_SECRET,
+	maxAge,
 }: {
 	userId?: string;
 	secret?: string;
+	/** Seconds the session lasts from now; negative makes an expired one. */
+	maxAge?: number;
 } = {}) => {
 	const token = await encode({
 		token: { sub: userId },
 		secret,
+		maxAge,
 		salt: SESSION_COOKIE,
 	});
 
