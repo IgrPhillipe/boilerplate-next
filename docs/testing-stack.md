@@ -54,15 +54,17 @@ It gives the journey two helpers:
 - `app.failWith(failure)` makes the mock API answer a call with an error from the next page load on. It leaves the failure in `localStorage` (`src/mocks/failures.ts`), and `src/mocks/browser.ts` turns it into an MSW handler that wins over the regular ones.
 - `app.mocksReady()` waits until the MSW worker answers (`MockWorker` marks `<html data-mock-worker="ready">`). Call it after a page load, before relying on a mock.
 
+In `pnpm dev`, `MockWorker` (`src/providers/MockProvider/MockWorker.tsx`) errors on every unmocked `/api` path except `/api/auth/` and `/api/trpc/`. When the app adds a route handler under `/api` that must reach the real server, add its prefix to the `UNMOCKED_API` allow-list there; otherwise journeys fail on it as an unmocked call.
+
 Fixtures in `src/tests/fixtures/`:
 
-| File         | What it gives                                                                                                                                   |
-| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `clock.ts`   | `NOW` (2026-01-15 12:00 in São Paulo) and `TIME_ZONE` (`America/Sao_Paulo`).                                                                    |
-| `env.ts`     | `SERVER_ENV`, a made-up environment that passes validation, and `buildServerEnv(overrides)`.                                                    |
-| `session.ts` | `buildSession(user)`, `buildContext(session, db?)` (without `db`, any use of the database throws) and `buildSessionCookie({ userId, secret })`. |
-| `db.ts`      | `buildDb()`, a client for the run's test database, and `clearDb()`, which empties every table.                                                  |
-| `trpc.ts`    | `callOverHttp({ router, path, input, session })`: a query through the same fetch adapter as `/api/trpc`; returns `{ status, data, error }`.     |
+| File         | What it gives                                                                                                                                                                                                  |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `clock.ts`   | `NOW` (2026-01-15 12:00 in São Paulo) and `TIME_ZONE` (`America/Sao_Paulo`).                                                                                                                                   |
+| `env.ts`     | `SERVER_ENV`, a made-up environment that passes validation, and `buildServerEnv(overrides)`.                                                                                                                   |
+| `session.ts` | `buildSession(user)`, `buildContext(session, db?)` (without `db`, any use of the database throws) and `buildSessionCookie({ userId, secret, maxAge })` (`maxAge` in seconds, negative for an expired session). |
+| `db.ts`      | `buildDb()`, a client for the run's test database, and `clearDb()`, which empties every table.                                                                                                                 |
+| `trpc.ts`    | `callOverHttp({ router, path, input, session })`: a query through the same fetch adapter as `/api/trpc`; returns `{ status, data, error }`.                                                                    |
 
 ## 5. Templates
 
@@ -195,7 +197,7 @@ CI has two jobs. `ci` runs type-check, lint, `pnpm test:coverage` and the build.
 
 - **ESLint on `src/**/*.spec.{ts,tsx}`** (`@vitest/eslint-plugin`): `consistent-test-it` (`test`, never `it`), `valid-title` with the banned words, `prefer-lowercase-title`, `no-focused-tests`, `no-disabled-tests`, `no-conditional-in-test`, `no-conditional-expect`, `expect-expect`.
 - **ESLint on `src/tests/e2e/**/*.ts`** (`eslint-plugin-playwright`): the same title rules, `no-focused-test`, `no-skipped-test`, `no-conditional-in-test`, `no-wait-for-timeout`, `expect-expect`.
-- **Both:** `eslint-comments/require-description`, so a skipped test carries its reason in the disable comment; `no-restricted-syntax` rejects a `try` inside `test`; `no-restricted-globals` and `no-restricted-imports` reject `setTimeout`, `setInterval` and `timers/promises`.
+- **Both:** `eslint-comments/require-description`, so a skipped test carries its reason in the disable comment; `no-restricted-syntax` rejects a `try` inside `test`, `test.each(...)` and `test.concurrent`; `no-restricted-globals`, `no-restricted-properties` (`window.` and `globalThis.`) and `no-restricted-imports` reject `setTimeout`, `setInterval` and `timers/promises`. In Playwright files `no-skipped-test` has `allowConditional: false, disallowFixme: true`, so any skip or fixme needs an eslint-disable comment with a reason.
 - **Vitest:** `environment: "node"`, no globals (the default), project `unit` includes `src/**/*.spec.{ts,tsx}` and leaves out `*.db.spec.ts`, project `db` includes only `src/**/*.db.spec.ts`, `fileParallelism: false` in `db`, and `retry` at its default, 0. `coverage.thresholds` hold the section 2 paths at 90, per file.
 - **Playwright:** `testMatch` is a regex on the whole path, `/src\/tests\/e2e\/[^/]+\.e2e\.ts$/`, so nested files are not picked up (a string pattern matches the basename); `forbidOnly: true`, `retries: 0`, `timezoneId` and `webServer.env.TZ` set to `TIME_ZONE`.
 

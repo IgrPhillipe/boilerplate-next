@@ -110,7 +110,7 @@ export * from "./types";
 
 ## Path Aliases
 
-Always use aliases — never relative paths between distinct modules.
+Between modules, import through the `@/*` alias. A `./` import is fine for a sibling file or a barrel; `../` is forbidden.
 
 | Alias                  | Resolves to        |
 | ---------------------- | ------------------ |
@@ -129,7 +129,7 @@ Always use aliases — never relative paths between distinct modules.
 
 ## Rules
 
-- Never use relative paths — always use `@` aliases
+- Between modules, use `@` aliases; `./` only for a sibling file or a barrel; never `../`
 - Never import internals of a feature: `@features/home` ✅, `@features/home/components/Hero` ❌
 - `services/requests.ts` must be pure functions (no React hooks)
 - `"use client"` only where strictly needed (hooks, event handlers, browser APIs)
@@ -226,7 +226,7 @@ src/
 | Unit tests | `<file>.spec.ts` next to the source, only for the sensitive list                  |
 | Journeys   | `src/tests/e2e/<area>.e2e.ts`, importing `test` and `expect` from the app fixture |
 | Titles     | `test(...)`, never `it`; English, lowercase, "<result> when <condition>"          |
-| Imports    | always via aliases — never relative                                               |
+| Imports    | `@/*` between modules; `./` for a sibling or a barrel; never `../`                |
 | Runners    | Vitest (`pnpm test`), Playwright (`pnpm test:e2e`)                                |
 
 ---
