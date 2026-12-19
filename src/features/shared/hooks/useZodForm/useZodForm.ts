@@ -8,10 +8,13 @@ import type {
 import { useForm } from "react-hook-form";
 import type { z } from "zod";
 
-export const useZodForm = <TValues extends FieldValues>(
-	schema: z.ZodType<TValues>,
-	defaultValues?: Partial<TValues>,
-): UseFormReturn<TValues> =>
+export const useZodForm = <TValues extends FieldValues>({
+	schema,
+	defaultValues,
+}: {
+	schema: z.ZodType<TValues>;
+	defaultValues?: Partial<TValues>;
+}): UseFormReturn<TValues> =>
 	useForm<TValues>({
 		resolver: zodResolver(
 			schema as unknown as Parameters<typeof zodResolver>[0],

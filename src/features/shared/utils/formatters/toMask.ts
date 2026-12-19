@@ -24,8 +24,7 @@ const MASK_REGEX = {
 
 const applyMask = (
 	value: string | number,
-	mask: string,
-	maskType: MaskType = "numbers",
+	{ mask, maskType = "numbers" }: { mask: string; maskType?: MaskType },
 ): string => {
 	if (!value) return "";
 
@@ -55,26 +54,26 @@ const maskPhone11 = "(**) *****-****";
 const maskUUID = "********-****-****-****-************";
 
 export const formatCPF: MaskFormatter = (value, options) =>
-	applyMask(value, maskCPF, options?.maskType);
+	applyMask(value, { mask: maskCPF, maskType: options?.maskType });
 
 export const formatCNPJ: MaskFormatter = (value, options) =>
-	applyMask(value, maskCNPJ, options?.maskType);
+	applyMask(value, { mask: maskCNPJ, maskType: options?.maskType });
 
 export const formatCEP: MaskFormatter = (value, options) =>
-	applyMask(value, maskCEP, options?.maskType);
+	applyMask(value, { mask: maskCEP, maskType: options?.maskType });
 
 export const formatPhone: MaskFormatter = (value) => {
 	const digits = value.replace(/\D/g, "").slice(0, 11);
 
 	if (digits.length <= 10) {
-		return applyMask(digits, maskPhone10, "numbers");
+		return applyMask(digits, { mask: maskPhone10, maskType: "numbers" });
 	}
-	return applyMask(digits, maskPhone11, "numbers");
+	return applyMask(digits, { mask: maskPhone11, maskType: "numbers" });
 };
 
 export const formatCNJ: MaskFormatter = (value) => {
 	const digits = value.replace(/\D/g, "").slice(0, 20);
-	return applyMask(digits, maskCNJ, "numbers");
+	return applyMask(digits, { mask: maskCNJ, maskType: "numbers" });
 };
 
 export const formatBRL: MaskFormatter = (value, { intlOptions }) => {
@@ -103,7 +102,7 @@ export const formatPercentage: MaskFormatter = (
 };
 
 export const formatUUID: MaskFormatter = (value) =>
-	applyMask(value, maskUUID, "both");
+	applyMask(value, { mask: maskUUID, maskType: "both" });
 
 export const toMask = {
 	cpf: formatCPF,
