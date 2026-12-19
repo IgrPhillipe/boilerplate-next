@@ -93,7 +93,10 @@ const eslintConfig = [
 			"playwright/expect-expect": "error",
 			"playwright/no-conditional-in-test": "error",
 			"playwright/no-focused-test": "error",
-			"playwright/no-skipped-test": ["error", { allowConditional: true }],
+			"playwright/no-skipped-test": [
+				"error",
+				{ allowConditional: false, disallowFixme: true },
+			],
 			"playwright/no-wait-for-timeout": "error",
 			// Playwright fixtures call `use`, which is not React's hook.
 			"react-hooks/rules-of-hooks": "off",
@@ -109,7 +112,8 @@ const eslintConfig = [
 			"no-restricted-syntax": [
 				"error",
 				{
-					selector: "CallExpression[callee.name='test'] TryStatement",
+					selector:
+						"CallExpression:matches([callee.name='test'], [callee.object.name='test'], [callee.callee.object.name='test']) TryStatement",
 					message: "No try in a test body: assert on the outcome.",
 				},
 			],
@@ -117,6 +121,13 @@ const eslintConfig = [
 				"error",
 				{ name: "setTimeout", message: FIXED_WAIT },
 				{ name: "setInterval", message: FIXED_WAIT },
+			],
+			"no-restricted-properties": [
+				"error",
+				{ object: "window", property: "setTimeout", message: FIXED_WAIT },
+				{ object: "window", property: "setInterval", message: FIXED_WAIT },
+				{ object: "globalThis", property: "setTimeout", message: FIXED_WAIT },
+				{ object: "globalThis", property: "setInterval", message: FIXED_WAIT },
 			],
 			"no-restricted-imports": [
 				"error",
