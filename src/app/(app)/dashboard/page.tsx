@@ -1,6 +1,6 @@
-import { Button } from "@components/ui/button";
-import { requireSession } from "@server/auth";
-import { signOut } from "@server/auth/actions";
+import { Button } from "@/components/ui/button";
+import { requireSession } from "@/server/auth";
+import { signOut } from "@/server/auth/actions";
 
 export default async function DashboardPage() {
 	const { user } = await requireSession();

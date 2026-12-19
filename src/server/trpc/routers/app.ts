@@ -1,4 +1,4 @@
-import { createTRPCRouter } from "@server/trpc";
+import { createTRPCRouter } from "@/server/trpc";
 
 export const appRouter = createTRPCRouter({
 	// add feature routers here

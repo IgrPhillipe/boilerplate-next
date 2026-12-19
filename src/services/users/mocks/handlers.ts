@@ -1,5 +1,6 @@
-import { UsersEndpoints as e } from "@services/users/endpoints";
 import { HttpResponse, http } from "msw";
+
+import { UsersEndpoints as e } from "@/services/users/endpoints";
 
 import { makeUser, makeUserList } from "./factories";
 

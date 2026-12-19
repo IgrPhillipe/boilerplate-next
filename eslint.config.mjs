@@ -11,6 +11,11 @@ const eslintConfig = [
 	...nextConfig,
 	...baseRules({ tsconfigRootDir: import.meta.dirname }),
 	{
+		// shadcn writes these files: its imports are generated code.
+		files: ["src/components/ui/**/*.{ts,tsx}"],
+		rules: { "no-restricted-imports": "off", "no-restricted-syntax": "off" },
+	},
+	{
 		files: ["src/components/ui/**/*.{ts,tsx}", "src/lib/utils.ts"],
 		rules: { "func-style": "off" },
 	},

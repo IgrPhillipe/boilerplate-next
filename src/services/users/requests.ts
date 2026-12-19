@@ -1,5 +1,5 @@
-import type { ApiResponse } from "@features/shared";
-import { http } from "@lib/http";
+import type { ApiResponse } from "@/features/shared";
+import { http } from "@/lib/http";
 
 import type {
 	CreateUserInput,

@@ -1,8 +1,9 @@
 "use client";
 
-import { exampleKeys } from "@services/example/query-keys";
-import { getExampleList } from "@services/example/requests";
 import { useQuery } from "@tanstack/react-query";
+
+import { exampleKeys } from "@/services/example/query-keys";
+import { getExampleList } from "@/services/example/requests";
 
 export const useGetExampleList = () =>
 	useQuery({

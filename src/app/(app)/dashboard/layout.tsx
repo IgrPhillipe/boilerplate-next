@@ -1,4 +1,4 @@
-import { requireSession } from "@server/auth";
+import { requireSession } from "@/server/auth";
 
 /**
  * Sends visitors whose session doesn't verify to sign-in. It isn't enough on its

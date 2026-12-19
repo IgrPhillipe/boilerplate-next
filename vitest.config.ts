@@ -63,15 +63,6 @@ export default defineConfig({
 	resolve: {
 		alias: {
 			"@": resolve(import.meta.dirname, "src"),
-			"@components": resolve(import.meta.dirname, "src/components"),
-			"@features": resolve(import.meta.dirname, "src/features"),
-			"@config": resolve(import.meta.dirname, "src/config"),
-			"@lib": resolve(import.meta.dirname, "src/lib"),
-			"@services": resolve(import.meta.dirname, "src/services"),
-			"@server": resolve(import.meta.dirname, "src/server"),
-			"@providers": resolve(import.meta.dirname, "src/providers"),
-			"@styles": resolve(import.meta.dirname, "src/styles"),
-			"@assets": resolve(import.meta.dirname, "src/assets"),
 		},
 	},
 });

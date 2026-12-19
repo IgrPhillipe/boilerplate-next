@@ -1,11 +1,11 @@
+import { prismaAdapter } from "better-auth/adapters/prisma";
+import { afterAll, describe, expect, test } from "vitest";
+
 import {
 	createCallerFactory,
 	createTRPCRouter,
 	protectedProcedure,
-} from "@server/trpc";
-import { prismaAdapter } from "better-auth/adapters/prisma";
-import { afterAll, describe, expect, test } from "vitest";
-
+} from "@/server/trpc";
 import { buildTestAuth, signIn } from "@/tests/fixtures/auth";
 import { buildDb } from "@/tests/fixtures/db";
 import { buildContext, buildSession } from "@/tests/fixtures/session";

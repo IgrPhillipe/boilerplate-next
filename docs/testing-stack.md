@@ -107,7 +107,7 @@ import {
 	createCallerFactory,
 	createTRPCRouter,
 	protectedProcedure,
-} from "@server/trpc";
+} from "@/server/trpc";
 import { describe, expect, test } from "vitest";
 
 import { buildContext, buildSession } from "@/tests/fixtures/session";
