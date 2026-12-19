@@ -25,7 +25,7 @@ describe("protectedProcedure", () => {
 		expect(count).toBe(1);
 	});
 
-	test("the call is refused before it reads the database when there is no session", async () => {
+	test("the call is refused when there is no session", async () => {
 		const caller = createCaller(buildContext(null, db));
 
 		const counting = caller.userCount();
