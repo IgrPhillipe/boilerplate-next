@@ -29,34 +29,28 @@ const serverEnvSchema = z
 		DB_USER: required("DB_USER"),
 		DB_PASSWORD: required("DB_PASSWORD"),
 		DB_NAME: required("DB_NAME"),
-		AUTH_SECRET: z
-			.string({ error: "AUTH_SECRET is required" })
+		BETTER_AUTH_SECRET: z
+			.string({ error: "BETTER_AUTH_SECRET is required" })
 			.trim()
 			.min(
 				32,
-				"AUTH_SECRET must be at least 32 characters (generate one with `npx auth secret`)",
+				"BETTER_AUTH_SECRET must be at least 32 characters (generate one with `openssl rand -base64 32`)",
 			),
-		// Read by Auth.js itself; validated here so a typo fails at startup.
-		AUTH_URL: z.url({ error: "AUTH_URL must be a URL" }).optional(),
-		AUTH_TRUST_HOST: z
-			.enum(["true", "false"], {
-				error: "AUTH_TRUST_HOST must be true or false",
-			})
-			.optional(),
-		AUTH_GITHUB_ID: optional,
-		AUTH_GITHUB_SECRET: optional,
+		BETTER_AUTH_URL: z.url({ error: "BETTER_AUTH_URL must be a URL" }),
+		GITHUB_CLIENT_ID: optional,
+		GITHUB_CLIENT_SECRET: optional,
 		OPENAI_API_KEY: optional,
 	})
 	.superRefine((env, ctx) => {
 		if (
 			env.NODE_ENV === "production" &&
-			PLACEHOLDER_SECRET.test(env.AUTH_SECRET)
+			PLACEHOLDER_SECRET.test(env.BETTER_AUTH_SECRET)
 		) {
 			ctx.addIssue({
 				code: "custom",
-				path: ["AUTH_SECRET"],
+				path: ["BETTER_AUTH_SECRET"],
 				message:
-					"AUTH_SECRET is a placeholder; generate a real one with `npx auth secret`",
+					"BETTER_AUTH_SECRET is a placeholder; generate a real one with `openssl rand -base64 32`",
 			});
 		}
 	});
@@ -81,8 +75,9 @@ const env = parseServerEnv(process.env);
 export const ServerConfig = {
 	NODE_ENV: env.NODE_ENV,
 	DATABASE_URL: `postgresql://${encodeURIComponent(env.DB_USER)}:${encodeURIComponent(env.DB_PASSWORD)}@${env.DB_HOST}:${env.DB_PORT}/${env.DB_NAME}?schema=public`,
-	AUTH_SECRET: env.AUTH_SECRET,
-	AUTH_GITHUB_ID: env.AUTH_GITHUB_ID,
-	AUTH_GITHUB_SECRET: env.AUTH_GITHUB_SECRET,
+	BETTER_AUTH_SECRET: env.BETTER_AUTH_SECRET,
+	BETTER_AUTH_URL: env.BETTER_AUTH_URL,
+	GITHUB_CLIENT_ID: env.GITHUB_CLIENT_ID,
+	GITHUB_CLIENT_SECRET: env.GITHUB_CLIENT_SECRET,
 	OPENAI_API_KEY: env.OPENAI_API_KEY,
 } as const;

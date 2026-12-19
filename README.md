@@ -4,17 +4,17 @@ Starter template for full-stack Next.js apps. It comes with GitHub sign-in, a tR
 
 ## Features
 
-- GitHub sign-in with Auth.js (next-auth v5), JWT sessions and the Prisma adapter, plus sign-in and sign-up pages
-- A proxy (`src/proxy.ts`) that redirects unauthenticated requests under `/dashboard` to `/sign-in`
+- GitHub sign-in with [Better Auth](https://www.better-auth.com), database sessions and the Prisma adapter, plus sign-in and sign-up pages and a protected `/dashboard` with sign-out
+- A proxy (`src/proxy.ts`) that sends requests under `/dashboard` without a session cookie to `/sign-in`; each protected page (`requireSession()`) and `protectedProcedure` check the session itself
 - tRPC v11 endpoint at `/api/trpc` with superjson, a session-aware context and `publicProcedure` / `protectedProcedure` helpers
-- Prisma schema with the Auth.js models (`User`, `Account`, `Session`, `VerificationToken`) and a Docker Compose PostgreSQL 17 service
+- Prisma schema with the Better Auth models (`User`, `Session`, `Account`, `Verification`) and a Docker Compose PostgreSQL 17 service
 - Client-side API layer per entity with ky, TanStack Query hooks, Zod schemas and MSW mocks started in development
 - Zod-validated environment variables, a server-only OpenAI client for the Vercel AI SDK and an example feature flag with the Flags SDK (`src/lib/flags.ts`)
 
 ## Tech Stack
 
 - **Frontend:** Next.js 16 (App Router, Turbopack, React Compiler), React 19, TypeScript 6, TanStack Query 5, Zustand, React Hook Form, Zod, ky
-- **Backend:** tRPC 11 (TanStack Query integration), Auth.js (next-auth v5)
+- **Backend:** tRPC 11 (TanStack Query integration), Better Auth
 - **Database:** PostgreSQL 17, Prisma 7 (pg driver adapter)
 - **UI:** Tailwind CSS 4, shadcn/ui components on Base UI primitives, Lucide icons
 - **Testing:** Vitest, Playwright, MSW
@@ -39,7 +39,6 @@ gh repo create <your-app> --template IgrPhillipe/boilerplate-next --private --cl
 cd <your-app>
 pnpm install
 cp .env.example .env
-npx auth secret
 ```
 
 Then rename the package in `package.json`, fill in `.env` and replace the `example` and `users` services and the `home` feature with your own. To work on the template itself:
@@ -49,14 +48,15 @@ git clone git@github.com:IgrPhillipe/boilerplate-next.git
 cd boilerplate-next
 pnpm install
 cp .env.example .env
-npx auth secret
 ```
 
-`.env` holds the database connection (`DB_*`, required, also used by the Docker Postgres service; change `DB_PORT` if 5432 is taken), the Auth.js secret and GitHub OAuth keys (`AUTH_*`), the API base URL (`NEXT_PUBLIC_API_URL`, defaults to `/api`) and the optional `OPENAI_API_KEY` and `FLAGS_SECRET`.
+`.env` holds the database connection (`DB_*`, required, also used by the Docker Postgres service; change `DB_PORT` if 5432 is taken), the Better Auth secret and URL (`BETTER_AUTH_*`), the GitHub OAuth keys (`GITHUB_CLIENT_*`), the API base URL (`NEXT_PUBLIC_API_URL`, defaults to `/api`) and the optional `OPENAI_API_KEY` and `FLAGS_SECRET`.
 
-`AUTH_SECRET` signs the session cookies, so it is required and at least 32 characters long, and the app refuses to start in production with a placeholder such as `your-secret-here`. `npx auth secret` generates one and adds it to your env file; `openssl rand -base64 32` works too. Never reuse a secret from an example or another project.
+`BETTER_AUTH_SECRET` signs the session cookies, so it is required and at least 32 characters long, and the app refuses to start in production with a placeholder such as `your-secret-here`. Generate one with `openssl rand -base64 32` and paste it into `.env`. Never reuse a secret from an example or another project.
 
-Auth.js trusts the request host only in development. `pnpm start` and deployed builds need `AUTH_URL` (the app's public URL) or `AUTH_TRUST_HOST=true` (behind a proxy that sets the `Host` header), otherwise every `/api/auth/*` call answers 500 `UntrustedHost`. `.env.example` sets both for `http://localhost:3000`; change them for your deployment.
+`BETTER_AUTH_URL` is the app's public URL (`http://localhost:3000` in `.env.example`); Better Auth builds the OAuth callback from it and trusts requests only from its origin, so set it to the deployed URL in production.
+
+GitHub sign-in stays off until `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` are set. Create an OAuth app at <https://github.com/settings/developers> with the callback URL `<BETTER_AUTH_URL>/api/auth/callback/github`.
 
 ### Running
 
@@ -72,8 +72,8 @@ The app runs at `http://localhost:3000`. Other scripts:
 - `pnpm build` / `pnpm start`: build and serve for production
 - `pnpm db:studio`: open Prisma Studio; `pnpm db:down` stops the database
 - `pnpm test`: run the unit specs once, without a database (`pnpm test:watch` for watch mode, `pnpm test:coverage` to enforce the coverage thresholds)
-- `pnpm test:e2e`: run the database contracts (needs `pnpm db:up`), then the Playwright journeys against `pnpm dev` (run `pnpm exec playwright install chromium` once first)
-- `pnpm lint`: run Biome and ESLint
+- `pnpm test:e2e`: run the database contracts (needs `pnpm db:up`), then the Playwright journeys against a `pnpm dev` it starts on its own database (stop your own `pnpm dev` first; run `pnpm exec playwright install chromium` once)
+- `pnpm lint`: generate the route types (`pnpm typegen`), then run Biome and ESLint
 - `pnpm check`: lint, type-check and test without changing files (runs on `git push` through Husky)
 - `pnpm validate`: format, fix lint issues and type-check
 
@@ -84,7 +84,7 @@ src/
   app/             App Router: (app) and (auth) route groups, auth and tRPC API routes
   features/        Domain modules (pages, components, hooks, schemas, store)
   services/        Client API layer per entity, with query hooks and MSW mocks
-  server/          Server-only code: Auth.js, Prisma client and schema, tRPC routers
+  server/          Server-only code: Better Auth, Prisma client and schema, tRPC routers
   providers/       Global providers (tRPC, React Query, mocks)
   lib/             Singletons: http, query client, tRPC, AI, flags, utils
   config/          Zod-validated environment variables

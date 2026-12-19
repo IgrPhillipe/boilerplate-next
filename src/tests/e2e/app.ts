@@ -1,7 +1,19 @@
-import { test as base, type ConsoleMessage, expect } from "@playwright/test";
+import {
+	test as base,
+	type ConsoleMessage,
+	expect,
+	type Page,
+} from "@playwright/test";
+import { PrismaPg } from "@prisma/adapter-pg";
+import type { User } from "better-auth";
+import { prismaAdapter } from "better-auth/adapters/prisma";
 
 import { MOCK_FAILURES_KEY, type MockFailure } from "@/mocks/failures";
+import { PrismaClient } from "@/server/db/generated/client";
+import { databaseUrl } from "@/tests/database";
+import { buildTestAuth, signIn, type TestAuth } from "@/tests/fixtures/auth";
 import { NOW } from "@/tests/fixtures/clock";
+import { APP_URL, E2E_DB_NAME } from "@/tests/fixtures/e2e";
 
 export type App = {
 	/** Waits until the mock API answers. Call it after a page load, before relying on a mock. */
@@ -24,7 +36,44 @@ const failureUrl = ({ path }: MockFailure) =>
  * but the app are aborted, and a console error or an uncaught exception fails
  * the test. The locale and the time zone come from playwright.config.ts.
  */
-export const test = base.extend<{ app: App }>({
+type Fixtures = {
+	app: App;
+	/** A made-up user with a real session, whose cookie the browser already holds. */
+	signedInUser: User;
+	/** The page, signed in as `signedInUser`. */
+	authenticatedPage: Page;
+};
+
+type WorkerFixtures = {
+	/** The app's Better Auth rules with Better Auth's test helpers, on the journeys' database. */
+	testAuth: TestAuth;
+};
+
+export const test = base.extend<Fixtures, WorkerFixtures>({
+	testAuth: [
+		// biome-ignore lint/correctness/noEmptyPattern: Playwright reads the fixtures a fixture needs from this pattern; this one needs none
+		async ({}, use) => {
+			const db = new PrismaClient({
+				adapter: new PrismaPg({ connectionString: databaseUrl(E2E_DB_NAME) }),
+			});
+			await use(
+				buildTestAuth({
+					database: prismaAdapter(db, { provider: "postgresql" }),
+					baseURL: APP_URL,
+				}),
+			);
+			await db.$disconnect();
+		},
+		{ scope: "worker" },
+	],
+	signedInUser: async ({ context, testAuth }, use) => {
+		const { user, cookies } = await signIn(testAuth);
+		await context.addCookies(cookies);
+		await use(user);
+	},
+	authenticatedPage: async ({ page, signedInUser: _ }, use) => {
+		await use(page);
+	},
 	app: [
 		async ({ page, context, baseURL }, use) => {
 			const errors: string[] = [];

@@ -17,29 +17,33 @@ There is no Content kind: the app ships no catalogs or seed data. A spec file ne
 
 These paths are on the sensitive list and keep 90% line and branch coverage, per file (`SENSITIVE_MODULES` in `vitest.config.ts`):
 
-| Path                                        | Why                                                              |
-| ------------------------------------------- | ---------------------------------------------------------------- |
-| `src/config/*.ts`                           | Validation of environment variables, secrets never in the client |
-| `src/server/trpc/index.ts`                  | `protectedProcedure` and the error format                        |
-| `src/proxy.ts`                              | The guard that sends visitors from `/dashboard` to sign-in       |
-| `src/features/shared/schemas/primitives.ts` | Input validation: CPF, CNPJ, e-mail, phone, CEP, numbers         |
-| `src/features/shared/utils/**/*.ts`         | Brazilian document numbers, money, dates and masks               |
+| Path                                        | Why                                                                                                              |
+| ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `src/config/*.ts`                           | Validation of environment variables, secrets never in the client                                                 |
+| `src/server/auth/config.ts`                 | Better Auth options: session lifetime, cookie signing, providers                                                 |
+| `src/server/auth/session.ts`, `index.ts`    | `requireSession()` and `getSession()`, and the instance they are built on                                        |
+| `src/server/auth/flows.ts`                  | The sign-in and sign-out flows behind the server actions: GitHub only when configured, sign-out ends the session |
+| `src/server/trpc/context.ts`                | The session every tRPC call runs with, read from the request's cookie                                            |
+| `src/server/trpc/index.ts`                  | `protectedProcedure` and the error format                                                                        |
+| `src/proxy.ts`                              | The guard that sends visitors without a session cookie from `/dashboard` to sign-in                              |
+| `src/features/shared/schemas/primitives.ts` | Input validation: CPF, CNPJ, e-mail, phone, CEP, numbers                                                         |
+| `src/features/shared/utils/**/*.ts`         | Brazilian document numbers, money, dates and masks                                                               |
 
 An app adds the rules of its own domain here and to `SENSITIVE_MODULES`.
 
 ## 3. How each rule is met
 
-| Rule       | Mechanism                                                                                                                                                                                                                                                                                                                 |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Clock      | Vitest: `vitest.setup.ts` fakes only `Date`, from `NOW`, ticking (`shouldAdvanceTime`), and applies it again in `beforeEach`. Playwright: the app fixture calls `context.clock.setSystemTime(NOW)` before the first load, so the page clock starts at `NOW` and keeps ticking. The dev server's own clock is real.        |
-| Time zone  | `TIME_ZONE` from `src/tests/fixtures/clock.ts`: `process.env.TZ` in `vitest.setup.ts`, `timezoneId` in `playwright.config.ts`, and `webServer.env.TZ` for the dev server.                                                                                                                                                 |
-| Network    | Journeys: the app fixture aborts, on the browser context, every request to an origin but the app (this also covers requests the MSW service worker passes on), and the mock worker fails any unmocked `/api` call. Contracts: `unit` has no database (touching `ctx.db` throws); `db` reaches only its own test database. |
-| Storage    | `db` project: `src/tests/global-setup.ts` creates `<DB_NAME>_test_<random>`, runs `prisma migrate deploy` on it and drops it at the end; `src/tests/setup-db.ts` truncates every table before each file. Browser: Playwright gives each test a new context, so storage starts empty.                                      |
-| API errors | `app.failWith({ method, path, status, code })` in the test app: the mock API answers that call with the error from the next page load on, and the console error the browser logs for it is let through.                                                                                                                   |
-| Session    | Contracts build the session with `buildSession()` and pass it to `buildContext()`; the guard is tested with a signed cookie from `buildSessionCookie()`. Signed-in journeys arrive with Better Auth, which replaces Auth.js.                                                                                              |
-| Retries    | Playwright `retries: 0` and `forbidOnly`. Vitest keeps its default, 0.                                                                                                                                                                                                                                                    |
-| Parallel   | Playwright `fullyParallel` (one worker in CI). Vitest `unit` runs files in parallel; `db` sets `fileParallelism: false`, so files that share the database run one at a time.                                                                                                                                              |
-| Coverage   | `coverage.thresholds` in `vitest.config.ts`: 90 lines and 90 branches, `perFile: true`, for each path in section 2. `pnpm test:coverage` fails below them.                                                                                                                                                                |
+| Rule       | Mechanism                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Clock      | Vitest: `vitest.setup.ts` fakes only `Date`, from `NOW`, ticking (`shouldAdvanceTime`), and applies it again in `beforeEach`. Playwright: the app fixture calls `context.clock.setSystemTime(NOW)` before the first load, so the page clock starts at `NOW` and keeps ticking. The dev server's own clock is real.                                                                                                                                                                                             |
+| Time zone  | `TIME_ZONE` from `src/tests/fixtures/clock.ts`: `process.env.TZ` in `vitest.setup.ts`, `timezoneId` in `playwright.config.ts`, and `webServer.env.TZ` for the dev server.                                                                                                                                                                                                                                                                                                                                      |
+| Network    | Journeys: the app fixture aborts, on the browser context, every request to an origin but the app (this also covers requests the MSW service worker passes on), and the mock worker fails any unmocked `/api` call. Contracts: `unit` has no database (touching `ctx.db` throws); `db` reaches only its own test database.                                                                                                                                                                                      |
+| Storage    | `db` project: `src/tests/global-setup.ts` creates `<DB_NAME>_test_<random>`, runs `prisma migrate deploy` on it and drops it at the end; `src/tests/setup-db.ts` truncates every table before each file. Journeys: `src/tests/e2e/global-setup.ts` creates and migrates `<DB_NAME>_e2e` for the run, the app under test runs on it, and it is dropped at the end; each test makes its own user, so tests share no rows. Browser: Playwright gives each test a new context, so storage starts empty.            |
+| API errors | `app.failWith({ method, path, status, code })` in the test app: the mock API answers that call with the error from the next page load on, and the console error the browser logs for it is let through.                                                                                                                                                                                                                                                                                                        |
+| Session    | Real sessions come from Better Auth's own test helpers (the `testUtils` plugin), never from a hand-signed cookie: `buildTestAuth()` builds the app's auth options with them, on an in-memory database (rules, proxy) or a Prisma one (`db` contracts, journeys), and `signIn(auth)` saves a user and returns its session, `Cookie` header and browser cookies. tRPC contracts that don't go through a cookie pass `buildSession()` to `buildContext()`. Journeys sign in with the `authenticatedPage` fixture. |
+| Retries    | Playwright `retries: 0` and `forbidOnly`. Vitest keeps its default, 0.                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| Parallel   | Playwright `fullyParallel` (one worker in CI). Vitest `unit` runs files in parallel; `db` sets `fileParallelism: false`, so files that share the database run one at a time.                                                                                                                                                                                                                                                                                                                                   |
+| Coverage   | `coverage.thresholds` in `vitest.config.ts`: 90 lines and 90 branches, `perFile: true`, for each path in section 2. `pnpm test:coverage` fails below them.                                                                                                                                                                                                                                                                                                                                                     |
 
 ## 4. The test app
 
@@ -54,17 +58,27 @@ It gives the journey two helpers:
 - `app.failWith(failure)` makes the mock API answer a call with an error from the next page load on. It leaves the failure in `localStorage` (`src/mocks/failures.ts`), and `src/mocks/browser.ts` turns it into an MSW handler that wins over the regular ones.
 - `app.mocksReady()` waits until the MSW worker answers (`MockWorker` marks `<html data-mock-worker="ready">`). Call it after a page load, before relying on a mock.
 
+And three fixtures for signed-in journeys:
+
+- `authenticatedPage`: the page, signed in as a new made-up user with a real session in the journeys' database.
+- `signedInUser`: that user (`id`, `email`, `name`), to assert on what the page shows.
+- `testAuth` (one per worker): the app's Better Auth options with `testUtils`, on the journeys' database, for a journey that changes the session or the user itself.
+
+The app under test runs with `E2E_SERVER_ENV` from `src/tests/fixtures/e2e.ts` over `.env`: the journeys' database, the test secret (so the fixture's cookies are valid there), `BETTER_AUTH_URL=http://localhost:3000` and a made-up GitHub app. `reuseExistingServer` is off: stop your own `pnpm dev` before `pnpm test:e2e`, since it runs on the development database.
+
 In `pnpm dev`, `MockWorker` (`src/providers/MockProvider/MockWorker.tsx`) errors on every unmocked `/api` path except `/api/auth/` and `/api/trpc/`. When the app adds a route handler under `/api` that must reach the real server, add its prefix to the `UNMOCKED_API` allow-list there; otherwise journeys fail on it as an unmocked call.
 
 Fixtures in `src/tests/fixtures/`:
 
-| File         | What it gives                                                                                                                                                                                                  |
-| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `clock.ts`   | `NOW` (2026-01-15 12:00 in São Paulo) and `TIME_ZONE` (`America/Sao_Paulo`).                                                                                                                                   |
-| `env.ts`     | `SERVER_ENV`, a made-up environment that passes validation, and `buildServerEnv(overrides)`.                                                                                                                   |
-| `session.ts` | `buildSession(user)`, `buildContext(session, db?)` (without `db`, any use of the database throws) and `buildSessionCookie({ userId, secret, maxAge })` (`maxAge` in seconds, negative for an expired session). |
-| `db.ts`      | `buildDb()`, a client for the run's test database, and `clearDb()`, which empties every table.                                                                                                                 |
-| `trpc.ts`    | `callOverHttp({ router, path, input, session })`: a query through the same fetch adapter as `/api/trpc`; returns `{ status, data, error }`.                                                                    |
+| File         | What it gives                                                                                                                                                                                                                                                      |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `clock.ts`   | `NOW` (2026-01-15 12:00 in São Paulo) and `TIME_ZONE` (`America/Sao_Paulo`).                                                                                                                                                                                       |
+| `env.ts`     | `SERVER_ENV`, a made-up environment that passes validation, and `buildServerEnv(overrides)`.                                                                                                                                                                       |
+| `auth.ts`    | `buildTestAuth(overrides)`: the app's Better Auth options plus `testUtils`, on an empty in-memory database, the test secret and no GitHub app unless overridden; `signIn(auth, user?)`: a saved user and a real session (`headers`, `cookies`, `user`, `session`). |
+| `session.ts` | `buildSession(user)` (a session as Better Auth returns it) and `buildContext(session, db?)` (without `db`, any use of the database throws).                                                                                                                        |
+| `e2e.ts`     | `APP_URL`, `E2E_DB_NAME` and `E2E_SERVER_ENV`, the environment of the app under test.                                                                                                                                                                              |
+| `db.ts`      | `buildDb()`, a client for the run's test database, and `clearDb()`, which empties every table.                                                                                                                                                                     |
+| `trpc.ts`    | `callOverHttp({ router, path, input, headers?, auth?, db? })`: a query through the same fetch adapter and `buildCreateContext` as `/api/trpc`, with the session read from the `headers` cookie by `auth`; returns `{ status, data, error }`.                       |
 
 ## 5. Templates
 
@@ -99,7 +113,7 @@ import { describe, expect, test } from "vitest";
 import { buildContext, buildSession } from "@/tests/fixtures/session";
 
 const router = createTRPCRouter({
-	whoAmI: protectedProcedure.query(({ ctx }) => ctx.session.user?.id),
+	whoAmI: protectedProcedure.query(({ ctx }) => ctx.session.user.id),
 });
 const createCaller = createCallerFactory(router);
 
@@ -163,35 +177,42 @@ describe("isValidCPF", () => {
 
 ## 6. Route table and journey map
 
-Route table. There is no tRPC procedure, server action or user-changing screen yet: `src/server/trpc/routers/app.ts` is empty. A new one adds a row in the same PR.
+Route table. There is no tRPC procedure yet: `src/server/trpc/routers/app.ts` is empty. A new route, procedure or action adds a row in the same PR.
 
-| Route                                     | Allowed case                                                | Denied case                                                                    | Test                                                | Status                                            |
-| ----------------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------ | --------------------------------------------------- | ------------------------------------------------- |
-| `/dashboard` (guard, `proxy.ts`)          | A signed-in user passes through                             | A visitor, or a cookie signed with another secret, is redirected to `/sign-in` | `src/proxy.spec.ts`, `auth.e2e.ts`                  | Done                                              |
-| `/`, `/sign-in`, `/sign-up`               | A visitor opens the page                                    | -                                                                              | `routes.e2e.ts`, `proxy.spec.ts`                    | Done                                              |
-| `GET /api/auth/session`                   | Answers `null` when no one is signed in                     | -                                                                              | `auth.e2e.ts`                                       | Partly: no signed-in case until Better Auth       |
-| `/api/trpc/[trpc]` (`protectedProcedure`) | The call runs with the session user, and reads the database | UNAUTHORIZED without a session, before the database is read                    | `src/server/trpc/index.spec.ts`, `index.db.spec.ts` | Done, on test procedures: the app router is empty |
+| Route                                                      | Allowed case                                                             | Denied case                                                                                                                                                               | Test                                                                                | Status                                            |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------- |
+| `/dashboard` (guard, `proxy.ts`)                           | A request with a session cookie passes through                           | A visitor without a session cookie is redirected to `/sign-in`                                                                                                            | `src/proxy.spec.ts`, `auth.e2e.ts`                                                  | Done                                              |
+| `/dashboard` (layout and page, `requireSession`)           | A signed-in user sees their e-mail                                       | A cookie whose user no longer exists, or a forged cookie, is redirected to `/sign-in` with none of the page; every page under a protected prefix calls `requireSession()` | `auth.e2e.ts`, `src/server/auth/session.spec.ts`, `src/app/protected-pages.spec.ts` | Done                                              |
+| Session (`buildAuthOptions`)                               | A session cookie resolves to its user, from memory and from the database | No cookie, a cookie signed with another secret, a session over 7 days old, a deleted user, or after sign-out: no session                                                  | `src/server/auth/config.spec.ts`, `config.db.spec.ts`                               | Done                                              |
+| `/`, `/sign-in`, `/sign-up`                                | A visitor opens the page                                                 | -                                                                                                                                                                         | `routes.e2e.ts`, `proxy.spec.ts`                                                    | Done                                              |
+| `signInWithGitHub` (action)                                | Sends the visitor to GitHub's authorize page with the app's callback     | Without GitHub keys: the button is hidden, and the action sends the visitor back to `/sign-in`                                                                            | `auth.e2e.ts`, `src/server/auth/flows.spec.ts`, `config.spec.ts`, `index.spec.ts`   | Partly: the callback from GitHub is not tested    |
+| `signOut` (action)                                         | Ends the session and goes to `/sign-in`                                  | -                                                                                                                                                                         | `auth.e2e.ts`, `src/server/auth/flows.spec.ts`                                      | Done                                              |
+| `GET /api/auth/get-session`                                | Names the signed-in user                                                 | Answers `null` when no one is signed in                                                                                                                                   | `auth.e2e.ts`                                                                       | Done                                              |
+| `/api/trpc/[trpc]` (`protectedProcedure`, `createContext`) | The call runs as the user of the session cookie, and reads the database  | UNAUTHORIZED without a session, with a cookie signed with another secret, and when the cookie's user was deleted                                                          | `src/server/trpc/index.spec.ts`, `index.db.spec.ts`                                 | Done, on test procedures: the app router is empty |
+
+Migrations that rewrite data: `src/server/db/migrations.db.spec.ts` rebuilds the database as the migration before it left it, in a schema of its own, runs the migration and reads the rows back. It covers `20261219120000_better_auth`, which turns Auth.js data into Better Auth's (verified e-mails, GitHub links); a later migration that rewrites data adds its tests there.
 
 Journey map:
 
-| Journey                                                    | Test            | Status                                    |
-| ---------------------------------------------------------- | --------------- | ----------------------------------------- |
-| A visitor is sent to sign-in when opening a protected page | `auth.e2e.ts`   | Done                                      |
-| A visitor can start GitHub sign-in from the sign-in page   | `auth.e2e.ts`   | Partly: the button, not the OAuth sign-in |
-| The session is empty when no one is signed in              | `auth.e2e.ts`   | Done                                      |
-| Every public route opens without a console error           | `routes.e2e.ts` | Done                                      |
-| A signed-in user opens a protected page                    | -               | To do: arrives with Better Auth           |
+| Journey                                                    | Test            | Status                                        |
+| ---------------------------------------------------------- | --------------- | --------------------------------------------- |
+| A visitor is sent to sign-in when opening a protected page | `auth.e2e.ts`   | Done                                          |
+| A visitor can start GitHub sign-in from the sign-in page   | `auth.e2e.ts`   | Partly: up to GitHub's page, not the callback |
+| The session is empty when no one is signed in              | `auth.e2e.ts`   | Done                                          |
+| Every public route opens without a console error           | `routes.e2e.ts` | Done                                          |
+| A signed-in user opens a protected page                    | `auth.e2e.ts`   | Done                                          |
+| A signed-in user signs out                                 | `auth.e2e.ts`   | Done                                          |
 
 ## 7. Commands and CI
 
-| Command              | Runs here                                                                                                    |
-| -------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `pnpm test`          | `vitest run --project unit`: rules and contracts without a database                                          |
-| `pnpm test:coverage` | The same, with the thresholds of section 2                                                                   |
-| `pnpm test:e2e`      | `vitest run --project db`, then `playwright test` against `pnpm dev`. Needs Postgres: run `pnpm db:up` first |
-| `pnpm check`         | `pnpm lint` (Biome and ESLint), `pnpm type-check` and `pnpm test`; the pre-push hook                         |
+| Command              | Runs here                                                                                                                                                                                                                   |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm test`          | `vitest run --project unit`: rules and contracts without a database                                                                                                                                                         |
+| `pnpm test:coverage` | The same, with the thresholds of section 2                                                                                                                                                                                  |
+| `pnpm test:e2e`      | `vitest run --project db`, then `playwright test` against a `pnpm dev` it starts on `<DB_NAME>_e2e`. Needs Postgres: run `pnpm db:up` first, and stop your own `pnpm dev`                                                   |
+| `pnpm check`         | `pnpm lint` (Biome and ESLint), `pnpm type-check` and `pnpm test`; the pre-push hook. Lint and type-check run `pnpm typegen` (`next typegen`) first, so the route types (`LayoutProps`, `PageProps`) exist on a fresh clone |
 
-CI has two jobs. `ci` runs type-check, lint, `pnpm test:coverage` and the build. `e2e` starts a Postgres service, installs Chromium and runs `pnpm test:e2e`: the global setup creates the test database, applies the migrations and drops the database at the end. A failed run uploads the Playwright report.
+CI has two jobs. `ci` runs type-check, lint, `pnpm test:coverage` and the build. `e2e` starts a Postgres service, installs Chromium and runs `pnpm test:e2e`: each global setup (Vitest's, then Playwright's) creates its test database, applies the migrations and drops the database at the end. A failed run uploads the Playwright report.
 
 ## 8. Enforcement
 
@@ -203,9 +224,9 @@ CI has two jobs. `ci` runs type-check, lint, `pnpm test:coverage` and the build.
 
 ## 9. Not in place yet
 
-- No signed-in journey and no OAuth sign-in test. Auth.js is replaced by Better Auth, and the session fixture for journeys arrives with it.
+- The GitHub OAuth callback isn't tested: journeys stop at GitHub's authorize page, since the network outside the app is cut. Better Auth's own tests cover the callback.
 - No journey uses `app.failWith` yet, because no screen calls the API. The helper was proved with a throwaway journey.
-- No procedure in the app router and no server action: the contracts run on test procedures.
+- No procedure in the app router: the contracts run on test procedures. The server actions in `src/server/auth/actions.ts` only wrap the flows of `flows.ts`, which take their headers as a parameter and are tested without a Next.js request; the wrappers themselves run in journeys.
 - The dev server's clock is real in journeys; only the browser clock starts at `NOW`.
 - The MSW worker starts after the first render, so a page that calls the API on mount can race it. Journeys call `app.mocksReady()` first; gate the first render on the worker when such a screen arrives.
-- `src/lib/http.ts` (the retry policy) and the session callback in `src/server/auth/config.ts` are not on the sensitive list yet.
+- `src/lib/http.ts` (the retry policy) is not on the sensitive list yet.

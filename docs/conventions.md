@@ -20,7 +20,7 @@ src/
 │   └── <feature>/          # mandatory scaffold (see Feature Scaffold below)
 ├── lib/                    # http.ts, query-client.ts, trpc.ts, ai.ts, utils.ts
 ├── providers/              # global React providers composed into <Providers>
-├── server/                 # server-only: tRPC, Prisma, next-auth
+├── server/                 # server-only: tRPC, Prisma, Better Auth
 ├── services/               # API requests + hooks, organized per entity
 ├── styles/                 # index.css + CSS variables
 └── tests/                  # e2e/ journeys and fixtures/ (specs sit next to their source)
@@ -243,12 +243,14 @@ import { AppConfig } from "@config";
 import { ServerConfig } from "@config/server";
 ```
 
-| Constant                      | Env var               | Usage                                   |
-| ----------------------------- | --------------------- | --------------------------------------- |
-| `AppConfig.API_URL`           | `NEXT_PUBLIC_API_URL` | API base URL (default: `/api`)          |
-| `ServerConfig.DATABASE_URL`   | `DB_*`                | Postgres connection (required)          |
-| `ServerConfig.AUTH_SECRET`    | `AUTH_SECRET`         | Auth.js secret (required, 32+ chars)    |
-| `ServerConfig.OPENAI_API_KEY` | `OPENAI_API_KEY`      | OpenAI key (Vercel AI SDK, server only) |
+| Constant                                                | Env var               | Usage                                               |
+| ------------------------------------------------------- | --------------------- | --------------------------------------------------- |
+| `AppConfig.API_URL`                                     | `NEXT_PUBLIC_API_URL` | API base URL (default: `/api`)                      |
+| `ServerConfig.DATABASE_URL`                             | `DB_*`                | Postgres connection (required)                      |
+| `ServerConfig.BETTER_AUTH_SECRET`                       | `BETTER_AUTH_SECRET`  | Signs the session cookie (required, 32+ chars)      |
+| `ServerConfig.BETTER_AUTH_URL`                          | `BETTER_AUTH_URL`     | Public URL of the app (required)                    |
+| `ServerConfig.GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | `GITHUB_CLIENT_*`     | GitHub OAuth app; sign-in is off until both are set |
+| `ServerConfig.OPENAI_API_KEY`                           | `OPENAI_API_KEY`      | OpenAI key (Vercel AI SDK, server only)             |
 
 Never read `process.env` directly in client code.
 

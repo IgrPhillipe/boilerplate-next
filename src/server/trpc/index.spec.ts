@@ -4,14 +4,16 @@ import {
 	protectedProcedure,
 	publicProcedure,
 } from "@server/trpc";
+import { memoryAdapter } from "better-auth/adapters/memory";
 import { describe, expect, test } from "vitest";
 import { z } from "zod";
 
+import { buildTestAuth, signIn } from "@/tests/fixtures/auth";
 import { buildContext, buildSession } from "@/tests/fixtures/session";
 import { callOverHttp } from "@/tests/fixtures/trpc";
 
 const router = createTRPCRouter({
-	whoAmI: protectedProcedure.query(({ ctx }) => ctx.session.user?.id),
+	whoAmI: protectedProcedure.query(({ ctx }) => ctx.session.user.id),
 	greet: publicProcedure
 		.input(z.object({ name: z.string().min(1) }))
 		.query(({ input }) => `Hello, ${input.name}`),
@@ -30,18 +32,9 @@ describe("protectedProcedure", () => {
 	test("the call is refused as UNAUTHORIZED when there is no session", async () => {
 		const caller = createCaller(buildContext(null));
 
-		await expect(caller.whoAmI()).rejects.toMatchObject({
-			code: "UNAUTHORIZED",
-		});
-	});
+		const call = caller.whoAmI();
 
-	test("the call is refused as UNAUTHORIZED when the session has no user", async () => {
-		const session = { ...buildSession(), user: undefined };
-		const caller = createCaller(buildContext(session));
-
-		await expect(caller.whoAmI()).rejects.toMatchObject({
-			code: "UNAUTHORIZED",
-		});
+		await expect(call).rejects.toMatchObject({ code: "UNAUTHORIZED" });
 	});
 });
 
@@ -53,14 +46,37 @@ describe("callOverHttp", () => {
 
 		expect(response).toMatchObject({ status: 200, data: "Hello, Ana" });
 	});
+});
 
-	test("the response carries the session user when the caller is signed in", async () => {
-		const session = buildSession({ id: "user-9" });
-		const request = { router, path: "whoAmI", input: undefined, session };
+describe("createContext", () => {
+	test("the call runs as the user of the session cookie when the request carries one", async () => {
+		const auth = buildTestAuth();
+		const { headers, user } = await signIn(auth);
+		const request = { router, path: "whoAmI", input: undefined, headers, auth };
 
 		const response = await callOverHttp(request);
 
-		expect(response).toMatchObject({ status: 200, data: "user-9" });
+		expect(response).toMatchObject({ status: 200, data: user.id });
+	});
+
+	test("the call is refused as UNAUTHORIZED when the cookie is signed with another secret", async () => {
+		const database = memoryAdapter({
+			user: [],
+			session: [],
+			account: [],
+			verification: [],
+		});
+		const forger = buildTestAuth({
+			database,
+			secret: "another-fake-secret-for-tests-0123456789",
+		});
+		const { headers } = await signIn(forger);
+		const auth = buildTestAuth({ database });
+		const request = { router, path: "whoAmI", input: undefined, headers, auth };
+
+		const response = await callOverHttp(request);
+
+		expect(response.status).toBe(401);
 	});
 });
 
