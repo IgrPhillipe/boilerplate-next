@@ -139,7 +139,7 @@ Between modules, import through the `@/*` alias. A `./` import is fine for a sib
 - Arrow functions only — no `function` declarations (exceptions: Next.js page/layout exports; shadcn/ui primitives in `src/components/ui/` and `src/lib/utils.ts`)
 - Tests follow [docs/testing.md](testing.md): `<file>.spec.ts` next to the source, journeys in `src/tests/e2e/<area>.e2e.ts`
 - Global React providers go in `src/providers/`, each following the folder-per-unit pattern
-- Prefer object params when a function has 2+ arguments
+- Prefer one object parameter once a function takes two or more arguments, except a signature a framework or well-known API fixes (`useLocalStorage(key, initialValue)`, query callbacks) and a value followed by an options object (`toBRL(value, options)`); see `docs/standards.md`, "Functions"
 
 ---
 
