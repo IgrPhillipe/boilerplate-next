@@ -85,6 +85,7 @@ The app runs at `http://localhost:3000`. Other scripts:
 ```text
 src/
   app/             App Router: (app) and (auth) route groups, auth and tRPC API routes
+  instrumentation.ts  Refuses a production start with an invalid environment
   proxy.ts         Redirects protected routes without a session cookie to /sign-in
   features/        Domain modules (pages, components, hooks, schemas, store, types)
   services/        Client API layer per entity, with query hooks and MSW mocks

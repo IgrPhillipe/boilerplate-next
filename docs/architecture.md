@@ -9,6 +9,7 @@ Overview of the architectural decisions for this boilerplate.
 ```
 src/
 ├── app/              — Next.js routes: pages, layouts, route handlers (App Router)
+├── instrumentation.ts — Next.js start hook: refuses an invalid production environment
 ├── proxy.ts          — Next.js proxy: the cookie check in front of protected routes
 ├── providers/        — Global React providers (MSW, React Query, tRPC)
 ├── features/         — Domain-driven feature modules

@@ -11,6 +11,7 @@ Stack: React 19 + Next.js 16 + TanStack Query + tRPC + Zustand + Zod + react-hoo
 ```
 src/
 ├── app/                    # Next.js App Router (pages, layouts, API routes)
+├── instrumentation.ts      # Next.js start hook: refuses an invalid production environment
 ├── proxy.ts                # Next.js proxy: session-cookie check for protected routes
 ├── components/
 │   ├── ui/                 # shadcn/ui primitives on Base UI — kebab-case, no own folder
