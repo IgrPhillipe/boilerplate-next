@@ -161,6 +161,23 @@ test.describe("Auth", () => {
 		await expect(authenticatedPage.getByText(signedInUser.email)).toBeHidden();
 	});
 
+	test("nothing the tab held in memory is left when the user signs out", async ({
+		authenticatedPage,
+	}) => {
+		await authenticatedPage.goto("/dashboard");
+		await authenticatedPage.evaluate(() =>
+			Object.assign(window, { keptInMemory: true }),
+		);
+
+		await authenticatedPage.getByRole("button", { name: "Sign out" }).click();
+
+		await expect(authenticatedPage).toHaveURL("/sign-in");
+		const kept = await authenticatedPage.evaluate(
+			() => "keptInMemory" in window,
+		);
+		expect(kept).toBe(false);
+	});
+
 	test('a user without JavaScript is signed out when clicking "Sign out"', async ({
 		browser,
 		baseURL,
