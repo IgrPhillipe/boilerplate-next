@@ -1,6 +1,7 @@
 import type { ChangeEvent } from "react";
 
 import { parseCents, parseNumber } from "@/features/shared/utils/parser";
+import { hasMinusSign } from "@/features/shared/utils/parser/hasMinusSign";
 
 import { toBRL, toPercentage } from "./index";
 
@@ -89,7 +90,10 @@ export const formatBRL: MaskFormatter = (value, { intlOptions }) => {
 
 	if (isNaN(numeric)) return "";
 
-	return toBRL(numeric, intlOptions);
+	// -0 shows as "-R$ 0,00", so a sign typed before the digits survives.
+	const signed = numeric === 0 && hasMinusSign(value) ? -0 : numeric;
+
+	return toBRL(signed, intlOptions);
 };
 
 export const formatPercentage: MaskFormatter = (

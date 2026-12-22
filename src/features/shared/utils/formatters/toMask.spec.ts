@@ -79,6 +79,14 @@ describe("toMask", () => {
 		expect(text).toBe("-R$\u00a01,23");
 	});
 
+	test("the brl mask keeps a minus sign typed before the digits", () => {
+		const signOnly = toMask.brl("-", {});
+
+		const text = toMask.brl(`${signOnly}1`, {});
+
+		expect(text).toBe("-R$\u00a00,01");
+	});
+
 	test("the percentage mask is empty when the value is empty", () => {
 		const text = toMask.percentage("", {});
 
