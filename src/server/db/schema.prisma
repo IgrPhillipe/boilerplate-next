@@ -66,3 +66,7 @@ model Verification {
 
   @@index([identifier])
 }
+
+model DriftProof {
+  id String @id
+}
