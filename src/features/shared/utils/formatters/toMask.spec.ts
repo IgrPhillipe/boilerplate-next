@@ -64,6 +64,18 @@ describe("toMask", () => {
 		expect(text).toBe("");
 	});
 
+	test("the percentage mask reads the dots of its own text as thousands", () => {
+		const text = toMask.percentage("1.000%0", {});
+
+		expect(text).toBe("10.000%");
+	});
+
+	test("the brl mask keeps the sign of a negative amount", () => {
+		const text = toMask.brl("-R$ 1,23", {});
+
+		expect(text).toBe("-R$\u00a01,23");
+	});
+
 	test("the percentage mask is empty when the value is empty", () => {
 		const text = toMask.percentage("", {});
 

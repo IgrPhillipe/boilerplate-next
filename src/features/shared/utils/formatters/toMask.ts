@@ -95,8 +95,9 @@ export const formatPercentage: MaskFormatter = (
 		return "";
 	}
 
-	const parsedValue =
-		parseNumber(isDeleting ? value.slice(0, -1) : value) / 100;
+	// The field holds pt-BR text, so its dots only separate thousands.
+	const typed = isDeleting ? value.slice(0, -1) : value;
+	const parsedValue = parseNumber(typed.replaceAll(".", "")) / 100;
 
 	return toPercentage(parsedValue, intlOptions);
 };
