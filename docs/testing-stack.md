@@ -205,14 +205,15 @@ Migrations that rewrite data: `src/server/db/migrations.db.spec.ts` rebuilds the
 
 Journey map:
 
-| Journey                                                    | Test            | Status                                        |
-| ---------------------------------------------------------- | --------------- | --------------------------------------------- |
-| A visitor is sent to sign-in when opening a protected page | `auth.e2e.ts`   | Done                                          |
-| A visitor can start GitHub sign-in from the sign-in page   | `auth.e2e.ts`   | Partly: up to GitHub's page, not the callback |
-| The session is empty when no one is signed in              | `auth.e2e.ts`   | Done                                          |
-| Every public route opens without a console error           | `routes.e2e.ts` | Done                                          |
-| A signed-in user opens a protected page                    | `auth.e2e.ts`   | Done                                          |
-| A signed-in user signs out                                 | `auth.e2e.ts`   | Done                                          |
+| Journey                                                    | Test            | Status                                                     |
+| ---------------------------------------------------------- | --------------- | ---------------------------------------------------------- |
+| A visitor is sent to sign-in when opening a protected page | `auth.e2e.ts`   | Done                                                       |
+| A visitor can start GitHub sign-in from the sign-in page   | `auth.e2e.ts`   | Partly: up to GitHub's page, not the callback              |
+| The session is empty when no one is signed in              | `auth.e2e.ts`   | Done                                                       |
+| Every public route opens without a console error           | `routes.e2e.ts` | Done                                                       |
+| A signed-in user opens a protected page                    | `auth.e2e.ts`   | Done                                                       |
+| A signed-in user signs out                                 | `auth.e2e.ts`   | Done                                                       |
+| A journey forces an error on a call to an external API     | `mocks.e2e.ts`  | Done: no screen calls one yet, so the page calls it itself |
 
 ## 7. Commands and CI
 
@@ -237,6 +238,5 @@ CI has two jobs. `ci` runs `pnpm standards`, generates the Prisma client, then r
 ## 9. Not in place yet
 
 - The GitHub OAuth callback isn't tested: journeys stop at GitHub's authorize page, since the network outside the app is cut. Better Auth's own tests cover the callback.
-- No journey uses `app.failWith` yet, because no screen calls an external API. The helper was proved with a throwaway journey.
 - The server actions in `src/server/auth/actions.ts` only wrap the flows of `flows.ts`, which take their headers as a parameter and are tested without a Next.js request; the wrappers themselves run in journeys.
 - The dev server's clock is real in journeys; only the browser clock starts at `NOW`.
