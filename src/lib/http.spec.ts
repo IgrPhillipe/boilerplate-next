@@ -137,7 +137,7 @@ describe("a call made by http inside a query", () => {
 		const queryClient = getQueryClient();
 
 		await settle(
-			queryClient.fetchQuery({
+			queryClient.query({
 				queryKey: ["things"],
 				queryFn: () => api.get("things").json(),
 			}),

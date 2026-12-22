@@ -82,7 +82,7 @@ const cutResponse = () =>
 	);
 
 const runQuery = (queryFn: () => Promise<unknown>, key = "key") =>
-	getQueryClient().fetchQuery({ queryKey: [key], queryFn });
+	getQueryClient().query({ queryKey: [key], queryFn });
 
 beforeEach(() => {
 	vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
