@@ -35,95 +35,393 @@ const VALID_CNPJ = "47.385.216/0001-86";
 
 describe("schemas", () => {
 	test.each([
-		[
-			"urlSchema",
-			urlSchema,
-			"https://example.test/a",
-			"https://example.test/a",
-		],
-		["emailSchema", emailSchema, "  Ana@Example.Test ", "ana@example.test"],
-		["textFieldSchema", textFieldSchema, "  Ana  ", "Ana"],
-		["optionalTextFieldSchema", optionalTextFieldSchema, "  ", undefined],
-		["optionalTextFieldSchema", optionalTextFieldSchema, " Ana ", "Ana"],
-		["optionalTextFieldSchema", optionalTextFieldSchema, undefined, undefined],
-		["rgSchema", rgSchema, "12.345.678", "12345678"],
-		["rgSchema", rgSchema, "12.345.678-9", "123456789"],
-		["rgSchema", rgSchema, "12.345.678-x", "12345678X"],
-		["rgSchema", rgSchema, "12345678X", "12345678X"],
-		["rgSchema", rgSchema, "MG-12.345.678", "MG12345678"],
-		["rgSchema", rgSchema, "M-1.234.567", "M1234567"],
-		["rgSchema", rgSchema, "1.234.567", "1234567"],
-		["rgSchema", rgSchema, "741.852.963-55", "74185296355"],
-		["rgSchema", rgSchema, "SP 12.345.678-9", "SP123456789"],
-		["rgSchema", rgSchema, "rs12345678", "RS12345678"],
-		["urlSchema", urlSchema, "http://localhost:3000", "http://localhost:3000"],
-		["cpfSchema", cpfSchema, ` ${VALID_CPF} `, VALID_CPF],
-		["cpfSchema", cpfSchema, "74185296355", "74185296355"],
-		["cnpjSchema", cnpjSchema, "12.abc.345/01de-35", "12.ABC.345/01DE-35"],
-		["cpfCnpjSchema", cpfCnpjSchema, "74185296355", "74185296355"],
-		["cpfCnpjSchema", cpfCnpjSchema, "47385216000186", "47385216000186"],
-		["cpfCnpjSchema", cpfCnpjSchema, "12abc34501de35", "12ABC34501DE35"],
-		["cnpjSchema", cnpjSchema, ` ${VALID_CNPJ} `, VALID_CNPJ],
-		["cpfCnpjSchema", cpfCnpjSchema, VALID_CPF, VALID_CPF],
-		["cpfCnpjSchema", cpfCnpjSchema, VALID_CNPJ, VALID_CNPJ],
-		["cepSchema", cepSchema, "01310-100", "01310-100"],
-		["phoneSchema", phoneSchema, "(11) 91234-5678", "(11) 91234-5678"],
-		["phoneSchema", phoneSchema, "1134567890", "1134567890"],
-		["integerFieldSchema", integerFieldSchema, 3, 3],
-		["numberFieldSchema", numberFieldSchema, 1.5, 1.5],
-		[
-			"optionalNumberFieldSchema",
-			optionalNumberFieldSchema,
-			undefined,
-			undefined,
-		],
-		["optionalIntegerFieldSchema", optionalIntegerFieldSchema, 2, 2],
-	])("%s accepts %j and gives %j", (_name, schema, input, expected) => {
-		const result = schema.safeParse(input);
+		{
+			name: "urlSchema",
+			schema: urlSchema,
+			input: "https://example.test/a",
+			expected: "https://example.test/a",
+		},
+		{
+			name: "emailSchema",
+			schema: emailSchema,
+			input: "  Ana@Example.Test ",
+			expected: "ana@example.test",
+		},
+		{
+			name: "textFieldSchema",
+			schema: textFieldSchema,
+			input: "  Ana  ",
+			expected: "Ana",
+		},
+		{
+			name: "optionalTextFieldSchema",
+			schema: optionalTextFieldSchema,
+			input: " Ana ",
+			expected: "Ana",
+		},
+		{
+			name: "optionalTextFieldSchema",
+			schema: optionalTextFieldSchema,
+			input: undefined,
+			expected: undefined,
+		},
+		{
+			name: "rgSchema",
+			schema: rgSchema,
+			input: "12.345.678",
+			expected: "12345678",
+		},
+		{
+			name: "rgSchema",
+			schema: rgSchema,
+			input: "12.345.678-9",
+			expected: "123456789",
+		},
+		{
+			name: "rgSchema",
+			schema: rgSchema,
+			input: "12.345.678-x",
+			expected: "12345678X",
+		},
+		{
+			name: "rgSchema",
+			schema: rgSchema,
+			input: "12345678X",
+			expected: "12345678X",
+		},
+		{
+			name: "rgSchema",
+			schema: rgSchema,
+			input: "MG-12.345.678",
+			expected: "MG12345678",
+		},
+		{
+			name: "rgSchema",
+			schema: rgSchema,
+			input: "M-1.234.567",
+			expected: "M1234567",
+		},
+		{
+			name: "rgSchema",
+			schema: rgSchema,
+			input: "1.234.567",
+			expected: "1234567",
+		},
+		{
+			name: "rgSchema",
+			schema: rgSchema,
+			input: "741.852.963-55",
+			expected: "74185296355",
+		},
+		{
+			name: "rgSchema",
+			schema: rgSchema,
+			input: "SP 12.345.678-9",
+			expected: "SP123456789",
+		},
+		{
+			name: "rgSchema",
+			schema: rgSchema,
+			input: "rs12345678",
+			expected: "RS12345678",
+		},
+		{
+			name: "urlSchema",
+			schema: urlSchema,
+			input: "http://localhost:3000",
+			expected: "http://localhost:3000",
+		},
+		{
+			name: "cpfSchema",
+			schema: cpfSchema,
+			input: ` ${VALID_CPF} `,
+			expected: VALID_CPF,
+		},
+		{
+			name: "cpfSchema",
+			schema: cpfSchema,
+			input: "74185296355",
+			expected: "74185296355",
+		},
+		{
+			name: "cnpjSchema",
+			schema: cnpjSchema,
+			input: "12.abc.345/01de-35",
+			expected: "12.ABC.345/01DE-35",
+		},
+		{
+			name: "cpfCnpjSchema",
+			schema: cpfCnpjSchema,
+			input: "74185296355",
+			expected: "74185296355",
+		},
+		{
+			name: "cpfCnpjSchema",
+			schema: cpfCnpjSchema,
+			input: "47385216000186",
+			expected: "47385216000186",
+		},
+		{
+			name: "cpfCnpjSchema",
+			schema: cpfCnpjSchema,
+			input: "12abc34501de35",
+			expected: "12ABC34501DE35",
+		},
+		{
+			name: "cnpjSchema",
+			schema: cnpjSchema,
+			input: ` ${VALID_CNPJ} `,
+			expected: VALID_CNPJ,
+		},
+		{
+			name: "cpfCnpjSchema",
+			schema: cpfCnpjSchema,
+			input: VALID_CPF,
+			expected: VALID_CPF,
+		},
+		{
+			name: "cpfCnpjSchema",
+			schema: cpfCnpjSchema,
+			input: VALID_CNPJ,
+			expected: VALID_CNPJ,
+		},
+		{
+			name: "cepSchema",
+			schema: cepSchema,
+			input: "01310-100",
+			expected: "01310-100",
+		},
+		{
+			name: "phoneSchema",
+			schema: phoneSchema,
+			input: "(11) 91234-5678",
+			expected: "(11) 91234-5678",
+		},
+		{
+			name: "phoneSchema",
+			schema: phoneSchema,
+			input: "1134567890",
+			expected: "1134567890",
+		},
+		{
+			name: "integerFieldSchema",
+			schema: integerFieldSchema,
+			input: 3,
+			expected: 3,
+		},
+		{
+			name: "numberFieldSchema",
+			schema: numberFieldSchema,
+			input: 1.5,
+			expected: 1.5,
+		},
+		{
+			name: "optionalNumberFieldSchema",
+			schema: optionalNumberFieldSchema,
+			input: undefined,
+			expected: undefined,
+		},
+		{
+			name: "optionalIntegerFieldSchema",
+			schema: optionalIntegerFieldSchema,
+			input: 2,
+			expected: 2,
+		},
+	])(
+		"$name accepts $input and gives $expected",
+		({ schema, input, expected }) => {
+			const result = schema.safeParse(input);
 
-		expect(result.data).toEqual(expected);
-	});
+			expect(result.data).toEqual(expected);
+		},
+	);
 
 	test.each([
-		["urlSchema", urlSchema, "not a url", REQUIRED_URL],
-		["emailSchema", emailSchema, "ana@", REQUIRED_EMAIL],
-		["textFieldSchema", textFieldSchema, "   ", REQUIRED_ERROR],
-		["rgSchema", rgSchema, "123", REQUIRED_RG],
-		["urlSchema", urlSchema, "javascript:alert(1)", REQUIRED_URL],
-		["urlSchema", urlSchema, "data:text/html,a", REQUIRED_URL],
-		["urlSchema", urlSchema, "ftp://example.test/a", REQUIRED_URL],
-		["urlSchema", urlSchema, "mailto:ana@example.test", REQUIRED_URL],
-		["rgSchema", rgSchema, "abc12345678", REQUIRED_RG],
-		["rgSchema", rgSchema, "RG 12.345.678-9", REQUIRED_RG],
-		["rgSchema", rgSchema, "ZZ12345678", REQUIRED_RG],
-		["rgSchema", rgSchema, "12-345-678", REQUIRED_RG],
-		["rgSchema", rgSchema, "12.34.5678", REQUIRED_RG],
-		["rgSchema", rgSchema, "12.345.678-Z", REQUIRED_RG],
-		["rgSchema", rgSchema, "123456789012345", REQUIRED_RG],
-		["cpfSchema", cpfSchema, "741.852.963-56", REQUIRED_CPF],
-		["cpfSchema", cpfSchema, 949, REQUIRED_ERROR],
-		["cnpjSchema", cnpjSchema, "47.385.216/0001-87", REQUIRED_CNPJ],
-		["cpfCnpjSchema", cpfCnpjSchema, "741.852.963-56", REQUIRED_CPF_CNPJ],
-		["cpfCnpjSchema", cpfCnpjSchema, "47.385.216/0001-87", REQUIRED_CPF_CNPJ],
-		["cpfCnpjSchema", cpfCnpjSchema, "12345", REQUIRED_CPF_CNPJ],
-		["cpfCnpjSchema", cpfCnpjSchema, "741.852.96355", REQUIRED_CPF_CNPJ],
-		["cpfCnpjSchema", cpfCnpjSchema, "12ABC34501DE36", REQUIRED_CPF_CNPJ],
-		["cepSchema", cepSchema, "0131-100", REQUIRED_CEP],
-		["phoneSchema", phoneSchema, "123", REQUIRED_PHONE],
-		["phoneSchema", phoneSchema, "123456789012", REQUIRED_PHONE],
-		["integerFieldSchema", integerFieldSchema, 1.5, REQUIRED_NUMBER],
-		["numberFieldSchema", numberFieldSchema, "1", REQUIRED_ERROR],
-		["dateFieldSchema", dateFieldSchema, "2026-01-15", REQUIRED_ERROR],
-		[
-			"optionalIntegerFieldSchema",
-			optionalIntegerFieldSchema,
-			1.5,
-			REQUIRED_NUMBER,
-		],
-	])("%s refuses %j with the message %j", (_name, schema, input, message) => {
+		{
+			name: "urlSchema",
+			schema: urlSchema,
+			input: "not a url",
+			message: REQUIRED_URL,
+		},
+		{
+			name: "emailSchema",
+			schema: emailSchema,
+			input: "ana@",
+			message: REQUIRED_EMAIL,
+		},
+		{ name: "rgSchema", schema: rgSchema, input: "123", message: REQUIRED_RG },
+		{
+			name: "urlSchema",
+			schema: urlSchema,
+			input: "javascript:alert(1)",
+			message: REQUIRED_URL,
+		},
+		{
+			name: "urlSchema",
+			schema: urlSchema,
+			input: "data:text/html,a",
+			message: REQUIRED_URL,
+		},
+		{
+			name: "urlSchema",
+			schema: urlSchema,
+			input: "ftp://example.test/a",
+			message: REQUIRED_URL,
+		},
+		{
+			name: "urlSchema",
+			schema: urlSchema,
+			input: "mailto:ana@example.test",
+			message: REQUIRED_URL,
+		},
+		{
+			name: "rgSchema",
+			schema: rgSchema,
+			input: "abc12345678",
+			message: REQUIRED_RG,
+		},
+		{
+			name: "rgSchema",
+			schema: rgSchema,
+			input: "RG 12.345.678-9",
+			message: REQUIRED_RG,
+		},
+		{
+			name: "rgSchema",
+			schema: rgSchema,
+			input: "ZZ12345678",
+			message: REQUIRED_RG,
+		},
+		{
+			name: "rgSchema",
+			schema: rgSchema,
+			input: "12-345-678",
+			message: REQUIRED_RG,
+		},
+		{
+			name: "rgSchema",
+			schema: rgSchema,
+			input: "12.34.5678",
+			message: REQUIRED_RG,
+		},
+		{
+			name: "rgSchema",
+			schema: rgSchema,
+			input: "12.345.678-Z",
+			message: REQUIRED_RG,
+		},
+		{
+			name: "rgSchema",
+			schema: rgSchema,
+			input: "123456789012345",
+			message: REQUIRED_RG,
+		},
+		{
+			name: "cpfSchema",
+			schema: cpfSchema,
+			input: "741.852.963-56",
+			message: REQUIRED_CPF,
+		},
+		{
+			name: "cpfSchema",
+			schema: cpfSchema,
+			input: 949,
+			message: REQUIRED_ERROR,
+		},
+		{
+			name: "cnpjSchema",
+			schema: cnpjSchema,
+			input: "47.385.216/0001-87",
+			message: REQUIRED_CNPJ,
+		},
+		{
+			name: "cpfCnpjSchema",
+			schema: cpfCnpjSchema,
+			input: "741.852.963-56",
+			message: REQUIRED_CPF_CNPJ,
+		},
+		{
+			name: "cpfCnpjSchema",
+			schema: cpfCnpjSchema,
+			input: "47.385.216/0001-87",
+			message: REQUIRED_CPF_CNPJ,
+		},
+		{
+			name: "cpfCnpjSchema",
+			schema: cpfCnpjSchema,
+			input: "12345",
+			message: REQUIRED_CPF_CNPJ,
+		},
+		{
+			name: "cpfCnpjSchema",
+			schema: cpfCnpjSchema,
+			input: "741.852.96355",
+			message: REQUIRED_CPF_CNPJ,
+		},
+		{
+			name: "cpfCnpjSchema",
+			schema: cpfCnpjSchema,
+			input: "12ABC34501DE36",
+			message: REQUIRED_CPF_CNPJ,
+		},
+		{
+			name: "cepSchema",
+			schema: cepSchema,
+			input: "0131-100",
+			message: REQUIRED_CEP,
+		},
+		{
+			name: "phoneSchema",
+			schema: phoneSchema,
+			input: "123",
+			message: REQUIRED_PHONE,
+		},
+		{
+			name: "phoneSchema",
+			schema: phoneSchema,
+			input: "123456789012",
+			message: REQUIRED_PHONE,
+		},
+		{
+			name: "integerFieldSchema",
+			schema: integerFieldSchema,
+			input: 1.5,
+			message: REQUIRED_NUMBER,
+		},
+		{
+			name: "numberFieldSchema",
+			schema: numberFieldSchema,
+			input: "1",
+			message: REQUIRED_ERROR,
+		},
+		{
+			name: "dateFieldSchema",
+			schema: dateFieldSchema,
+			input: "2026-01-15",
+			message: REQUIRED_ERROR,
+		},
+		{
+			name: "optionalIntegerFieldSchema",
+			schema: optionalIntegerFieldSchema,
+			input: 1.5,
+			message: REQUIRED_NUMBER,
+		},
+	])('$name refuses $input with "$message"', ({ schema, input, message }) => {
 		const result = schema.safeParse(input);
 
 		expect(result.error?.issues[0]?.message).toBe(message);
+	});
+
+	test("optionalTextFieldSchema gives undefined for a blank text", () => {
+		const result = optionalTextFieldSchema.safeParse("  ");
+
+		expect(result).toEqual({ success: true, data: undefined });
+	});
+
+	test("textFieldSchema refuses a blank text with the required message", () => {
+		const result = textFieldSchema.safeParse("   ");
+
+		expect(result.error?.issues[0]?.message).toBe(REQUIRED_ERROR);
 	});
 
 	test("a missing text field gives the required message", () => {
