@@ -11,7 +11,7 @@ type DatabaseEnv = {
 	DB_NAME: string;
 };
 
-/** User and password are encoded, so any character in them is safe. */
+/** User, password and database name are encoded. */
 export const buildDatabaseUrl = ({
 	DB_USER,
 	DB_PASSWORD,
@@ -19,7 +19,7 @@ export const buildDatabaseUrl = ({
 	DB_PORT,
 	DB_NAME,
 }: DatabaseEnv) =>
-	`postgresql://${encodeURIComponent(DB_USER)}:${encodeURIComponent(DB_PASSWORD)}@${DB_HOST}:${DB_PORT}/${DB_NAME}?schema=public`;
+	`postgresql://${encodeURIComponent(DB_USER)}:${encodeURIComponent(DB_PASSWORD)}@${DB_HOST}:${DB_PORT}/${encodeURIComponent(DB_NAME)}?schema=public`;
 
 /**
  * The URL from raw environment variables, or `undefined` when any of the five is

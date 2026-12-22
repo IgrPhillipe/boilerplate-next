@@ -14,6 +14,14 @@ describe("readDatabaseUrl", () => {
 		expect(decodeURIComponent(url.password)).toBe("p@ss:/#?%");
 	});
 
+	test("the database name is encoded in the URL", () => {
+		const env = { ...SERVER_ENV, DB_NAME: "re view 100%" };
+
+		const url = new URL(readDatabaseUrl(env) ?? "");
+
+		expect(decodeURIComponent(url.pathname)).toBe("/re view 100%");
+	});
+
 	test.each(["DB_USER", "DB_PASSWORD", "DB_HOST", "DB_PORT", "DB_NAME"])(
 		"there is no URL when %s is blank",
 		(name) => {
