@@ -9,12 +9,17 @@ import {
 import { logTrpcError, reportCallerError } from "@/server/trpc/logTrpcError";
 import { buildContext } from "@/tests/fixtures/session";
 
+/** Matches a stack with at least one frame. */
+const aFrame: unknown = expect.arrayContaining([expect.stringMatching(/^at /)]);
+
 const spyOnLog = (level: "error" | "warn") =>
 	vi.spyOn(console, level).mockImplementation(() => undefined);
 
 /** The events a spied console method received, parsed back. */
 const eventsOf = (log: ReturnType<typeof spyOnLog>) =>
-	log.mock.calls.map(([line]) => JSON.parse(line as string));
+	log.mock.calls.map(
+		([line]) => JSON.parse(line as string) as Record<string, unknown>,
+	);
 
 /** `onError` of a batch URL that names `paths` procedures that don't exist. */
 const logUnknownPaths = (paths: number, req: Request) =>
@@ -48,8 +53,8 @@ describe("logTrpcError", () => {
 				path: "user.me",
 				code: "INTERNAL_SERVER_ERROR",
 				error: "RangeError",
-				stack: expect.arrayContaining([expect.stringMatching(/^at /)]),
-				thrownAt: expect.arrayContaining([expect.stringMatching(/^at /)]),
+				stack: aFrame,
+				thrownAt: aFrame,
 			},
 		]);
 	});
@@ -99,7 +104,7 @@ describe("logTrpcError", () => {
 					code,
 					externalStatus: 503,
 					errorCode: "ECONNREFUSED",
-					stack: expect.arrayContaining([expect.stringMatching(/^at /)]),
+					stack: aFrame,
 				},
 			]);
 			expect(String(log.mock.calls)).not.toMatch(/internal|fake-key/);
