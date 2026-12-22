@@ -1,3 +1,4 @@
+import { SignOutForm } from "@/components/SignOutForm";
 import { Button } from "@/components/ui/button";
 import { requireSession } from "@/server/auth";
 import { signOut } from "@/server/auth/actions";
@@ -15,11 +16,11 @@ export default async function DashboardPage() {
 				<p className="mb-4 text-sm text-muted-foreground">
 					Signed in as {user.email}
 				</p>
-				<form action={signOut}>
+				<SignOutForm action={signOut}>
 					<Button type="submit" variant="outline" className="w-full">
 						Sign out
 					</Button>
-				</form>
+				</SignOutForm>
 			</div>
 		</main>
 	);
