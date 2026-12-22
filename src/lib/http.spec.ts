@@ -123,3 +123,28 @@ describe("a call made by http inside a query", () => {
 		expect(calls).toHaveLength(3);
 	});
 });
+
+describe("with API mocking on", () => {
+	afterEach(() => {
+		vi.unstubAllEnvs();
+		vi.unstubAllGlobals();
+	});
+
+	test("a browser call leaves only after the mock worker is ready", async () => {
+		vi.stubEnv("NEXT_PUBLIC_API_MOCKING", "on");
+		vi.stubGlobal("window", {});
+		vi.resetModules();
+		const { http: client } = await import("@/lib/http");
+		const { markMocksReady } = await import("@/mocks/ready");
+		const calls = answer(() => HttpResponse.json({}));
+
+		const call = client.extend({ prefix: URL_OF_THINGS }).get("").json();
+		await vi.advanceTimersByTimeAsync(1000);
+		const sentWhileStarting = calls.length;
+		markMocksReady();
+		await settle(call);
+
+		expect(sentWhileStarting).toBe(0);
+		expect(calls).toHaveLength(1);
+	});
+});

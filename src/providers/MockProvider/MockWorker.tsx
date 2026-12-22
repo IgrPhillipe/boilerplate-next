@@ -3,6 +3,8 @@
 import type { UnhandledFrameHandle } from "msw";
 import { useEffect } from "react";
 
+import { markMocksReady } from "@/mocks/ready";
+
 // An /api call with no mock handler is a bug, so it fails loudly. The real
 // routes (/api/auth, /api/trpc), Next's assets and its HMR socket pass through.
 const UNMOCKED_API = /^\/api\/(?!auth\/|trpc\/)/;
@@ -29,7 +31,9 @@ export const MockWorker = () => {
 			})
 			.catch((error: unknown) => {
 				console.error("[MSW] Mocking disabled:", error);
-			});
+			})
+			// Either way the waiting calls go out, to the mocks or to the real API.
+			.finally(markMocksReady);
 	}, []);
 
 	return null;

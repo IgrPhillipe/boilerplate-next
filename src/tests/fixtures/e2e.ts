@@ -19,6 +19,8 @@ export const E2E_SERVER_ENV = {
 	DB_NAME: E2E_DB_NAME,
 	BETTER_AUTH_SECRET: SERVER_ENV.BETTER_AUTH_SECRET,
 	BETTER_AUTH_URL: APP_URL,
+	// Journeys replace external APIs with the MSW worker (`app.failWith`).
+	NEXT_PUBLIC_API_MOCKING: "on",
 	GITHUB_CLIENT_ID: "fake-github-client-id",
 	GITHUB_CLIENT_SECRET: "fake-github-client-secret",
 };

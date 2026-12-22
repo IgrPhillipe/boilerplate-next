@@ -2,15 +2,24 @@
 
 import dynamic from "next/dynamic";
 
-// msw/browser cannot be resolved for the server, so the worker is client-only.
-const MockWorker = dynamic(
-	() => import("./MockWorker").then((mod) => mod.MockWorker),
-	{ ssr: false },
-);
+import { AppConfig } from "@/config";
 
+// msw/browser cannot be resolved for the server, so the worker is client-only.
+// The literal NODE_ENV check lets a production build drop the worker and msw.
+const MockWorker =
+	process.env.NODE_ENV === "production"
+		? undefined
+		: dynamic(() => import("./MockWorker").then((mod) => mod.MockWorker), {
+				ssr: false,
+			});
+
+/**
+ * The page renders as usual, so server redirects keep their status; the calls
+ * made through `http` wait for the worker (`@/mocks/ready`).
+ */
 export const MockProvider = ({ children }: { children: React.ReactNode }) => (
 	<>
-		{process.env.NODE_ENV === "development" && <MockWorker />}
+		{AppConfig.API_MOCKING && MockWorker && <MockWorker />}
 		{children}
 	</>
 );
