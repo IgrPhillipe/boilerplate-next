@@ -26,9 +26,9 @@ export type App = {
 	failWith: (failure: MockFailure) => Promise<void>;
 };
 
-/** The URL a failure answers: `users/:id` -> `/api/users/<id>`. */
+/** The end of the URL a failure answers: `items/:id` -> `/items/<id>`. */
 const failureUrl = ({ path }: MockFailure) =>
-	new RegExp(`/api/${path.replace(/:[^/]+/g, "[^/?]+")}(?:\\?|$)`);
+	new RegExp(`/${path.replace(/:[^/]+/g, "[^/?]+")}(?:\\?|$)`);
 
 /**
  * The fixture every journey goes through, so it is automatic. The page clock

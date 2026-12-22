@@ -4,7 +4,7 @@ export const MOCK_FAILURES_KEY = "mock-failures";
 /** An API call for the mock to answer with an error. */
 export type MockFailure = {
 	method: "get" | "post" | "put" | "patch" | "delete";
-	/** A path under /api, as the mock handlers write it: `users/:id`. */
+	/** A path under NEXT_PUBLIC_API_URL, as the mock handlers write it: `items/:id`. */
 	path: string;
 	status: number;
 	code: string;

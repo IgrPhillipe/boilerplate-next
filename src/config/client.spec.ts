@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { afterEach, describe, expect, test, vi } from "vitest";
 
 import { parseClientEnv } from "@/config/client";
 
@@ -31,5 +31,39 @@ describe("parseClientEnv", () => {
 		const env = { NEXT_PUBLIC_API_URL: 42 };
 
 		expect(() => parseClientEnv(env)).toThrow(/NEXT_PUBLIC_API_URL/);
+	});
+});
+
+describe("AppConfig.API_MOCKING", () => {
+	afterEach(() => {
+		vi.unstubAllEnvs();
+	});
+
+	const readMocking = async (nodeEnv: string, value: string) => {
+		vi.stubEnv("NODE_ENV", nodeEnv);
+		vi.stubEnv("NEXT_PUBLIC_API_MOCKING", value);
+		vi.resetModules();
+		const { AppConfig } = await import("@/config/client");
+		return AppConfig.API_MOCKING;
+	};
+
+	test.each([
+		{ nodeEnv: "development", value: "on", mocking: true },
+		{ nodeEnv: "development", value: "", mocking: false },
+		{ nodeEnv: "development", value: "off", mocking: false },
+		{ nodeEnv: "production", value: "on", mocking: false },
+	])(
+		'mocking is $mocking in $nodeEnv when the variable is "$value"',
+		async ({ nodeEnv, value, mocking }) => {
+			const result = await readMocking(nodeEnv, value);
+
+			expect(result).toBe(mocking);
+		},
+	);
+
+	test("parsing fails when NEXT_PUBLIC_API_MOCKING is another word", () => {
+		const env = { NEXT_PUBLIC_API_MOCKING: "yes" };
+
+		expect(() => parseClientEnv(env)).toThrow(/NEXT_PUBLIC_API_MOCKING/);
 	});
 });

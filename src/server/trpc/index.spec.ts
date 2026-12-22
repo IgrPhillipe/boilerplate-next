@@ -1,3 +1,4 @@
+import { TRPCError } from "@trpc/server";
 import { memoryAdapter } from "better-auth/adapters/memory";
 import { describe, expect, test } from "vitest";
 import { z } from "zod";
@@ -17,6 +18,44 @@ const router = createTRPCRouter({
 	greet: publicProcedure
 		.input(z.object({ name: z.string().min(1) }))
 		.query(({ input }) => `Hello, ${input.name}`),
+	crash: publicProcedure.query(() => {
+		throw new Error("connect ECONNREFUSED db.internal:5432");
+	}),
+	badOutput: publicProcedure
+		.output(z.object({ total: z.number() }))
+		.query(() => ({ total: "secret-value" as unknown as number })),
+	gateway: publicProcedure.query(() => {
+		throw new TRPCError({
+			code: "BAD_GATEWAY",
+			cause: new Error("GET https://billing.internal/x?apiKey=fake-key"),
+		});
+	}),
+	wrappedGateway: publicProcedure.query(() => {
+		const inner = new Error("GET https://billing.internal/x?apiKey=fake-key");
+		throw new TRPCError({
+			code: "BAD_GATEWAY",
+			cause: new Error(inner.message, { cause: inner }),
+		});
+	}),
+	textCause: publicProcedure.query(() => {
+		throw new TRPCError({
+			code: "SERVICE_UNAVAILABLE",
+			cause: "connect ECONNREFUSED db.internal:5432",
+		});
+	}),
+	strictParser: publicProcedure
+		.input((value: unknown): string => {
+			throw new Error(`cannot read billing.internal ${typeof value}`);
+		})
+		.query(({ input }) => input),
+	cycle: publicProcedure.query(() => {
+		const first = new Error("billing.internal failed");
+		first.cause = new Error("retry failed", { cause: first });
+		throw new TRPCError({ code: "BAD_GATEWAY", cause: first });
+	}),
+	conflict: publicProcedure.query(() => {
+		throw new TRPCError({ code: "CONFLICT", message: "Already taken" });
+	}),
 });
 const createCaller = createCallerFactory(router);
 
@@ -97,5 +136,55 @@ describe("errorFormatter", () => {
 
 		expect(status).toBe(401);
 		expect(error?.data).toMatchObject({ code: "UNAUTHORIZED", zodError: null });
+	});
+});
+
+describe("internal errors", () => {
+	test("a 500 reaches the client with a generic message and no stack", async () => {
+		const request = { router, path: "crash", input: undefined };
+
+		const { status, error } = await callOverHttp(request);
+
+		expect(status).toBe(500);
+		expect(error?.message).toBe("Internal server error");
+		expect(error?.data).not.toHaveProperty("stack");
+		expect(JSON.stringify(error)).not.toContain("ECONNREFUSED");
+	});
+
+	test("an output that fails validation reaches the client with no field list", async () => {
+		const request = { router, path: "badOutput", input: undefined };
+
+		const { status, error } = await callOverHttp(request);
+
+		expect(status).toBe(500);
+		expect(error?.data.zodError).toBeNull();
+		expect(error?.message).toBe("Internal server error");
+	});
+
+	test.each([
+		{ path: "gateway", message: "Bad gateway" },
+		{ path: "wrappedGateway", message: "Bad gateway" },
+		{ path: "textCause", message: "Service unavailable" },
+		{ path: "strictParser", message: "Bad request" },
+		{ path: "cycle", message: "Bad gateway" },
+	])(
+		'"$path", which has only its cause\'s message, reaches the client as "$message"',
+		async ({ path, message }) => {
+			const request = { router, path, input: "x" };
+
+			const { error } = await callOverHttp(request);
+
+			expect(error?.message).toBe(message);
+			expect(JSON.stringify(error)).not.toMatch(/internal|fake-key/);
+		},
+	);
+
+	test("another error keeps its message", async () => {
+		const request = { router, path: "conflict", input: undefined };
+
+		const { status, error } = await callOverHttp(request);
+
+		expect(status).toBe(409);
+		expect(error?.message).toBe("Already taken");
 	});
 });

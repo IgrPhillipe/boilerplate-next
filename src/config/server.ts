@@ -1,6 +1,7 @@
 import "server-only";
 import { z } from "zod";
 
+import { appUrlSchema } from "./appUrl";
 import { buildDatabaseUrl } from "./database";
 
 /** Secrets copied from docs or examples, which must never run in production. */
@@ -39,10 +40,7 @@ const serverEnvSchema = z
 				32,
 				"BETTER_AUTH_SECRET must be at least 32 characters (generate one with `openssl rand -base64 32`)",
 			),
-		BETTER_AUTH_URL: z.url({
-			protocol: /^https?$/,
-			error: "BETTER_AUTH_URL must be an http or https URL",
-		}),
+		BETTER_AUTH_URL: appUrlSchema,
 		GITHUB_CLIENT_ID: optional,
 		GITHUB_CLIENT_SECRET: optional,
 		OPENAI_API_KEY: optional,

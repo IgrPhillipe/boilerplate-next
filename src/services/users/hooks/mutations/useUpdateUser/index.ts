@@ -1,1 +1,0 @@
-export { useUpdateUser } from "./useUpdateUser";
