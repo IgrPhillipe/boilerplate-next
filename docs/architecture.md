@@ -168,7 +168,7 @@ One layer per path (`lib/retry.ts`):
 | GET to an external API (`http`)            | ky          | at most 2 times, after `Retry-After` or 0.3 s, 0.6 s |
 | Mutation, `POST`, `PUT`, `PATCH`, `DELETE` | nobody      | sent once                                            |
 
-Both retry only on a network failure and 408, 429, 500, 502, 503 and 504, and wait at most 5 s of `Retry-After`. A ky timeout is not retried.
+For a tRPC query, a response cut while its body is read is a network failure too. Both retry only on a network failure and 408, 429, 500, 502, 503 and 504, and wait at most 5 s of `Retry-After`. A ky timeout is not retried.
 
 So that no request is retried twice over:
 

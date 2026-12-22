@@ -39,7 +39,8 @@ const buildTransportFetch =
 			response = await send(input, init);
 			body = await response.clone().text();
 		} catch (cause) {
-			// `fetch` rejects with a TypeError when the network fails; an abort isn't one.
+			// `fetch` and the body reject with a TypeError when the network fails or
+			// cuts the response; an abort isn't one.
 			if (cause instanceof TypeError)
 				throw new TransportError(undefined, { cause });
 			throw cause;

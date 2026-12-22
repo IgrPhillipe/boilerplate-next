@@ -72,6 +72,15 @@ const serving =
 		});
 	};
 
+/** A 200 whose connection drops before the body ends. */
+const cutResponse = () =>
+	new Response(
+		new ReadableStream({
+			pull: (stream) => stream.error(new TypeError("terminated")),
+		}),
+		{ headers: { "content-type": "application/json" } },
+	);
+
 const runQuery = (queryFn: () => Promise<unknown>, key = "key") =>
 	getQueryClient().fetchQuery({ queryKey: [key], queryFn });
 
@@ -118,6 +127,16 @@ describe("tRPC queries", () => {
 	test("a query that fails on the network is sent 3 times", async () => {
 		const { client, calls } = buildClient(() =>
 			Promise.reject(new TypeError("fetch failed")),
+		);
+
+		await settle(runQuery(() => client.fail.query()));
+
+		expect(calls).toHaveLength(3);
+	});
+
+	test("a query whose response is cut while its body is read is sent 3 times", async () => {
+		const { client, calls } = buildClient(() =>
+			Promise.resolve(cutResponse()),
 		);
 
 		await settle(runQuery(() => client.fail.query()));
@@ -267,6 +286,19 @@ describe("mutations", () => {
 		const { error } = await settle(mutation.mutate());
 
 		expect(error).toMatchObject({ data: { httpStatus: 503 } });
+		expect(calls).toHaveLength(1);
+	});
+
+	test("a mutation whose response is cut is sent once", async () => {
+		const { client, calls } = buildClient(() =>
+			Promise.resolve(cutResponse()),
+		);
+		const mutation = new MutationObserver(getQueryClient(), {
+			mutationFn: () => client.write.mutate(),
+		});
+
+		await settle(mutation.mutate());
+
 		expect(calls).toHaveLength(1);
 	});
 });
