@@ -20,11 +20,11 @@ src/
 ├── features/
 │   ├── shared/             # cross-feature code (components, hooks, schemas, store, types, utils)
 │   └── <feature>/          # mandatory scaffold (see Feature Scaffold below)
-├── lib/                    # ai.ts, dayjs.ts, flags.ts, getQueryClient.ts, http.ts, trpc.ts, utils.ts
+├── lib/                    # ai.ts, dayjs.ts, flags.ts, getQueryClient.ts, http.ts, retry.ts, trpc*.ts, utils.ts
 ├── mocks/                  # MSW worker and the list of service handlers
 ├── providers/              # global React providers composed into <Providers>
 ├── server/                 # server-only: tRPC, Prisma, Better Auth
-├── services/               # API requests + hooks, organized per entity
+├── services/               # external APIs only: requests + hooks per entity (created with the first one)
 ├── styles/                 # index.css + CSS variables
 ├── types/                  # ambient declarations (css.d.ts)
 └── tests/                  # e2e/ journeys, fixtures/ and the test database setup (specs sit next to their source)
@@ -170,7 +170,7 @@ UI/logic only — no API calls.
 
 Folder-per-unit, same as all other hooks. Re-exported via `@/features/shared`.
 
-### API hooks (`services/<entity>/hooks/`)
+### External API hooks (`services/<entity>/hooks/`)
 
 | Operation   | Folder       | Pattern             | Example         |
 | ----------- | ------------ | ------------------- | --------------- |
@@ -217,7 +217,7 @@ src/services/<name>/hooks/
 
 ## HTTP Client
 
-`http` instance exported from `@/lib/http` (ky). Never import ky directly.
+`http` instance exported from `@/lib/http` (ky), for external APIs only; the app's own API is tRPC. Never import ky to make a request of your own; give each API its prefix with `http.extend({ prefix })`. Retries: `docs/architecture.md`, "Retries".
 
 ---
 
@@ -267,7 +267,8 @@ import { getServerConfig } from "@/config/server";
 
 | Value                                                        | Env var                                                   | Usage                                                                     |
 | ------------------------------------------------------------ | --------------------------------------------------------- | ------------------------------------------------------------------------- |
-| `AppConfig.API_URL`                                          | `NEXT_PUBLIC_API_URL`                                     | API base URL (default: `/api`)                                            |
+| `AppConfig.API_URL`                                          | `NEXT_PUBLIC_API_URL`                                     | External API base URL (default: `/api`)                                   |
+| `AppConfig.API_MOCKING`                                      | `NEXT_PUBLIC_API_MOCKING`                                 | `on` mocks external APIs with MSW; never in a production build            |
 | `getServerConfig().NODE_ENV`                                 | `NODE_ENV`                                                | `development` (default), `production` or `test`                           |
 | `getServerConfig().DATABASE_URL`                             | `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` | Postgres connection, built from the five by `database.ts` (required)      |
 | `getServerConfig().BETTER_AUTH_SECRET`                       | `BETTER_AUTH_SECRET`                                      | Signs the session cookie (required, 32+ chars)                            |

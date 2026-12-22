@@ -13,8 +13,8 @@ src/
 ├── proxy.ts          — Next.js proxy: the cookie check in front of protected routes
 ├── providers/        — Global React providers (MSW, React Query, tRPC)
 ├── features/         — Domain-driven feature modules
-├── services/         — Client API layer per entity (requests, query hooks, schemas, MSW mocks)
-├── mocks/            — MSW worker that serves the services' mocks in development
+├── services/         — External API layer per entity (none yet; see "External APIs")
+├── mocks/            — MSW worker that mocks external APIs in development
 ├── server/           — Server-only: Better Auth, Prisma, tRPC
 ├── lib/              — Singletons (http, query client, tRPC, AI, flags, dayjs, utils)
 ├── config/           — Validated env vars (Zod)
@@ -32,9 +32,9 @@ What each folder imports:
 | `providers/`     | `lib/`, `mocks/` (loaded in the browser, in development only), the `AppRouter` type from `server/` |
 | `features/`      | `components/`, `lib/`, its own folders, other features through their barrel (`@/features/shared`)  |
 | `services/`      | `lib/` (`http`) and `@/features/shared` (`ApiResponse`)                                            |
-| `mocks/`         | the `mocks/handlers.ts` of each service                                                            |
+| `mocks/`         | `config/` and the `mocks/handlers.ts` of each service                                              |
 | `server/`        | `config/` and itself                                                                               |
-| `lib/`           | `config/`, and the `AppRouter` type from `server/` (`lib/trpc.ts`)                                 |
+| `lib/`           | `config/`, `mocks/ready` (`lib/http.ts`), and the `AppRouter` type from `server/`                  |
 | `config/`        | itself only (`instrumentation.ts`, at the root of `src/`, imports `config/startup.ts`)             |
 | `components/ui/` | `lib/utils`                                                                                        |
 
@@ -103,20 +103,18 @@ Rules:
 
 ---
 
-## Services
+## External APIs
 
-API access layer for external REST calls. Each entity gets its own folder.
+The app's own API is tRPC. ky (`http` in `lib/http.ts`) is only for APIs outside the app, and there is none yet. Add each one as `services/<entity>/`:
 
 ```
 services/<entity>/
 ├── index.ts
 ├── endpoints.ts      # the entity's paths, shared by requests and mocks
-├── requests.ts       # pure functions on `http` (ky)
+├── requests.ts       # pure functions on `http.extend({ prefix })`, each response parsed by its schema
 ├── query-keys.ts
 ├── types.ts
 ├── schemas/
-│   ├── <entity>.schema.ts
-│   └── index.ts
 ├── mocks/
 │   ├── factories.ts  # fake responses
 │   └── handlers.ts   # MSW handlers, listed in src/mocks/handlers/index.ts
@@ -125,7 +123,11 @@ services/<entity>/
     └── mutations/
 ```
 
-Use services for external REST API calls. Use tRPC for internal fullstack type-safe calls. In development, `MockProvider` starts the MSW worker (`src/mocks/browser.ts`) with every service's handlers, so the API layer works without a backend.
+`http` takes `NEXT_PUBLIC_API_URL` (default `/api`) as its prefix. A server call (from a tRPC procedure, say) needs an absolute prefix.
+
+### Mocks
+
+With `NEXT_PUBLIC_API_MOCKING=on`, `MockProvider` starts the MSW worker (`src/mocks/browser.ts`) with the handlers of `src/mocks/handlers/`, and a browser call made through `http` waits until it answers (`waitForMocks()` in `src/mocks/ready.ts`). The page itself renders as usual, so server redirects keep their status. A `fetch` of your own would have to wait too. Calls made by the server aren't mocked. A production build ignores the variable and ships no worker code.
 
 ---
 
@@ -143,8 +145,39 @@ Never import `src/server/` from client components.
 
 ## tRPC
 
-Add routers in `src/server/trpc/routers/`. Register in `appRouter` in `routers/app.ts`.  
-Access client-side with `useTRPC()` from `@/lib/trpc` and TanStack Query, e.g. `useQuery(trpc.<router>.<procedure>.queryOptions(input))`.
+Add routers in `src/server/trpc/routers/`. Register in `appRouter` in `routers/app.ts`.
+
+- **Client Components:** `useTRPC()` from `@/lib/trpc` with TanStack Query, e.g. `useQuery(trpc.<router>.<procedure>.queryOptions(input))`. The link (`lib/trpcLink.ts`) sends a relative URL in the browser and an absolute one on the server (`lib/trpcUrl.ts`, from `BETTER_AUTH_URL`).
+- **Server Components and actions:** `const caller = await getCaller()` from `@/server/trpc/getCaller`, then `await caller.<router>.<procedure>(input)`. It runs the same procedure and checks with the session of the request, with no HTTP call. The dashboard reads `user.me` this way.
+
+A procedure returns only the fields it names, as `user.me` does with `id`, `name`, `email` and `image` of the signed-in user.
+
+### Errors
+
+An `INTERNAL_SERVER_ERROR` (500) reaches the client with the message `Internal server error`, no stack and no field list; every other code keeps its message. `onError` (`server/trpc/logTrpcError.ts`) logs each failed call with its type, path, code and error class, plus the stack frames of a 500. It leaves out the message, the input and the headers, which can hold secrets or user data.
+
+---
+
+## Retries
+
+One layer per path (`lib/retry.ts`):
+
+| Call                                       | Retried by  | What                                                 |
+| ------------------------------------------ | ----------- | ---------------------------------------------------- |
+| tRPC query                                 | React Query | at most 2 times, after `Retry-After` or 1 s, 2 s     |
+| GET to an external API (`http`)            | ky          | at most 2 times, after `Retry-After` or 0.3 s, 0.6 s |
+| Mutation, `POST`, `PUT`, `PATCH`, `DELETE` | nobody      | sent once                                            |
+
+Both retry only on a network failure and 408, 429, 500, 502, 503 and 504, and wait at most 5 s of `Retry-After`. A ky timeout is not retried.
+
+So that no request is retried twice over:
+
+- React Query retries only tRPC errors. A query whose `queryFn` calls `http` is retried by ky alone: 3 requests, not 9.
+- When a procedure fails because its own `http` call did, the error carries `externalCallFailed`, and the client doesn't retry it.
+- Each call of a batched tRPC response has its own status, and only the failed ones are sent again.
+- An answer that isn't tRPC's (a gateway's HTML page) is retried by its status.
+
+---
 
 ---
 
@@ -165,13 +198,13 @@ src/providers/
 
 ## State
 
-| Type                  | Tool                    | Location                                  |
-| --------------------- | ----------------------- | ----------------------------------------- |
-| Server / cache        | TanStack Query / tRPC   | `services/<entity>/hooks/` or `useTRPC()` |
-| Global client-side    | Zustand (`useAppStore`) | `features/shared/store/`                  |
-| Feature-scoped global | Zustand slice           | `features/<feature>/store/`               |
-| Local component       | `useState`              | inline                                    |
-| Local persisted       | `useLocalStorage`       | `features/shared/hooks/`                  |
+| Type                  | Tool                    | Location                                                     |
+| --------------------- | ----------------------- | ------------------------------------------------------------ |
+| Server / cache        | TanStack Query / tRPC   | `useTRPC()`, or `services/<entity>/hooks/` for external APIs |
+| Global client-side    | Zustand (`useAppStore`) | `features/shared/store/`                                     |
+| Feature-scoped global | Zustand slice           | `features/<feature>/store/`                                  |
+| Local component       | `useState`              | inline                                                       |
+| Local persisted       | `useLocalStorage`       | `features/shared/hooks/`                                     |
 
 ---
 
@@ -179,7 +212,10 @@ src/providers/
 
 | File                    | Exports                                    | Usage                                             |
 | ----------------------- | ------------------------------------------ | ------------------------------------------------- |
-| `lib/http.ts`           | `http` (ky)                                | HTTP client                                       |
+| `lib/http.ts`           | `http` (ky)                                | Client for external APIs                          |
+| `lib/retry.ts`          | retry policy, `TransportError`             | What is retried, how often and after how long     |
+| `lib/trpcLink.ts`       | `buildTrpcLink`                            | The batch link to `/api/trpc`                     |
+| `lib/trpcUrl.ts`        | `trpcUrl`                                  | Relative in the browser, absolute on the server   |
 | `lib/getQueryClient.ts` | `getQueryClient`                           | TanStack Query client (per request on the server) |
 | `lib/trpc.ts`           | `TRPCProvider`, `useTRPC`, `useTRPCClient` | tRPC client for TanStack Query                    |
 | `lib/ai.ts`             | `getOpenAI`                                | OpenAI via Vercel AI SDK (server only)            |
