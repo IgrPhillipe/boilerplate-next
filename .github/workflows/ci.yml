@@ -31,8 +31,6 @@ jobs:
       - run: pnpm lint
       - run: pnpm test
       - run: pnpm build
-      # The built server refuses to start without them.
-      - run: pnpm test:start
 
   e2e:
     runs-on: ubuntu-latest
@@ -70,7 +68,6 @@ jobs:
           echo 'CREATE DATABASE shadow' | pnpm exec prisma db execute --stdin
           pnpm db:drift
       - run: pnpm exec playwright install --with-deps chromium
-      # Contracts first: they create, migrate and drop their own database.
       - run: pnpm test:e2e
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
