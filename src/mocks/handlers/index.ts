@@ -1,4 +1,4 @@
-import { exampleHandlers } from "@/services/example/mocks/handlers";
-import { userHandlers } from "@/services/users/mocks/handlers";
+import type { RequestHandler } from "msw";
 
-export const handlers = [...exampleHandlers, ...userHandlers];
+/** The handlers of every external API the browser calls; each one adds its own. */
+export const handlers: RequestHandler[] = [];
