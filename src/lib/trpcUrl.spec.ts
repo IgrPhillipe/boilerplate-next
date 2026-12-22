@@ -32,4 +32,13 @@ describe("trpcUrl", () => {
 
 		expect(url).toBe("http://localhost:4000/api/trpc");
 	});
+
+	test("the server calls port 3000 when neither the URL nor the port is set", () => {
+		vi.stubEnv("BETTER_AUTH_URL", "");
+		vi.stubEnv("PORT", "");
+
+		const url = trpcUrl();
+
+		expect(url).toBe("http://localhost:3000/api/trpc");
+	});
 });

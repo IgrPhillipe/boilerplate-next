@@ -116,6 +116,28 @@ describe("tRPC queries", () => {
 		expect(calls).toHaveLength(3);
 	});
 
+	test("an aborted request is sent once", async () => {
+		const abort = new DOMException("aborted", "AbortError");
+		const { client, calls } = buildClient(() => Promise.reject(abort));
+
+		await settle(runQuery(() => client.fail.query()));
+
+		expect(calls).toHaveLength(1);
+	});
+
+	test("the app's link sends through the global fetch", async () => {
+		const send = vi.fn((input: RequestInfo | URL, init?: RequestInit) =>
+			serving("NOT_FOUND")(new Request(input, init)),
+		);
+		vi.stubGlobal("fetch", send);
+		const client = createTRPCClient<AppRouter>({ links: [buildTrpcLink()] });
+
+		await settle(client.user.me.query());
+		vi.unstubAllGlobals();
+
+		expect(send).toHaveBeenCalledOnce();
+	});
+
 	test.each([
 		{ status: 502, sent: 3 },
 		{ status: 503, sent: 3 },

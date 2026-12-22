@@ -39,6 +39,19 @@ describe("logTrpcError", () => {
 		expect(String(log.mock.calls)).not.toMatch(/hunter2|typed-by-the-user/);
 	});
 
+	test("an internal error without a stack is logged as its summary alone", () => {
+		const log = spyOnLog("error");
+		const cause = new Error("password=hunter2");
+		cause.stack = undefined;
+		const error = new TRPCError({ code: "INTERNAL_SERVER_ERROR", cause });
+
+		logTrpcError({ error, path: "user.me", type: "query" });
+
+		expect(log).toHaveBeenCalledWith(
+			"[trpc] query user.me failed: INTERNAL_SERVER_ERROR (Error)\n",
+		);
+	});
+
 	test("a refused call is logged as a warning, in one line", () => {
 		const log = spyOnLog("warn");
 		const error = new TRPCError({ code: "UNAUTHORIZED" });

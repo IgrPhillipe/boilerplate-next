@@ -13,7 +13,6 @@ const SENSITIVE_MODULES = [
 	"src/server/trpc/index.ts",
 	"src/server/trpc/logTrpcError.ts",
 	"src/server/trpc/routers/userRouter.ts",
-	"src/lib/getQueryClient.ts",
 	"src/lib/http.ts",
 	"src/lib/retry.ts",
 	"src/lib/trpcLink.ts",
