@@ -34,6 +34,13 @@ const buildClient = (answer: (request: Request) => Promise<Response>) => {
 };
 
 /** Serves procedures that fail with `code`, through tRPC's own fetch adapter. */
+const externalError = () =>
+	new HTTPError(
+		new Response(null, { status: 503 }),
+		new Request("https://api.example.test"),
+		{} as never,
+	);
+
 const serving =
 	(code: ErrorCode, headers: Record<string, string> = {}) =>
 	(request: Request) => {
@@ -44,11 +51,10 @@ const serving =
 			fail,
 			ok: publicProcedure.query(() => "fine"),
 			external: publicProcedure.query(() => {
-				throw new HTTPError(
-					new Response(null, { status: 503 }),
-					new Request("https://api.example.test"),
-					{} as never,
-				);
+				throw externalError();
+			}),
+			gateway: publicProcedure.query(() => {
+				throw new TRPCError({ code: "BAD_GATEWAY", cause: externalError() });
 			}),
 			write: publicProcedure.mutation(() => {
 				throw new TRPCError({ code });
@@ -196,13 +202,16 @@ describe("tRPC queries", () => {
 		},
 	);
 
-	test("a query whose procedure already retried an external API is sent once", async () => {
-		const { client, calls } = buildClient(serving("BAD_REQUEST"));
+	test.each(["external", "gateway"])(
+		'a query whose "%s" procedure already retried an external API is sent once',
+		async (path) => {
+			const { client, calls } = buildClient(serving("BAD_REQUEST"));
 
-		await settle(runQuery(() => client.external.query()));
+			await settle(runQuery(() => client[path].query()));
 
-		expect(calls).toHaveLength(1);
-	});
+			expect(calls).toHaveLength(1);
+		},
+	);
 
 	test("a 500 reaches the client without the original message", async () => {
 		const { client } = buildClient((request) =>

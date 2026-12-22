@@ -11,6 +11,9 @@ const INTERNAL_ERROR_MESSAGE = "Internal server error";
 const t = initTRPC.context<Context>().create({
 	transformer: superjson,
 	errorFormatter({ shape, error }) {
+		// ky already retried it, so the client must not (`@/lib/retry`).
+		const externalCallFailed = isKyError(error.cause);
+
 		// A 500 is a bug or a failing dependency: its message and stack can hold
 		// queries, hosts or values, so the client gets neither. `onError` logs it.
 		if (error.code === "INTERNAL_SERVER_ERROR") {
@@ -19,12 +22,7 @@ const t = initTRPC.context<Context>().create({
 				...shape,
 				message: INTERNAL_ERROR_MESSAGE,
 				// An output that fails validation is a 500 with a ZodError cause.
-				data: {
-					...data,
-					zodError: null,
-					// ky already retried it, so the client must not (`@/lib/retry`).
-					externalCallFailed: isKyError(error.cause),
-				},
+				data: { ...data, zodError: null, externalCallFailed },
 			};
 		}
 
@@ -34,6 +32,7 @@ const t = initTRPC.context<Context>().create({
 				...shape.data,
 				zodError:
 					error.cause instanceof ZodError ? z.flattenError(error.cause) : null,
+				externalCallFailed,
 			},
 		};
 	},
