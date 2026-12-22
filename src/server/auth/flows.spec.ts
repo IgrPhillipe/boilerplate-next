@@ -23,6 +23,15 @@ const redirectOf = (flow: Promise<unknown>) =>
 		(error: { digest: string }) => error.digest.split(";")[2],
 	);
 
+/** Where Better Auth will send the visitor once GitHub answers: it keeps it with the OAuth state. */
+const savedCallback = async (auth: TestAuth) => {
+	const { adapter } = await auth.$context;
+	const [state] = await adapter.findMany<{ value: string }>({
+		model: "verification",
+	});
+	return (JSON.parse(state.value) as { callbackURL: string }).callbackURL;
+};
+
 describe("signInWithGitHub", () => {
 	test("the visitor is sent back to sign-in when GitHub is not configured", async () => {
 		const flows = buildAuthFlows({
@@ -37,11 +46,12 @@ describe("signInWithGitHub", () => {
 	});
 
 	test("the app's action sends the visitor back to sign-in when its environment has no GitHub app", async () => {
-		const signingIn = signInWithGitHub();
+		const form = new FormData();
+		form.set("callbackUrl", "/dashboard");
 
-		const target = await redirectOf(signingIn);
+		const target = await redirectOf(signInWithGitHub(form));
 
-		expect(target).toBe("/sign-in");
+		expect(target).toBe("/sign-in?callbackUrl=%2Fdashboard");
 	});
 
 	test("the visitor is sent to GitHub's authorize page when GitHub is configured", async () => {
@@ -55,6 +65,27 @@ describe("signInWithGitHub", () => {
 		);
 		expect(authorize.searchParams.get("client_id")).toBe(GITHUB_APP.clientId);
 	});
+
+	test.each([
+		{ callbackUrl: "/dashboard/x?tab=2", landing: "/dashboard/x?tab=2" },
+		{ callbackUrl: undefined, landing: "/" },
+		{ callbackUrl: "https://evil.example", landing: "/" },
+		{ callbackUrl: "//evil.example", landing: "/" },
+		{ callbackUrl: "/\\evil.example", landing: "/" },
+		{ callbackUrl: "/%2F%2Fevil.example", landing: "/" },
+		{ callbackUrl: "/%255Cevil.example", landing: "/" },
+		{ callbackUrl: ["/dashboard", "//evil.example"], landing: "/" },
+	])(
+		"the visitor comes back from GitHub to $landing when the callback is $callbackUrl",
+		async ({ callbackUrl, landing }) => {
+			const auth = buildTestAuth({ github: GITHUB_APP });
+
+			await redirectOf(flowsFor(auth).signInWithGitHub(callbackUrl));
+
+			expect(await savedCallback(auth)).toBe(landing);
+		},
+	);
+
 	test("the visitor is sent back to sign-in when Better Auth returns no authorize URL", async () => {
 		const auth = {
 			api: {
