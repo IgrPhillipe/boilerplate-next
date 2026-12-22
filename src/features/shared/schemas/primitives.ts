@@ -51,20 +51,16 @@ export const cpfSchema = z
 export const cnpjSchema = z
 	.string({ error: REQUIRED_ERROR })
 	.trim()
+	.toUpperCase()
 	.refine((cnpj) => isValidCNPJ(cnpj), { error: REQUIRED_CNPJ });
 
 export const cpfCnpjSchema = z
 	.string({ error: REQUIRED_ERROR })
 	.trim()
-	.refine(
-		(value) => {
-			const clean = value.replace(/[^\d]/g, "");
-			if (clean.length === 11) return isValidCPF(value);
-			if (clean.length === 14) return isValidCNPJ(value);
-			return false;
-		},
-		{ error: REQUIRED_CPF_CNPJ },
-	);
+	.toUpperCase()
+	.refine((value) => isValidCPF(value) || isValidCNPJ(value), {
+		error: REQUIRED_CPF_CNPJ,
+	});
 
 export const cepSchema = z
 	.string({ error: REQUIRED_ERROR })

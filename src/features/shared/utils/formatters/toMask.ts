@@ -56,8 +56,16 @@ const maskUUID = "********-****-****-****-************";
 export const formatCPF: MaskFormatter = (value, options) =>
 	applyMask(value, { mask: maskCPF, maskType: options?.maskType });
 
-export const formatCNPJ: MaskFormatter = (value, options) =>
-	applyMask(value, { mask: maskCNPJ, maskType: options?.maskType });
+// The first 12 characters of a CNPJ take letters; the two check digits don't.
+export const formatCNPJ: MaskFormatter = (value) => {
+	const characters = value.toUpperCase().replace(/[^0-9A-Z]/g, "");
+	const checkDigits = characters.slice(12).replace(/\D/g, "");
+
+	return applyMask(characters.slice(0, 12) + checkDigits, {
+		mask: maskCNPJ,
+		maskType: "both",
+	});
+};
 
 export const formatCEP: MaskFormatter = (value, options) =>
 	applyMask(value, { mask: maskCEP, maskType: options?.maskType });

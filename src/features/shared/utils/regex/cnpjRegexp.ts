@@ -1,42 +1,33 @@
-export const cnpjRegexp = /^\d{2}\.\d{3}\.\d{3}\/\d{4}-\d{2}$/;
+/**
+ * A CNPJ with or without the full mask. Since the alphanumeric CNPJ, the first
+ * 12 characters are digits or uppercase letters; the two check digits stay
+ * numeric. Lowercase doesn't match: `cnpjSchema` and `cpfCnpjSchema` uppercase
+ * the input first.
+ */
+export const cnpjRegexp =
+	/^(?:[0-9A-Z]{12}\d{2}|[0-9A-Z]{2}\.[0-9A-Z]{3}\.[0-9A-Z]{3}\/[0-9A-Z]{4}-\d{2})$/;
+
+// Receita Federal's rule: a character is worth its ASCII code minus 48, and the
+// weights go from 2 to 9, right to left, starting over after 9.
+const checkDigit = (characters: string): number => {
+	let sum = 0;
+	for (let i = 0; i < characters.length; i++) {
+		const weight = (i % 8) + 2;
+		sum += (characters.charCodeAt(characters.length - 1 - i) - 48) * weight;
+	}
+
+	const remainder = sum % 11;
+	return remainder < 2 ? 0 : 11 - remainder;
+};
 
 export const isValidCNPJ = (value: string): boolean => {
-	const cnpj = value.replace(/[^\d]+/g, "");
+	if (!cnpjRegexp.test(value)) return false;
 
-	if (cnpj.length !== 14 || /^(\d)\1+$/.test(cnpj) || !cnpjRegexp.test(value)) {
-		return false;
-	}
+	const cnpj = value.replace(/[./-]/g, "");
+	if (/^(.)\1+$/.test(cnpj)) return false;
 
-	let length = cnpj.length - 2;
-	let numbers = cnpj.substring(0, length);
-	const digits = cnpj.substring(length);
-	let sum = 0;
-	let pos = length - 7;
-
-	for (let i = length; i >= 1; i--) {
-		sum += parseInt(numbers.charAt(length - i), 10) * pos--;
-		if (pos < 2) {
-			pos = 9;
-		}
-	}
-
-	let result = sum % 11 < 2 ? 0 : 11 - (sum % 11);
-	if (result !== parseInt(digits.charAt(0), 10)) {
-		return false;
-	}
-
-	length = length + 1;
-	numbers = cnpj.substring(0, length);
-	sum = 0;
-	pos = length - 7;
-
-	for (let i = length; i >= 1; i--) {
-		sum += parseInt(numbers.charAt(length - i), 10) * pos--;
-		if (pos < 2) {
-			pos = 9;
-		}
-	}
-
-	result = sum % 11 < 2 ? 0 : 11 - (sum % 11);
-	return result === parseInt(digits.charAt(1), 10);
+	return (
+		checkDigit(cnpj.slice(0, 12)) === Number(cnpj[12]) &&
+		checkDigit(cnpj.slice(0, 13)) === Number(cnpj[13])
+	);
 };

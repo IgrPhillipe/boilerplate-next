@@ -1,19 +1,24 @@
+import { cnpjRegexp, cpfRegexp } from "@/features/shared/utils/regex";
+
+/**
+ * Masks a CPF or a CNPJ, numeric or alphanumeric. Anything else, a partial or
+ * wrong mask included, is shown as it came. Check digits aren't verified.
+ */
 export const toCpfCnpj = (value?: string | null): string => {
 	if (!value) return "-";
 
-	const digits = value.replace(/\D/g, "");
+	const document = value.trim().toUpperCase();
 
-	if (digits.length === 11) {
-		// CPF: XXX.XXX.XXX-XX
-		return digits.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, "$1.$2.$3-$4");
+	if (cpfRegexp.test(document)) {
+		return document
+			.replace(/\D/g, "")
+			.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, "$1.$2.$3-$4");
 	}
 
-	if (digits.length === 14) {
-		// CNPJ: XX.XXX.XXX/XXXX-XX
-		return digits.replace(
-			/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/,
-			"$1.$2.$3/$4-$5",
-		);
+	if (cnpjRegexp.test(document)) {
+		return document
+			.replace(/[./-]/g, "")
+			.replace(/(.{2})(.{3})(.{3})(.{4})(.{2})/, "$1.$2.$3/$4-$5");
 	}
 
 	return value;
