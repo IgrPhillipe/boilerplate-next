@@ -18,6 +18,11 @@ describe("parseNumber", () => {
 		{ input: "-1,5", expected: -1.5 },
 		{ input: "R$ -1.500", expected: -1500 },
 		{ input: "-1.5", expected: -1.5 },
+		{ input: "−5", expected: -5 },
+		{ input: "- ,5", expected: -0.5 },
+		{ input: "-US$ 5", expected: -5 },
+		{ input: "pre-pago 5", expected: 5 },
+		{ input: "covid-19", expected: 19 },
 	])("$input parses to $expected", ({ input, expected }) => {
 		const value = parseNumber(input);
 
