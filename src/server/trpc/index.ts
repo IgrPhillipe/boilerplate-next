@@ -1,4 +1,5 @@
 import { initTRPC, TRPCError } from "@trpc/server";
+import { isKyError } from "ky";
 import superjson from "superjson";
 import { ZodError, z } from "zod";
 
@@ -18,7 +19,12 @@ const t = initTRPC.context<Context>().create({
 				...shape,
 				message: INTERNAL_ERROR_MESSAGE,
 				// An output that fails validation is a 500 with a ZodError cause.
-				data: { ...data, zodError: null },
+				data: {
+					...data,
+					zodError: null,
+					// ky already retried it, so the client must not (`@/lib/retry`).
+					externalCallFailed: isKyError(error.cause),
+				},
 			};
 		}
 

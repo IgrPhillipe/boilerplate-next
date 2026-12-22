@@ -1,25 +1,17 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { createTRPCClient, httpBatchLink } from "@trpc/client";
+import { createTRPCClient } from "@trpc/client";
 import { useState } from "react";
-import superjson from "superjson";
 
 import { TRPCProvider } from "@/lib/trpc";
-import { trpcUrl } from "@/lib/trpcUrl";
+import { buildTrpcLink } from "@/lib/trpcLink";
 import type { AppRouter } from "@/server/trpc/routers/app";
 
 export const TrpcProvider = ({ children }: { children: React.ReactNode }) => {
 	const queryClient = useQueryClient();
 	const [trpcClient] = useState(() =>
-		createTRPCClient<AppRouter>({
-			links: [
-				httpBatchLink({
-					url: trpcUrl(),
-					transformer: superjson,
-				}),
-			],
-		}),
+		createTRPCClient<AppRouter>({ links: [buildTrpcLink()] }),
 	);
 
 	return (
