@@ -11,6 +11,7 @@ Starter template for full-stack Next.js apps. It comes with GitHub sign-in, a tR
 - Prisma schema with the Better Auth models (`User`, `Session`, `Account`, `Verification`) and a Docker Compose PostgreSQL 17 service
 - A ky client for external APIs, with MSW mocks turned on by `NEXT_PUBLIC_API_MOCKING`
 - Zod-validated environment variables
+- Security headers on every response, and error and not-found screens that never show an error's message
 
 ## Tech Stack
 

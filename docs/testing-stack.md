@@ -94,6 +94,8 @@ Fixtures in `src/tests/fixtures/`:
 | `db.ts`         | `buildDb()`, a client for the run's test database, and `clearDb()`, which empties every table.                                                                                                                                                                     |
 | `trpc.ts`       | `callOverHttp({ router, path, input, headers?, auth?, db? })`: a query through the same fetch adapter and `buildCreateContext` as `/api/trpc`, with the session read from the `headers` cookie by `auth`; returns `{ status, data, error }`.                       |
 
+The files in `src/tests/` read `process.env` directly. The one-config-module rule of `standards.md` is for the app's code: these helpers build the environment of the processes under test, and read the `DB_*` variables to create and drop test databases.
+
 ## 5. Templates
 
 Journey:
