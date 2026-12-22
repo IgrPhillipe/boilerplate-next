@@ -7,65 +7,32 @@ export const REQUESTED_PATH_HEADER = "x-requested-path";
 /** Stands in for the app's origin: only a path of the app resolves to it. */
 const APP_ORIGIN = "http://app.invalid";
 
-const MAX_LENGTH = 2000;
+/** `//` or `\` in the path, which can start another host, or a control character. */
+const UNSAFE = /^[^?#]*(?:\/\/|\\)|\p{Cc}/u;
 
 /** Signing in leads back to none of these: sign-in would loop, the API is no page. */
-const NOT_A_CALLBACK = /^\/(?:sign-in|api)(?:\/|$)/i;
-
-/** What a browser, a proxy or a router could read as the start of another host. */
-const AMBIGUOUS_PATH = /\/\/|\\|\p{Cc}/u;
-
-const CONTROL_CHARACTER = /\p{Cc}/u;
-
-const isDecodable = (path: string) => {
-	try {
-		decodeURIComponent(path);
-		return true;
-	} catch {
-		return false;
-	}
-};
-
-/** The path with its ASCII characters decoded however many times they were encoded. */
-const decodeFully = (path: string): string => {
-	const decoded = path.replace(/%([0-7][\da-f])/gi, (_, hex: string) =>
-		String.fromCharCode(Number.parseInt(hex, 16)),
-	);
-	return decoded === path ? path : decodeFully(decoded);
-};
+const NOT_A_CALLBACK = /^\/(?:sign-in|api)(?:[/?#]|$)/i;
 
 /**
  * The page to go to after signing in: `value`, normalized, when it is a path of
- * this app, and `/` otherwise. `value` comes from the URL, a form or a header, so
- * anyone can choose it: call this where the redirect happens, even when the link
- * was built with it.
+ * this app, and `/` otherwise. Anyone can choose `value`, so call this where the
+ * redirect happens, even when the link was built with it.
  */
 export const safeCallbackUrl = (value: unknown): string => {
-	if (typeof value !== "string" || value.length > MAX_LENGTH) {
+	if (typeof value !== "string" || !value.startsWith("/")) {
 		return DEFAULT_CALLBACK_URL;
 	}
-	// The URL parser drops tabs and line breaks and reads "\" as "/", so they go first.
-	const [writtenPath] = value.split(/[?#]/);
-	if (
-		!value.startsWith("/") ||
-		CONTROL_CHARACTER.test(value) ||
-		AMBIGUOUS_PATH.test(writtenPath)
-	) {
-		return DEFAULT_CALLBACK_URL;
-	}
+	// Before the URL parser, which drops line breaks and reads "\" as "/".
+	if (UNSAFE.test(value)) return DEFAULT_CALLBACK_URL;
 
 	const url = URL.parse(value, APP_ORIGIN);
-	if (url?.origin !== APP_ORIGIN || !isDecodable(url.pathname)) {
+	if (url?.origin !== APP_ORIGIN) return DEFAULT_CALLBACK_URL;
+
+	const path = `${url.pathname}${url.search}${url.hash}`;
+	if (UNSAFE.test(path) || NOT_A_CALLBACK.test(path)) {
 		return DEFAULT_CALLBACK_URL;
 	}
-
-	// Checked again once resolved: "/.//evil.example" becomes "//evil.example".
-	const path = decodeFully(url.pathname);
-	if (AMBIGUOUS_PATH.test(path) || NOT_A_CALLBACK.test(path)) {
-		return DEFAULT_CALLBACK_URL;
-	}
-
-	return `${url.pathname}${url.search}${url.hash}`;
+	return path;
 };
 
 /** The sign-in page, with the way back to `requested` when signing in may lead there. */
