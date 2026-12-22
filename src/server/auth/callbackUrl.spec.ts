@@ -66,6 +66,7 @@ const REFUSED = [
 	// Back to where signing in starts, or to the API
 	"/sign-in",
 	"/sign-in/",
+	"/Sign-In",
 	"/sign-in?callbackUrl=/dashboard",
 	"/dashboard/../sign-in",
 	"/%73ign-in",
