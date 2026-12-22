@@ -135,9 +135,7 @@ describe("tRPC queries", () => {
 	});
 
 	test("a query whose response is cut while its body is read is sent 3 times", async () => {
-		const { client, calls } = buildClient(() =>
-			Promise.resolve(cutResponse()),
-		);
+		const { client, calls } = buildClient(() => Promise.resolve(cutResponse()));
 
 		await settle(runQuery(() => client.fail.query()));
 
@@ -231,6 +229,9 @@ describe("tRPC queries", () => {
 		{ header: "3600", wait: 5000 },
 		{ header: "Thu, 15 Jan 2026 15:00:04 GMT", wait: 4000 },
 		{ header: "soon", wait: 1000 },
+		{ header: "1.5", wait: 1000 },
+		{ header: "-5", wait: 1000 },
+		{ header: "3, 4", wait: 1000 },
 	])(
 		'the first retry after Retry-After "$header" waits $wait ms',
 		async ({ header, wait }) => {
@@ -290,9 +291,7 @@ describe("mutations", () => {
 	});
 
 	test("a mutation whose response is cut is sent once", async () => {
-		const { client, calls } = buildClient(() =>
-			Promise.resolve(cutResponse()),
-		);
+		const { client, calls } = buildClient(() => Promise.resolve(cutResponse()));
 		const mutation = new MutationObserver(getQueryClient(), {
 			mutationFn: () => client.write.mutate(),
 		});
