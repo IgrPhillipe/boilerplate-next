@@ -13,6 +13,8 @@ This repository meets [`testing.md`](testing.md) with Vitest (rules and contract
 
 There is no Content kind: the app ships no catalogs or seed data. A spec file never takes a name that Next.js routes (`page`, `layout`, `route`), so `next build` never picks it up.
 
+A contract of the production server itself is `<file>.start.spec.ts`, in the Vitest project `start`: `pnpm test:start` runs it against the last `pnpm build`, with `next start` on a free port. `src/instrumentation.start.spec.ts` is the one there is.
+
 ## 2. Sensitive modules
 
 These paths are on the sensitive list and keep 90% line and branch coverage, per file (`SENSITIVE_MODULES` in `vitest.config.ts`):
@@ -190,6 +192,8 @@ Route table. There is no tRPC procedure yet: `src/server/trpc/routers/app.ts` is
 | `GET /api/auth/get-session`                                | Names the signed-in user                                                 | Answers `null` when no one is signed in                                                                                                                                   | `auth.e2e.ts`                                                                       | Done                                              |
 | `/api/trpc/[trpc]` (`protectedProcedure`, `createContext`) | The call runs as the user of the session cookie, and reads the database  | UNAUTHORIZED without a session, with a cookie signed with another secret, and when the cookie's user was deleted                                                          | `src/server/trpc/index.spec.ts`, `index.db.spec.ts`                                 | Done, on test procedures: the app router is empty |
 
+Start of the production server (`register()`, `src/instrumentation.ts`): it starts and renders `/sign-in` on a complete environment, and exits with 1, naming the variables and printing no value, on an invalid one. Tests: `src/instrumentation.start.spec.ts`, `src/instrumentation.spec.ts`.
+
 Migrations that rewrite data: `src/server/db/migrations.db.spec.ts` rebuilds the database as the migration before it left it, in a schema of its own, runs the migration and reads the rows back. It covers `20261219120000_better_auth`, which turns Auth.js data into Better Auth's (verified e-mails, GitHub links); a later migration that rewrites data adds its tests there.
 
 Journey map:
@@ -209,17 +213,18 @@ Journey map:
 | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `pnpm test`          | `vitest run --project unit`: rules and contracts without a database                                                                                                                                                                                                                              |
 | `pnpm test:coverage` | The same, with the thresholds of section 2                                                                                                                                                                                                                                                       |
+| `pnpm test:start`    | `vitest run --project start`: the built server, so run `pnpm build` first                                                                                                                                                                                                                        |
 | `pnpm test:e2e`      | `vitest run --project db`, then `playwright test` against a `pnpm dev` it starts on `<DB_NAME>_e2e`. Needs Postgres: run `pnpm db:up` first, and stop your own `pnpm dev`                                                                                                                        |
 | `pnpm check`         | `pnpm standards` (the shared files match `standards/manifest.json`), `pnpm lint` (Biome and ESLint), `pnpm type-check` and `pnpm test`; the pre-push hook. Lint and type-check run `pnpm typegen` (`next typegen`) first, so the route types (`LayoutProps`, `PageProps`) exist on a fresh clone |
 
-CI has two jobs. `ci` runs `pnpm standards`, generates the Prisma client, then runs type-check, lint, `pnpm test:coverage` and the build. `e2e` starts a Postgres service, generates the Prisma client, installs Chromium and runs `pnpm test:e2e`: each global setup (Vitest's, then Playwright's) creates its test database, applies the migrations and drops the database at the end. A failed run uploads the Playwright report.
+CI has two jobs. `ci` runs `pnpm standards`, generates the Prisma client, then runs type-check, lint, `pnpm test:coverage`, the build and `pnpm test:start`. It has no `.env` and no secrets: installing and building need neither. `e2e` starts a Postgres service, generates the Prisma client, installs Chromium and runs `pnpm test:e2e`: each global setup (Vitest's, then Playwright's) creates its test database, applies the migrations and drops the database at the end. A failed run uploads the Playwright report.
 
 ## 8. Enforcement
 
 - **ESLint on `src/**/*.spec.{ts,tsx}`** (`@vitest/eslint-plugin`): `consistent-test-it` (`test`, never `it`), `valid-title` with the banned words, `prefer-lowercase-title`, `no-focused-tests`, `no-disabled-tests`, `no-conditional-in-test`, `no-conditional-expect`, `expect-expect`.
 - **ESLint on `src/tests/e2e/**/*.ts`** (`eslint-plugin-playwright`): the same title rules, `no-focused-test`, `no-skipped-test`, `no-conditional-in-test`, `no-wait-for-timeout`, `expect-expect`.
 - **Both:** `eslint-comments/require-description`, so a skipped test carries its reason in the disable comment; `no-restricted-syntax` rejects a `try` inside `test`, `test.each(...)` and `test.concurrent`; `no-restricted-globals`, `no-restricted-properties` (`window.` and `globalThis.`) and `no-restricted-imports` reject `setTimeout`, `setInterval` and `timers/promises`. In Playwright files `no-skipped-test` has `allowConditional: false, disallowFixme: true`, so any skip or fixme needs an eslint-disable comment with a reason.
-- **Vitest:** `environment: "node"`, no globals (the default), project `unit` includes `src/**/*.spec.{ts,tsx}` and leaves out `*.db.spec.ts`, project `db` includes only `src/**/*.db.spec.ts`, `fileParallelism: false` in `db`, and `retry` at its default, 0. `coverage.thresholds` hold the section 2 paths at 90, per file.
+- **Vitest:** `environment: "node"`, no globals (the default), project `unit` includes `src/**/*.spec.{ts,tsx}` (and `*.spec.ts` at the root) and leaves out `*.db.spec.ts` and `*.start.spec.ts`, project `start` includes only `src/**/*.start.spec.ts`, project `db` includes only `src/**/*.db.spec.ts`, `fileParallelism: false` in `db`, and `retry` at its default, 0. `coverage.thresholds` hold the section 2 paths at 90, per file.
 - **Playwright:** `testMatch` is a regex on the whole path, `/src\/tests\/e2e\/[^/]+\.e2e\.ts$/`, so nested files are not picked up (a string pattern matches the basename); `forbidOnly: true`, `retries: 0`, `timezoneId` and `webServer.env.TZ` set to `TIME_ZONE`.
 
 ## 9. Not in place yet
