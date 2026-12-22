@@ -60,11 +60,12 @@ An app adds the rules of its own domain here and to `SENSITIVE_MODULES`.
 
 - starts the page clock at `NOW`, ticking;
 - aborts requests to any origin but the app;
-- fails the test on a console error or an uncaught exception, except the ones a forced failure causes.
+- fails the test on a console error or an uncaught exception, except the ones a forced failure causes and the ones the journey expects.
 
-It gives the journey three helpers:
+It gives the journey four helpers:
 
 - `app.failWith(failure)` makes the mock of an external API answer a call with an error from the next page load on; `path` is what follows `NEXT_PUBLIC_API_URL`. It leaves the failure in `localStorage` (`src/mocks/failures.ts`), and `src/mocks/browser.ts` turns it into an MSW handler that wins over the regular ones.
+- `app.expectError(pattern)` lets through the console errors the journey provokes on purpose.
 - `app.mocksReady()` waits until the MSW worker answers (`MockWorker` marks `<html data-mock-worker="ready">`). Calls made through `http` already wait for it; call it after a page load, before relying on a mock in any other way.
 - `app.joinGitHub()` makes GitHub's authorize page offer an "Authorize" link, which signs in a new made-up user, and returns their e-mail.
 
@@ -199,7 +200,7 @@ Route table. A new route, procedure or action adds a row in the same PR.
 | `/`, `/sign-in`                                               | A visitor opens the page                                                                                  | -                                                                                                                                                                                             | `routes.e2e.ts`, `proxy.spec.ts`                                                                         | Done   |
 | `signInWithGitHub` (action)                                   | Sends the visitor to GitHub's authorize page with the app's callback, and back to the page they asked for | Without GitHub keys: the button is hidden, and the action sends the visitor back to `/sign-in`. A `callbackUrl` that isn't a page of the app leads to `/`                                     | `auth.e2e.ts`, `src/server/auth/callbackUrl.spec.ts`, `flows.spec.ts`, `config.spec.ts`, `index.spec.ts` | Done   |
 | `signOut` (action, for a page without JavaScript)             | Ends the session and goes to `/sign-in`                                                                   | -                                                                                                                                                                                             | `auth.e2e.ts`, `src/server/auth/flows.spec.ts`                                                           | Done   |
-| `POST /api/auth/sign-out` (`leaveSession`)                    | Ends the session, clears the query cache and loads `/sign-in`                                             | When the session doesn't end, nothing is cleared and the error screen shows                                                                                                                   | `auth.e2e.ts`, `src/lib/leaveSession.spec.ts`                                                            | Done   |
+| `POST /api/auth/sign-out` (`leaveSession`)                    | Ends the session, clears the query cache and loads `/sign-in`                                             | When the session doesn't end, nothing is cleared and the error screen shows                                                                                                                   | `auth.e2e.ts`, `errors.e2e.ts`, `src/lib/leaveSession.spec.ts`                                                            | Done   |
 | `POST /api/auth/sign-in/social`                               | -                                                                                                         | 403 when its `callbackURL` is on another site                                                                                                                                                 | `auth.e2e.ts`                                                                                            | Done   |
 | `GET /api/auth/get-session`                                   | Names the signed-in user                                                                                  | Answers `null` when no one is signed in                                                                                                                                                       | `auth.e2e.ts`                                                                                            | Done   |
 | `/api/trpc/[trpc]` (`protectedProcedure`, `createContext`)    | The call runs as the user of the session cookie, and reads the database                                   | UNAUTHORIZED without a session, with a cookie signed with another secret, and when the cookie's user was deleted                                                                              | `src/server/trpc/index.spec.ts`, `index.db.spec.ts`, `src/app/api/trpc/[trpc]/handler.spec.ts`           | Done   |
@@ -208,6 +209,8 @@ Route table. A new route, procedure or action adds a row in the same PR.
 Start of the production server (`register()`, `src/instrumentation.ts`): it starts and renders `/sign-in` on a complete environment, and exits with 1, naming the variables and printing no value, on an invalid one. Tests: `src/instrumentation.start.spec.ts`, `src/instrumentation.spec.ts`.
 
 Response headers (`next.config.ts`): every response of the built server carries the security headers and no `X-Powered-By`, and `Strict-Transport-Security` is left out of development. Tests: `src/securityHeaders.start.spec.ts`, `next.config.spec.ts`.
+
+Screens for what went wrong: `src/app/not-found.tsx` answers an unknown address, and `src/app/error.tsx` a page that throws. Neither shows the error's message or stack. Tests: `errors.e2e.ts`, `src/app/error-screen.spec.tsx`.
 
 Migrations that rewrite data: `src/server/db/migrations.db.spec.ts` rebuilds the database as the migration before it left it, in a schema of its own, runs the migration and reads the rows back. It covers `20261219120000_better_auth`, which turns Auth.js data into Better Auth's (verified e-mails, GitHub links); a later migration that rewrites data adds its tests there.
 
@@ -222,6 +225,8 @@ Journey map:
 | Every public route opens without a console error                              | `routes.e2e.ts` | Done                                                                                         |
 | A signed-in user opens a protected page                                       | `auth.e2e.ts`   | Done                                                                                         |
 | A signed-in user signs out, and going back shows nothing of them              | `auth.e2e.ts`   | Done: Playwright turns off the browser's frozen pages, so a journey fires their event itself |
+| An unknown address shows the not-found screen, with status 404               | `errors.e2e.ts` | Done                                                                                         |
+| A page that throws shows the error screen, and trying again recovers          | `errors.e2e.ts` | Done: a sign-out answered 500 by the journey throws, so the app holds no test code           |
 | A journey forces an error on a call to an external API                        | `mocks.e2e.ts`  | Done: no screen calls one yet, so the page calls it itself                                   |
 
 ## 7. Commands and CI

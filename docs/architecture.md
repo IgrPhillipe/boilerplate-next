@@ -56,6 +56,8 @@ Imports go through the `@/*` alias — see `docs/standards.md`, "Imports".
 ```
 src/app/
 ├── layout.tsx                # root layout: <Providers>, global CSS
+├── error.tsx                 # the screen of a page that throws
+├── not-found.tsx             # the screen of an unknown address
 ├── protected-pages.spec.ts   # fails when a protected page skips requireSession()
 ├── (app)/
 │   ├── page.tsx              # imports HomePage from @/features/home
@@ -68,6 +70,15 @@ src/app/
     ├── auth/[...all]/route.ts
     └── trpc/[trpc]/route.ts
 ```
+
+---
+
+## Error and not-found screens
+
+- `src/app/not-found.tsx` answers an unknown address and `notFound()`.
+- `src/app/error.tsx` takes the place of a page that throws, with "Try again" (`retry()` asks for the page and renders it again). It never shows the error's message or stack, only the `digest` that Next.js gives an error thrown on the server.
+- Both render `StatusScreen` (`src/components/StatusScreen/`): a `main` landmark whose heading takes the focus, with a link home.
+- A failure in the root layout or in `Providers` is above `error.tsx`, so Next.js's own global error screen shows. An app that grows either one adds `src/app/global-error.tsx`.
 
 ---
 
@@ -198,13 +209,13 @@ src/providers/
 
 ## State
 
-| Type                  | Tool                    | Location                                                     |
-| --------------------- | ----------------------- | ------------------------------------------------------------ |
-| Server / cache        | TanStack Query / tRPC   | `useTRPC()`, or `services/<entity>/hooks/` for external APIs |
-| Global client-side    | Zustand                 | `features/shared/store/`                                     |
-| Feature-scoped global | Zustand slice           | `features/<feature>/store/`                                  |
-| Local component       | `useState`              | inline                                                       |
-| Local persisted       | `useLocalStorage`       | `features/shared/hooks/`                                     |
+| Type                  | Tool                  | Location                                                     |
+| --------------------- | --------------------- | ------------------------------------------------------------ |
+| Server / cache        | TanStack Query / tRPC | `useTRPC()`, or `services/<entity>/hooks/` for external APIs |
+| Global client-side    | Zustand               | `features/shared/store/`                                     |
+| Feature-scoped global | Zustand slice         | `features/<feature>/store/`                                  |
+| Local component       | `useState`            | inline                                                       |
+| Local persisted       | `useLocalStorage`     | `features/shared/hooks/`                                     |
 
 ---
 
@@ -306,7 +317,7 @@ Not covered:
 - Other tabs of the same browser keep what they show until they load or ask for data again, when they get `UNAUTHORIZED` or sign-in.
 - A session that ends without the button (it expires, or its user is deleted) leaves the cache as it is until the next page load. Signing in through GitHub is one.
 - What the app itself saves in the browser (`useLocalStorage`) stays: clear personal data there yourself.
-- If the sign-out request fails, the user stays signed in and nothing is cleared. The error reaches the nearest error boundary, whose screen takes the place of the page.
+- If the sign-out request fails, the user stays signed in and nothing is cleared. The error reaches the nearest error boundary, `src/app/error.tsx`, whose screen takes the place of the page.
 
 ---
 

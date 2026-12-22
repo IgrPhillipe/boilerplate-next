@@ -25,6 +25,11 @@ export type App = {
 	 */
 	failWith: (failure: MockFailure) => Promise<void>;
 	/**
+	 * Lets through the console errors a journey provokes on purpose: those whose
+	 * text or source URL matches `pattern`.
+	 */
+	expectError: (pattern: RegExp) => void;
+	/**
 	 * Makes GitHub's authorize page offer "Authorize", which sends a new made-up
 	 * user back to the app. Returns the e-mail that user signs in with.
 	 */
@@ -94,6 +99,7 @@ export const test = base.extend<Fixtures, WorkerFixtures>({
 		async ({ page, context, baseURL }, use) => {
 			const errors: string[] = [];
 			const failures: MockFailure[] = [];
+			const expected: RegExp[] = [];
 			const appOrigin = new URL(baseURL ?? "http://localhost:3000").origin;
 			const isForcedFailure = (message: ConsoleMessage) =>
 				failures.some((failure) =>
@@ -101,6 +107,8 @@ export const test = base.extend<Fixtures, WorkerFixtures>({
 				);
 			page.on("console", (message) => {
 				if (message.type() !== "error" || isForcedFailure(message)) return;
+				const source = `${message.text()} ${message.location().url}`;
+				if (expected.some((pattern) => pattern.test(source))) return;
 				errors.push(message.text());
 			});
 			page.on("pageerror", (error) => errors.push(error.message));
@@ -122,6 +130,9 @@ export const test = base.extend<Fixtures, WorkerFixtures>({
 						([key, value]) => localStorage.setItem(key, value),
 						[MOCK_FAILURES_KEY, JSON.stringify(failures)],
 					);
+				},
+				expectError: (pattern) => {
+					expected.push(pattern);
 				},
 				joinGitHub: async () => {
 					const login = `user-${crypto.randomUUID()}`;
