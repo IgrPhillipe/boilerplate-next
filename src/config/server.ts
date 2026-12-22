@@ -27,7 +27,8 @@ const serverEnvSchema = z
 		DB_PORT: z.coerce
 			.number({ error: "DB_PORT must be a port number" })
 			.int()
-			.positive(),
+			.positive()
+			.max(65_535, "DB_PORT must be a port number"),
 		DB_USER: required("DB_USER"),
 		DB_PASSWORD: required("DB_PASSWORD"),
 		DB_NAME: required("DB_NAME"),
@@ -38,7 +39,10 @@ const serverEnvSchema = z
 				32,
 				"BETTER_AUTH_SECRET must be at least 32 characters (generate one with `openssl rand -base64 32`)",
 			),
-		BETTER_AUTH_URL: z.url({ error: "BETTER_AUTH_URL must be a URL" }),
+		BETTER_AUTH_URL: z.url({
+			protocol: /^https?$/,
+			error: "BETTER_AUTH_URL must be an http or https URL",
+		}),
 		GITHUB_CLIENT_ID: optional,
 		GITHUB_CLIENT_SECRET: optional,
 		OPENAI_API_KEY: optional,

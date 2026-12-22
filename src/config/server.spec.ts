@@ -44,10 +44,22 @@ describe("parseServerEnv", () => {
 		);
 	});
 
-	test("parsing fails when BETTER_AUTH_URL is not a URL", () => {
-		const env = buildServerEnv({ BETTER_AUTH_URL: "app dot test" });
+	test.each([
+		{ value: "app dot test", reason: "not a URL" },
+		{ value: "localhost:3000", reason: "missing its scheme" },
+		{ value: "ftp://app.test", reason: "not http or https" },
+	])("parsing fails when BETTER_AUTH_URL is $reason", ({ value }) => {
+		const env = buildServerEnv({ BETTER_AUTH_URL: value });
 
-		expect(() => parseServerEnv(env)).toThrow(/BETTER_AUTH_URL must be a URL/);
+		expect(() => parseServerEnv(env)).toThrow(
+			/BETTER_AUTH_URL must be an http or https URL/,
+		);
+	});
+
+	test("parsing fails when DB_PORT is above the last port", () => {
+		const env = buildServerEnv({ DB_PORT: "65536" });
+
+		expect(() => parseServerEnv(env)).toThrow(/DB_PORT must be a port number/);
 	});
 
 	test("an optional key is unset when it is blank", () => {
