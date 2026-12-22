@@ -33,7 +33,7 @@ These paths are on the sensitive list and keep 90% line and branch coverage, per
 | `src/lib/retry.ts`                               | What is retried, how often and after how long                                                                    |
 | `src/lib/http.ts`, `trpcLink.ts`                 | The same for external APIs, and the failures of the tRPC transport                                               |
 | `src/lib/leaveSession.ts`, `reloadWhenThawed.ts` | Signing out leaves none of the user's data in the tab                                                            |
-| `src/mocks/refuseUnhandledApiCall.ts`            | Platform trap: with mocks on, no call to an API reaches a real one                                               |
+| `src/mocks/refuseUnhandledApiCall.ts`            | Platform trap: with mocks on, no call to `NEXT_PUBLIC_API_URL` or to the app's `/api` reaches a real API         |
 | `src/lib/trpcUrl.ts`                             | Where the client sends its calls on the server                                                                   |
 | `src/proxy.ts`                                   | The guard that sends visitors without a session cookie from `/dashboard` to sign-in, with the way back           |
 | `src/features/shared/schemas/primitives.ts`      | Input validation: CPF, CNPJ, e-mail, phone, CEP, numbers                                                         |

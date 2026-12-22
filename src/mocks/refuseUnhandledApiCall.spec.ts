@@ -3,6 +3,7 @@ import {
 	afterAll,
 	afterEach,
 	beforeAll,
+	beforeEach,
 	describe,
 	expect,
 	test,
@@ -14,9 +15,9 @@ import { refuseUnhandledApiCall } from "./refuseUnhandledApiCall";
 // Nothing listens on port 65535: a call that is let through rejects.
 const ORIGIN = "http://127.0.0.1:65535";
 
-vi.mock("@/config", () => ({
-	AppConfig: { API_URL: "http://127.0.0.1:65535/api" },
-}));
+const API_URL = `${ORIGIN}/api`;
+const config = vi.hoisted(() => ({ API_URL: "" }));
+vi.mock("@/config", () => ({ AppConfig: config }));
 
 // The page's address, which a browser gives the callback.
 const APP = "http://127.0.0.1:65534";
@@ -26,6 +27,9 @@ const server = setupServer();
 /** What the callback returned to MSW, call by call. */
 const outcomes: unknown[] = [];
 
+beforeEach(() => {
+	config.API_URL = API_URL;
+});
 beforeAll(() =>
 	server.listen({
 		onUnhandledFrame: (unhandled) => {
@@ -63,12 +67,25 @@ describe("refuseUnhandledApiCall", () => {
 		await expect(outcomes[0]).rejects.toMatchObject({ status: 501 });
 	});
 
-	test("a call to the app's /api with no handler is answered 501", async () => {
+	test.each([
+		{ url: API_URL },
+		{ url: `${API_URL}?page=2` },
+		{ url: `${APP}/api` },
+		{ url: `${APP}/api/things` },
+	])("a call to $url with no handler is answered 501", async ({ url }) => {
 		vi.spyOn(console, "error").mockImplementation(() => undefined);
 
-		const response = await fetch(`${APP}/api/things`);
+		const response = await fetch(url);
 
 		expect(response.status).toBe(501);
+	});
+
+	test("with the API at the root of the app's origin, the app's files are let through", async () => {
+		config.API_URL = "/";
+
+		const request = fetch(`${APP}/_next/static/chunk.js`);
+
+		await expect(request).rejects.toThrow("fetch failed");
 	});
 
 	test.each([

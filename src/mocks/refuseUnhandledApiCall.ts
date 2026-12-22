@@ -23,13 +23,13 @@ const isMockedCall = (url: string) => {
 	const appOrigin = window.location.origin;
 	if (origin === appOrigin) {
 		if (OWN_ROUTE.test(pathname)) return false;
-		if (pathname.startsWith("/api/")) return true;
+		if (`${pathname}/`.startsWith("/api/")) return true;
 	}
 	const base = new URL(
 		`${AppConfig.API_URL.replace(/\/+$/, "")}/`,
 		window.location.href,
 	).href;
-	return base !== `${appOrigin}/` && url.startsWith(base);
+	return base !== `${appOrigin}/` && `${origin}${pathname}/`.startsWith(base);
 };
 
 /**
