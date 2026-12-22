@@ -35,6 +35,7 @@ describe("isValidCPF", () => {
 
 	test.each([
 		["741.852.963-56", "a wrong check digit"],
+		["74185296363", "a wrong first check digit"],
 		["111.111.111-11", "one repeated digit"],
 		["741.852.96355", "a partial mask"],
 		["741-852-963.55", "the separators swapped"],

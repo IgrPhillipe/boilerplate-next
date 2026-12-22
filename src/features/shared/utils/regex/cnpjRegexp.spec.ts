@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 
-import { isValidCNPJ } from "./cnpjRegexp";
+import { cnpjRegexp, isValidCNPJ } from "./cnpjRegexp";
 
 describe("isValidCNPJ", () => {
 	test("a CNPJ is valid when its check digits are right", () => {
@@ -23,6 +23,7 @@ describe("isValidCNPJ", () => {
 
 	test.each([
 		["47.385.216/0001-96", "a wrong first check digit"],
+		["47385216000100", "a wrong first check digit and the second one for it"],
 		["47.385.216/0001-87", "a wrong second check digit"],
 		["11.111.111/1111-11", "one repeated digit"],
 		["47.385.216000186", "a partial mask"],
@@ -52,4 +53,15 @@ describe("isValidCNPJ with the other forms", () => {
 
 		expect(valid).toBe(true);
 	});
+});
+
+describe("cnpjRegexp", () => {
+	test.each(["12ABC34501DEA5", "12ABC34501DE3A"])(
+		"%j doesn't match, because an unmasked CNPJ ends in two digits",
+		(input) => {
+			const matches = cnpjRegexp.test(input);
+
+			expect(matches).toBe(false);
+		},
+	);
 });
