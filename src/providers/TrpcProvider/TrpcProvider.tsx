@@ -6,6 +6,7 @@ import { useState } from "react";
 import superjson from "superjson";
 
 import { TRPCProvider } from "@/lib/trpc";
+import { trpcUrl } from "@/lib/trpcUrl";
 import type { AppRouter } from "@/server/trpc/routers/app";
 
 export const TrpcProvider = ({ children }: { children: React.ReactNode }) => {
@@ -14,7 +15,7 @@ export const TrpcProvider = ({ children }: { children: React.ReactNode }) => {
 		createTRPCClient<AppRouter>({
 			links: [
 				httpBatchLink({
-					url: "/api/trpc",
+					url: trpcUrl(),
 					transformer: superjson,
 				}),
 			],
