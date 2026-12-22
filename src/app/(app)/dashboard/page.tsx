@@ -1,9 +1,12 @@
 import { Button } from "@/components/ui/button";
 import { requireSession } from "@/server/auth";
 import { signOut } from "@/server/auth/actions";
+import { getCaller } from "@/server/trpc/getCaller";
 
 export default async function DashboardPage() {
-	const { user } = await requireSession();
+	await requireSession();
+	const caller = await getCaller();
+	const user = await caller.user.me();
 
 	return (
 		<main className="flex min-h-screen items-center justify-center">
