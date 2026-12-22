@@ -1,25 +1,24 @@
 import { getSessionCookie } from "better-auth/cookies";
 import { type NextRequest, NextResponse } from "next/server";
 
-export const PROTECTED_ROUTES = ["/dashboard"];
-
 /**
  * Sends visitors without a session cookie from a protected page to sign-in.
  * It only checks that the cookie exists, without a database read; the
  * protected layout and `protectedProcedure` check the session itself.
  */
 export const proxy = (request: NextRequest) => {
-	const isProtected = PROTECTED_ROUTES.some((route) =>
-		request.nextUrl.pathname.startsWith(route),
-	);
-
-	if (isProtected && !getSessionCookie(request)) {
+	if (!getSessionCookie(request)) {
 		return NextResponse.redirect(new URL("/sign-in", request.url));
 	}
 
 	return NextResponse.next();
 };
 
+/**
+ * The protected routes, each with everything below it: the only list of them,
+ * since Next.js reads the matcher as a literal. `/dashboard/:path*` matches
+ * `/dashboard` and `/dashboard/x`, not `/dashboardx`.
+ */
 export const config = {
-	matcher: ["/((?!api|_next/static|_next/image|favicon.ico).*)"],
+	matcher: ["/dashboard/:path*"],
 };

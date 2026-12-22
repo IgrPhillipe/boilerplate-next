@@ -1,9 +1,10 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 
+import { unstable_doesMiddlewareMatch as doesProxyMatch } from "next/experimental/testing/server";
 import { describe, expect, test } from "vitest";
 
-import { PROTECTED_ROUTES } from "@/proxy";
+import { config } from "@/proxy";
 
 const APP_DIR = import.meta.dirname;
 
@@ -20,7 +21,7 @@ const pages = readdirSync(APP_DIR, { recursive: true, encoding: "utf8" })
 	.map((file) => join(APP_DIR, file));
 
 const protectedPages = pages.filter((file) =>
-	PROTECTED_ROUTES.some((route) => routeOf(file).startsWith(route)),
+	doesProxyMatch({ config, url: routeOf(file) }),
 );
 
 describe("protected pages", () => {
