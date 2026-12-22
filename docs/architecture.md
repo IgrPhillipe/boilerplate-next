@@ -18,7 +18,7 @@ src/
 ├── server/           — Server-only: Better Auth, Prisma, tRPC
 ├── lib/              — Singletons (http, query client, tRPC, AI, flags, dayjs, utils)
 ├── config/           — Validated env vars (Zod)
-├── components/ui/    — shadcn/ui primitives
+├── components/       — Shared components, and shadcn/ui primitives in ui/
 ├── styles/           — Global CSS
 ├── types/            — Ambient declarations
 └── tests/            — Journeys (e2e/), fixtures (fixtures/) and the test database setup
@@ -37,6 +37,7 @@ What each folder imports:
 | `lib/`           | `config/`, `mocks/ready` (`lib/http.ts`), and the `AppRouter` type from `server/`                  |
 | `config/`        | itself only (`instrumentation.ts`, at the root of `src/`, imports `config/startup.ts`)             |
 | `components/ui/` | `lib/utils`                                                                                        |
+| `components/`    | `components/ui/` and `lib/`                                                                        |
 
 Only server code (pages, layouts, route handlers and server actions in `app/`) imports values from `server/`; client code may import its types (`import type { AppRouter }`), which the build erases. Nothing imports `app/`.
 
@@ -213,6 +214,7 @@ src/providers/
 | File                    | Exports                                    | Usage                                             |
 | ----------------------- | ------------------------------------------ | ------------------------------------------------- |
 | `lib/http.ts`           | `http` (ky)                                | Client for external APIs                          |
+| `lib/leaveSession.ts`   | `leaveSession`                             | Signs out and clears what the tab holds           |
 | `lib/retry.ts`          | retry policy, `TransportError`             | What is retried, how often and after how long     |
 | `lib/trpcLink.ts`       | `buildTrpcLink`                            | The batch link to `/api/trpc`                     |
 | `lib/trpcUrl.ts`        | `trpcUrl`                                  | Relative in the browser, absolute on the server   |
@@ -246,19 +248,52 @@ The client module reads each `NEXT_PUBLIC_*` variable by its full name so Next.j
 
 [Better Auth](https://www.better-auth.com) with the Prisma adapter, GitHub as the only provider, and sessions stored in the database (`Session` table). A session lasts 7 days and is renewed once a day while in use (`SESSION_LIFETIME` in `config.ts`). The cookie holds a signed session token; every check reads the session from the database, so signing out or deleting a user ends the session at once.
 
-| Piece                                     | Role                                                                                                                                                                                                                                                                                                 |
-| ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/server/auth/config.ts`               | `buildAuthOptions()`: providers, secret, base URL and session lifetime; `isGitHubConfigured()`. Imports nothing server-only, so test fixtures build the same rules on their own database                                                                                                             |
-| `src/server/auth/index.ts`                | `getAuth()` (the instance, with `nextCookies()` last), `isGitHubSignInOffered()`, and `getSession()` / `requireSession()` built by `buildSessionHelpers()` in `session.ts`: `getSession()` reads the session once per render (React `cache`), `requireSession()` redirects to `/sign-in` without one |
-| `src/server/auth/actions.ts`              | Server actions that wrap the flows of `flows.ts` (`buildAuthFlows()`): `signInWithGitHub` (starts OAuth, back to `/`; back to `/sign-in` when GitHub isn't configured) and `signOut` (back to `/sign-in`)                                                                                            |
-| `src/app/api/auth/[...all]/route.ts`      | Better Auth's HTTP API under `/api/auth` (OAuth callback, `get-session`, `sign-out`)                                                                                                                                                                                                                 |
-| `src/proxy.ts`                            | Redirects a request under `/dashboard` without a session cookie to `/sign-in`. It only checks that the cookie exists (`getSessionCookie`), without a database read, so it is fast but can be fooled by a stale or forged cookie                                                                      |
-| `src/app/(app)/dashboard/`                | `layout.tsx` and `page.tsx` both call `requireSession()`. The layout alone isn't enough: a page renders and runs alongside its layout, so a page that skips the check leaks its output and runs its server code even when the layout redirects                                                       |
-| `protectedProcedure` (`src/server/trpc/`) | The real check for the API: `createContext` (built by `buildCreateContext({ auth, db })`) reads the session from the request's cookie; without one the call fails with `UNAUTHORIZED`                                                                                                                |
+| Piece                                     | Role                                                                                                                                                                                                                                                                                                                                          |
+| ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/server/auth/config.ts`               | `buildAuthOptions()`: providers, secret, base URL and session lifetime; `isGitHubConfigured()`. Imports nothing server-only, so test fixtures build the same rules on their own database                                                                                                                                                      |
+| `src/server/auth/index.ts`                | `getAuth()` (the instance, with `nextCookies()` last), `isGitHubSignInOffered()`, and `getSession()` / `requireSession()` built by `buildSessionHelpers()` in `session.ts`: `getSession()` reads the session once per render (React `cache`), `requireSession()` redirects to `/sign-in` without one, with the way back to the page asked for |
+| `src/server/auth/actions.ts`              | Server actions that wrap the flows of `flows.ts` (`buildAuthFlows()`): `signInWithGitHub` (starts OAuth, back to the form's `callbackUrl` or `/`; back to `/sign-in` when GitHub isn't configured) and `signOut` (back to `/sign-in`, for a page whose JavaScript isn't running)                                                              |
+| `src/server/auth/callbackUrl.ts`          | `safeCallbackUrl()`, the one check of where signing in may lead, and `signInPath()`, the sign-in link with the way back (see "Coming back after signing in")                                                                                                                                                                                  |
+| `src/app/api/auth/[...all]/route.ts`      | Better Auth's HTTP API under `/api/auth` (OAuth callback, `get-session`, `sign-out`)                                                                                                                                                                                                                                                          |
+| `src/proxy.ts`                            | Redirects a request to `/dashboard` or below it without a session cookie to `/sign-in`, with the way back, and tells `requireSession()` which page was asked for. It only checks that the cookie exists (`getSessionCookie`), without a database read, so it is fast but can be fooled by a stale or forged cookie                            |
+| `src/app/(app)/dashboard/`                | `layout.tsx` and `page.tsx` both call `requireSession()`. The layout alone isn't enough: a page renders and runs alongside its layout, so a page that skips the check leaks its output and runs its server code even when the layout redirects                                                                                                |
+| `protectedProcedure` (`src/server/trpc/`) | The real check for the API: `createContext` (built by `buildCreateContext({ auth, db })`) reads the session from the request's cookie; without one the call fails with `UNAUTHORIZED`                                                                                                                                                         |
 
-The rule: **every protected page, server action and data access calls `requireSession()`** (or reads `ctx.session` through `protectedProcedure`). The proxy and a layout only redirect early; neither one protects what renders or runs below it. A new protected area adds its prefix to `PROTECTED_ROUTES` in `proxy.ts`, calls `requireSession()` in its layout and in each of its pages, actions and data functions. `src/app/protected-pages.spec.ts` fails when a page under a protected prefix doesn't call it.
+The rule: **every protected page, server action and data access calls `requireSession()`** (or reads `ctx.session` through `protectedProcedure`). The proxy and a layout only redirect early; neither one protects what renders or runs below it. A new protected area adds its route to `config.matcher` in `proxy.ts`, as `/<area>/:path*` (the area and everything below it, not `/<area>x`), and calls `requireSession()` in its layout and in each of its pages, actions and data functions. `src/app/protected-pages.spec.ts` fails when a page the matcher covers doesn't call it. The matcher is the only list of protected routes: Next.js reads it at build time, so it stays a literal, and the proxy protects whatever it matches.
 
 GitHub sign-in is enabled only when `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` are set; until then the sign-in pages show a note instead of the button (they render per request, so the keys are read at runtime); the OAuth app's callback URL is `<BETTER_AUTH_URL>/api/auth/callback/github`. Add a provider in `buildAuthOptions()` and a server action next to `signInWithGitHub`.
+
+### Coming back after signing in
+
+A visitor sent to sign-in goes back to the page they asked for, query string included, through `/sign-in?callbackUrl=<path>`. The proxy adds it when there is no session cookie. When the cookie is there but the session isn't valid, `requireSession()` does: a layout or a page can't read the URL, so the proxy passes it on in the `x-requested-path` header, over any value the browser sent. The sign-in form posts it to `signInWithGitHub`, and Better Auth keeps it with the OAuth state until GitHub answers.
+
+Anyone can write a `callbackUrl`, so `safeCallbackUrl()` checks it wherever it is used for a redirect, not only when the link is built. It resolves the value against a fixed origin and returns the normalized path, or `/` when the value:
+
+- isn't a single string, doesn't start with `/` or is longer than 2,000 characters;
+- leads to another origin (`https://…`, `//…`, `/\…`), or has a path that could be read that way once decoded, however many times it was encoded (`/%2F%2F…`, `/%255C…`, `/.//…`);
+- has a control character, or a path that doesn't decode;
+- is `/sign-in`, `/sign-up` or under `/api`.
+
+The action needs this check even with Better Auth's: Better Auth compares `callbackURL` with `trustedOrigins` only on requests to `/api/auth`, not when the server calls `auth.api`. Leave its check on, and pass any new redirect through `safeCallbackUrl()`.
+
+### Signing out
+
+`SignOutForm` (`src/components/SignOutForm/`) calls `leaveSession()` (`src/lib/leaveSession.ts`): it ends the session at `/api/auth/sign-out`, empties the React Query cache and loads `/sign-in` as a new page. Use it for every sign-out button, since a redirect from a server action alone keeps the tab's memory. The next user of the same tab doesn't see the previous one's data:
+
+| Case                                        | Why                                                                                                                                                                 |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Cached queries                              | The cache is emptied once the session has ended                                                                                                                     |
+| A query in flight                           | Its answer is dropped, whether it arrives before or after the cache is emptied                                                                                      |
+| Stores, late mutations, Next.js's own cache | The full page load drops the tab's memory                                                                                                                           |
+| Going back in the history                   | The page is asked for again, without a session; any page of the app that the browser kept frozen loads again when it is shown (`reloadWhenThawed()` in `Providers`) |
+| JavaScript off, or not running yet          | The form posts the `signOut` action, which answers with a redirect, also a full page load                                                                           |
+
+Not covered:
+
+- Other tabs of the same browser keep what they show until they load or ask for data again, when they get `UNAUTHORIZED` or sign-in.
+- A session that ends without the button (it expires, or its user is deleted) leaves the cache as it is until the next page load. Signing in through GitHub is one.
+- What the app itself saves in the browser (`useLocalStorage`) stays: clear personal data there yourself.
+- If the sign-out request fails, the user stays signed in and nothing is cleared. The error reaches the nearest error boundary, whose screen takes the place of the page.
 
 ---
 

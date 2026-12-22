@@ -24,6 +24,22 @@ export type App = {
 	 * test: the journey checks what the user sees instead.
 	 */
 	failWith: (failure: MockFailure) => Promise<void>;
+	/**
+	 * Makes GitHub's authorize page offer "Authorize", which sends a new made-up
+	 * user back to the app. Returns the e-mail that user signs in with.
+	 */
+	joinGitHub: () => Promise<string>;
+};
+
+const AUTHORIZE_URL = /^https:\/\/github\.com\/login\/oauth\/authorize\?/;
+
+/** GitHub's authorize page, whose link goes back to the app as `login`. */
+const authorizePage = ({ url, login }: { url: string; login: string }) => {
+	const { searchParams } = new URL(url);
+	const back = new URL(searchParams.get("redirect_uri") ?? "");
+	back.searchParams.set("code", login);
+	back.searchParams.set("state", searchParams.get("state") ?? "");
+	return `<a href="${back.href.replaceAll("&", "&amp;")}">Authorize</a>`;
 };
 
 /** The end of the URL a failure answers: `items/:id` -> `/items/<id>`. */
@@ -106,6 +122,16 @@ export const test = base.extend<Fixtures, WorkerFixtures>({
 						([key, value]) => localStorage.setItem(key, value),
 						[MOCK_FAILURES_KEY, JSON.stringify(failures)],
 					);
+				},
+				joinGitHub: async () => {
+					const login = `user-${crypto.randomUUID()}`;
+					await context.route(AUTHORIZE_URL, (route) =>
+						route.fulfill({
+							contentType: "text/html",
+							body: authorizePage({ url: route.request().url(), login }),
+						}),
+					);
+					return `${login}@example.test`;
 				},
 			});
 

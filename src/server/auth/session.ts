@@ -1,6 +1,8 @@
 import { redirect } from "next/navigation";
 import { cache } from "react";
 
+import { REQUESTED_PATH_HEADER, signInPath } from "./callbackUrl";
+
 /** The part of a Better Auth instance that reads a session from request headers. */
 export type SessionReader<S> = {
 	api: { getSession: (context: { headers: Headers }) => Promise<S | null> };
@@ -23,14 +25,17 @@ export const buildSessionHelpers = <S>({
 	);
 
 	/**
-	 * The current request's session, or a redirect to sign-in without one.
+	 * The current request's session, or a redirect to sign-in without one, which
+	 * leads back to the page the proxy says was asked for.
 	 * Every protected page, server action and data access calls it: a layout's
 	 * check doesn't stop its pages from rendering.
 	 */
 	const requireSession = async () => {
 		const session = await getSession();
-		if (!session) redirect("/sign-in");
-		return session;
+		if (session) return session;
+
+		const headers = await readHeaders();
+		redirect(signInPath(headers.get(REQUESTED_PATH_HEADER)));
 	};
 
 	return { getSession, requireSession };

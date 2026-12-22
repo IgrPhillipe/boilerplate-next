@@ -27,6 +27,28 @@ describe("requireSession", () => {
 		});
 	});
 
+	test.each([
+		{
+			requested: "/dashboard/x?tab=2",
+			signIn: "/sign-in?callbackUrl=%2Fdashboard%2Fx%3Ftab%3D2",
+		},
+		{ requested: "//evil.example", signIn: "/sign-in" },
+		{ requested: "https://evil.example", signIn: "/sign-in" },
+		{ requested: "/%5Cevil.example", signIn: "/sign-in" },
+	])(
+		"the request is redirected to $signIn when it asked for $requested",
+		async ({ requested, signIn: target }) => {
+			const headers = new Headers({ "x-requested-path": requested });
+			const { requireSession } = helpersFor(buildTestAuth(), headers);
+
+			const requiring = requireSession();
+
+			await expect(requiring).rejects.toMatchObject({
+				digest: `NEXT_REDIRECT;replace;${target};307;`,
+			});
+		},
+	);
+
 	test("the request is redirected to sign-in when its cookie is forged", async () => {
 		const headers = new Headers({
 			cookie: "better-auth.session_token=forged.token",

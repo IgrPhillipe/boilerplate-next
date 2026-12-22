@@ -20,7 +20,7 @@ src/
 ├── features/
 │   ├── shared/             # cross-feature code (components, hooks, schemas, store, types, utils)
 │   └── <feature>/          # mandatory scaffold (see Feature Scaffold below)
-├── lib/                    # ai.ts, dayjs.ts, flags.ts, getQueryClient.ts, http.ts, retry.ts, trpc*.ts, utils.ts
+├── lib/                    # ai.ts, dayjs.ts, flags.ts, getQueryClient.ts, http.ts, leaveSession.ts, retry.ts, trpc*.ts, utils.ts
 ├── mocks/                  # MSW worker and the list of service handlers
 ├── providers/              # global React providers composed into <Providers>
 ├── server/                 # server-only: tRPC, Prisma, Better Auth
@@ -291,7 +291,7 @@ Never read `process.env` directly in client code.
 
 - **Routing:** App Router in `src/app/`; route groups `(app)/`, `(auth)/`
 - **Pages:** thin `src/app/**/page.tsx` files import from `@/features/<name>` (`/` does; the dashboard and auth pages still hold their markup)
-- **Proxy:** `src/proxy.ts` (Next.js 16's `proxy`, formerly `middleware`) redirects protected routes without a session cookie; pages still call `requireSession()`
+- **Proxy:** `src/proxy.ts` (Next.js 16's `proxy`, formerly `middleware`) redirects the routes of its matcher without a session cookie; pages still call `requireSession()`
 - **RSC:** default Server Component; add `"use client"` only for hooks, events, browser APIs, Zustand, TanStack Query
 - **Server:** tRPC routers in `src/server/trpc/routers/`; Prisma in `src/server/db/`
 - **ESLint exceptions:** `func-style` off for `src/components/ui/**` and `src/lib/utils.ts`; pages and layouts need no exception, since `func-style` allows `export default function`

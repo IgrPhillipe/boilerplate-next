@@ -1,5 +1,7 @@
 import { redirect } from "next/navigation";
 
+import { safeCallbackUrl, signInPath } from "./callbackUrl";
+
 /** The part of a Better Auth instance the sign-in and sign-out flows use. */
 export type AuthFlowsApi = {
 	api: {
@@ -25,17 +27,21 @@ export const buildAuthFlows = ({
 	readHeaders: () => Promise<Headers>;
 	githubSignIn: boolean;
 }) => ({
-	/** Starts the GitHub OAuth flow; GitHub sends the user back to `/`. */
-	signInWithGitHub: async () => {
+	/**
+	 * Starts the GitHub OAuth flow, which ends on `callbackUrl` when it is a page
+	 * of this app and on `/` otherwise. The check happens here because Better Auth
+	 * skips its own (`trustedOrigins`) when `auth.api` is called without a request.
+	 */
+	signInWithGitHub: async (callbackUrl?: unknown) => {
 		// The pages hide the button then; a stale form lands back on sign-in, not on a 500.
-		if (!githubSignIn) redirect("/sign-in");
+		if (!githubSignIn) redirect(signInPath(callbackUrl));
 
 		const { url } = await auth.api.signInSocial({
-			body: { provider: "github", callbackURL: "/" },
+			body: { provider: "github", callbackURL: safeCallbackUrl(callbackUrl) },
 			headers: await readHeaders(),
 		});
 
-		redirect(url ?? "/sign-in");
+		redirect(url ?? signInPath(callbackUrl));
 	},
 
 	/** Ends the session in the database, clears its cookie and goes to sign-in. */

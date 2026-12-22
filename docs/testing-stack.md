@@ -19,22 +19,24 @@ A contract of the production server itself is `<file>.start.spec.ts`, in the Vit
 
 These paths are on the sensitive list and keep 90% line and branch coverage, per file (`SENSITIVE_MODULES` in `vitest.config.ts`):
 
-| Path                                        | Why                                                                                                              |
-| ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `src/config/*.ts`                           | Validation of environment variables, secrets never in the client                                                 |
-| `src/server/auth/config.ts`                 | Better Auth options: session lifetime, cookie signing, providers                                                 |
-| `src/server/auth/session.ts`, `index.ts`    | `requireSession()` and `getSession()`, and the instance they are built on                                        |
-| `src/server/auth/flows.ts`                  | The sign-in and sign-out flows behind the server actions: GitHub only when configured, sign-out ends the session |
-| `src/server/trpc/context.ts`                | The session every tRPC call runs with, read from the request's cookie                                            |
-| `src/server/trpc/index.ts`, `causeChain.ts` | `protectedProcedure` and the error format, which keeps internal messages from the client                         |
-| `src/server/trpc/logTrpcError.ts`           | What the server logs of a failed call: no message, input or secret                                               |
-| `src/server/trpc/routers/userRouter.ts`     | Which fields of which user a client gets                                                                         |
-| `src/lib/retry.ts`                          | What is retried, how often and after how long                                                                    |
-| `src/lib/http.ts`, `trpcLink.ts`            | The same for external APIs, and the failures of the tRPC transport                                               |
-| `src/lib/trpcUrl.ts`                        | Where the client sends its calls on the server                                                                   |
-| `src/proxy.ts`                              | The guard that sends visitors without a session cookie from `/dashboard` to sign-in                              |
-| `src/features/shared/schemas/primitives.ts` | Input validation: CPF, CNPJ, e-mail, phone, CEP, numbers                                                         |
-| `src/features/shared/utils/**/*.ts`         | Brazilian document numbers, money, dates and masks                                                               |
+| Path                                             | Why                                                                                                              |
+| ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
+| `src/config/*.ts`                                | Validation of environment variables, secrets never in the client                                                 |
+| `src/server/auth/config.ts`                      | Better Auth options: session lifetime, cookie signing, providers                                                 |
+| `src/server/auth/session.ts`, `index.ts`         | `requireSession()` and `getSession()`, and the instance they are built on                                        |
+| `src/server/auth/flows.ts`                       | The sign-in and sign-out flows behind the server actions: GitHub only when configured, sign-out ends the session |
+| `src/server/auth/callbackUrl.ts`                 | Where signing in may lead: only a page of this app                                                               |
+| `src/server/trpc/context.ts`                     | The session every tRPC call runs with, read from the request's cookie                                            |
+| `src/server/trpc/index.ts`, `causeChain.ts`      | `protectedProcedure` and the error format, which keeps internal messages from the client                         |
+| `src/server/trpc/logTrpcError.ts`                | What the server logs of a failed call: no message, input or secret                                               |
+| `src/server/trpc/routers/userRouter.ts`          | Which fields of which user a client gets                                                                         |
+| `src/lib/retry.ts`                               | What is retried, how often and after how long                                                                    |
+| `src/lib/http.ts`, `trpcLink.ts`                 | The same for external APIs, and the failures of the tRPC transport                                               |
+| `src/lib/leaveSession.ts`, `reloadWhenThawed.ts` | Signing out leaves none of the user's data in the tab                                                            |
+| `src/lib/trpcUrl.ts`                             | Where the client sends its calls on the server                                                                   |
+| `src/proxy.ts`                                   | The guard that sends visitors without a session cookie from `/dashboard` to sign-in, with the way back           |
+| `src/features/shared/schemas/primitives.ts`      | Input validation: CPF, CNPJ, e-mail, phone, CEP, numbers                                                         |
+| `src/features/shared/utils/**/*.ts`              | Brazilian document numbers, money, dates and masks                                                               |
 
 An app adds the rules of its own domain here and to `SENSITIVE_MODULES`.
 
@@ -60,10 +62,11 @@ An app adds the rules of its own domain here and to `SENSITIVE_MODULES`.
 - aborts requests to any origin but the app;
 - fails the test on a console error or an uncaught exception, except the ones a forced failure causes.
 
-It gives the journey two helpers:
+It gives the journey three helpers:
 
 - `app.failWith(failure)` makes the mock of an external API answer a call with an error from the next page load on; `path` is what follows `NEXT_PUBLIC_API_URL`. It leaves the failure in `localStorage` (`src/mocks/failures.ts`), and `src/mocks/browser.ts` turns it into an MSW handler that wins over the regular ones.
 - `app.mocksReady()` waits until the MSW worker answers (`MockWorker` marks `<html data-mock-worker="ready">`). Calls made through `http` already wait for it; call it after a page load, before relying on a mock in any other way.
+- `app.joinGitHub()` makes GitHub's authorize page offer an "Authorize" link, which signs in a new made-up user, and returns their e-mail.
 
 And three fixtures for signed-in journeys:
 
@@ -71,22 +74,23 @@ And three fixtures for signed-in journeys:
 - `signedInUser`: that user (`id`, `email`, `name`), to assert on what the page shows.
 - `testAuth` (one per worker): the app's Better Auth options with `testUtils`, on the journeys' database, for a journey that changes the session or the user itself.
 
-The app under test runs with `E2E_SERVER_ENV` from `src/tests/fixtures/e2e.ts` over `.env`: the journeys' database, `NEXT_PUBLIC_API_MOCKING=on`, the test secret (so the fixture's cookies are valid there), `BETTER_AUTH_URL=http://localhost:3000` and a made-up GitHub app. `reuseExistingServer` is off: stop your own `pnpm dev` before `pnpm test:e2e`, since it runs on the development database.
+The app under test runs with `E2E_SERVER_ENV` from `src/tests/fixtures/e2e.ts` over `.env`: the journeys' database, `NEXT_PUBLIC_API_MOCKING=on`, the test secret (so the fixture's cookies are valid there), `BETTER_AUTH_URL=http://localhost:3000`, a made-up GitHub app, and `NODE_OPTIONS` that load `fakeGitHub.ts` before the server. `reuseExistingServer` is off: stop your own `pnpm dev` before `pnpm test:e2e`, since it runs on the development database.
 
 In `pnpm dev` with mocking on, `MockWorker` (`src/providers/MockProvider/MockWorker.tsx`) errors on every unmocked `/api` path except `/api/auth/` and `/api/trpc/`. When the app adds a route handler under `/api` that must reach the real server, add its prefix to the `UNMOCKED_API` allow-list there; otherwise journeys fail on it as an unmocked call.
 
 Fixtures in `src/tests/fixtures/`:
 
-| File         | What it gives                                                                                                                                                                                                                                                      |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `clock.ts`   | `NOW` (2026-01-15 12:00 in São Paulo) and `TIME_ZONE` (`America/Sao_Paulo`).                                                                                                                                                                                       |
-| `env.ts`     | `SERVER_ENV`, a made-up environment that passes validation, and `buildServerEnv(overrides)`.                                                                                                                                                                       |
-| `auth.ts`    | `buildTestAuth(overrides)`: the app's Better Auth options plus `testUtils`, on an empty in-memory database, the test secret and no GitHub app unless overridden; `signIn(auth, user?)`: a saved user and a real session (`headers`, `cookies`, `user`, `session`). |
-| `session.ts` | `buildSession(user)` (a session as Better Auth returns it) and `buildContext(session, db?)` (without `db`, any use of the database throws).                                                                                                                        |
-| `e2e.ts`     | `APP_URL`, `E2E_DB_NAME` and `E2E_SERVER_ENV`, the environment of the app under test.                                                                                                                                                                              |
-| `retry.ts`   | `settle(call)`, which runs a retried call to its end on faked timers, and `gapsOf(times)`, the waits between requests.                                                                                                                                             |
-| `db.ts`      | `buildDb()`, a client for the run's test database, and `clearDb()`, which empties every table.                                                                                                                                                                     |
-| `trpc.ts`    | `callOverHttp({ router, path, input, headers?, auth?, db? })`: a query through the same fetch adapter and `buildCreateContext` as `/api/trpc`, with the session read from the `headers` cookie by `auth`; returns `{ status, data, error }`.                       |
+| File            | What it gives                                                                                                                                                                                                                                                      |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `clock.ts`      | `NOW` (2026-01-15 12:00 in São Paulo) and `TIME_ZONE` (`America/Sao_Paulo`).                                                                                                                                                                                       |
+| `env.ts`        | `SERVER_ENV`, a made-up environment that passes validation, and `buildServerEnv(overrides)`.                                                                                                                                                                       |
+| `auth.ts`       | `buildTestAuth(overrides)`: the app's Better Auth options plus `testUtils`, on an empty in-memory database, the test secret and no GitHub app unless overridden; `signIn(auth, user?)`: a saved user and a real session (`headers`, `cookies`, `user`, `session`). |
+| `session.ts`    | `buildSession(user)` (a session as Better Auth returns it) and `buildContext(session, db?)` (without `db`, any use of the database throws).                                                                                                                        |
+| `e2e.ts`        | `APP_URL`, `E2E_DB_NAME` and `E2E_SERVER_ENV`, the environment of the app under test.                                                                                                                                                                              |
+| `fakeGitHub.ts` | GitHub's side of an OAuth sign-in for the app under test: it answers the server's calls for the token, the profile and the e-mails. Node loads it by itself, so it imports nothing through `@/`.                                                                   |
+| `retry.ts`      | `settle(call)`, which runs a retried call to its end on faked timers, and `gapsOf(times)`, the waits between requests.                                                                                                                                             |
+| `db.ts`         | `buildDb()`, a client for the run's test database, and `clearDb()`, which empties every table.                                                                                                                                                                     |
+| `trpc.ts`       | `callOverHttp({ router, path, input, headers?, auth?, db? })`: a query through the same fetch adapter and `buildCreateContext` as `/api/trpc`, with the session read from the `headers` cookie by `auth`; returns `{ status, data, error }`.                       |
 
 ## 5. Templates
 
@@ -100,9 +104,9 @@ test.describe("Auth", () => {
 	test("a visitor is sent to sign-in when opening a protected page", async ({
 		page,
 	}) => {
-		await page.goto("/dashboard");
+		await page.goto("/dashboard?tab=2");
 
-		await expect(page).toHaveURL(/\/sign-in$/);
+		await expect(page).toHaveURL("/sign-in?callbackUrl=%2Fdashboard%3Ftab%3D2");
 	});
 });
 ```
@@ -187,17 +191,19 @@ describe("isValidCPF", () => {
 
 Route table. A new route, procedure or action adds a row in the same PR.
 
-| Route                                                         | Allowed case                                                                     | Denied case                                                                                                                                                               | Test                                                                                           | Status                                         |
-| ------------------------------------------------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ---------------------------------------------- |
-| `/dashboard` (guard, `proxy.ts`)                              | A request with a session cookie passes through                                   | A visitor without a session cookie is redirected to `/sign-in`                                                                                                            | `src/proxy.spec.ts`, `auth.e2e.ts`                                                             | Done                                           |
-| `/dashboard` (layout and page, `requireSession`)              | A signed-in user sees their e-mail                                               | A cookie whose user no longer exists, or a forged cookie, is redirected to `/sign-in` with none of the page; every page under a protected prefix calls `requireSession()` | `auth.e2e.ts`, `src/server/auth/session.spec.ts`, `src/app/protected-pages.spec.ts`            | Done                                           |
-| Session (`buildAuthOptions`)                                  | A session cookie resolves to its user, from memory and from the database         | No cookie, a cookie signed with another secret, a session over 7 days old, a deleted user, or after sign-out: no session                                                  | `src/server/auth/config.spec.ts`, `config.db.spec.ts`                                          | Done                                           |
-| `/`, `/sign-in`, `/sign-up`                                   | A visitor opens the page                                                         | -                                                                                                                                                                         | `routes.e2e.ts`, `proxy.spec.ts`                                                               | Done                                           |
-| `signInWithGitHub` (action)                                   | Sends the visitor to GitHub's authorize page with the app's callback             | Without GitHub keys: the button is hidden, and the action sends the visitor back to `/sign-in`                                                                            | `auth.e2e.ts`, `src/server/auth/flows.spec.ts`, `config.spec.ts`, `index.spec.ts`              | Partly: the callback from GitHub is not tested |
-| `signOut` (action)                                            | Ends the session and goes to `/sign-in`                                          | -                                                                                                                                                                         | `auth.e2e.ts`, `src/server/auth/flows.spec.ts`                                                 | Done                                           |
-| `GET /api/auth/get-session`                                   | Names the signed-in user                                                         | Answers `null` when no one is signed in                                                                                                                                   | `auth.e2e.ts`                                                                                  | Done                                           |
-| `/api/trpc/[trpc]` (`protectedProcedure`, `createContext`)    | The call runs as the user of the session cookie, and reads the database          | UNAUTHORIZED without a session, with a cookie signed with another secret, and when the cookie's user was deleted                                                          | `src/server/trpc/index.spec.ts`, `index.db.spec.ts`, `src/app/api/trpc/[trpc]/handler.spec.ts` | Done                                           |
-| `user.me` (procedure, and `/dashboard` through `getCaller()`) | The signed-in user gets their own id, name, e-mail and image, and no other field | UNAUTHORIZED without a session; it takes no input, so no other user can be asked for                                                                                      | `src/server/trpc/routers/userRouter.spec.ts`, `auth.e2e.ts`                                    | Done                                           |
+| Route                                                         | Allowed case                                                                                              | Denied case                                                                                                                                                                                   | Test                                                                                                     | Status |
+| ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | ------ |
+| `/dashboard` (guard, `proxy.ts`)                              | A request with a session cookie passes through                                                            | A visitor without a session cookie is redirected to `/sign-in` with the way back, on `/dashboard` and below it, not on `/dashboardx`                                                          | `src/proxy.spec.ts`, `auth.e2e.ts`                                                                       | Done   |
+| `/dashboard` (layout and page, `requireSession`)              | A signed-in user sees their e-mail                                                                        | A cookie whose user no longer exists, or a forged cookie, is redirected to `/sign-in`, with the way back and none of the page; every page the proxy's matcher covers calls `requireSession()` | `auth.e2e.ts`, `src/server/auth/session.spec.ts`, `src/app/protected-pages.spec.ts`                      | Done   |
+| Session (`buildAuthOptions`)                                  | A session cookie resolves to its user, from memory and from the database                                  | No cookie, a cookie signed with another secret, a session over 7 days old, a deleted user, or after sign-out: no session                                                                      | `src/server/auth/config.spec.ts`, `config.db.spec.ts`                                                    | Done   |
+| `/`, `/sign-in`, `/sign-up`                                   | A visitor opens the page                                                                                  | -                                                                                                                                                                                             | `routes.e2e.ts`, `proxy.spec.ts`                                                                         | Done   |
+| `signInWithGitHub` (action)                                   | Sends the visitor to GitHub's authorize page with the app's callback, and back to the page they asked for | Without GitHub keys: the button is hidden, and the action sends the visitor back to `/sign-in`. A `callbackUrl` that isn't a page of the app leads to `/`                                     | `auth.e2e.ts`, `src/server/auth/callbackUrl.spec.ts`, `flows.spec.ts`, `config.spec.ts`, `index.spec.ts` | Done   |
+| `signOut` (action, for a page without JavaScript)             | Ends the session and goes to `/sign-in`                                                                   | -                                                                                                                                                                                             | `auth.e2e.ts`, `src/server/auth/flows.spec.ts`                                                           | Done   |
+| `POST /api/auth/sign-out` (`leaveSession`)                    | Ends the session, clears the query cache and loads `/sign-in`                                             | When the session doesn't end, nothing is cleared and the error screen shows                                                                                                                   | `auth.e2e.ts`, `src/lib/leaveSession.spec.ts`                                                            | Done   |
+| `POST /api/auth/sign-in/social`                               | -                                                                                                         | 403 when its `callbackURL` is on another site                                                                                                                                                 | `auth.e2e.ts`                                                                                            | Done   |
+| `GET /api/auth/get-session`                                   | Names the signed-in user                                                                                  | Answers `null` when no one is signed in                                                                                                                                                       | `auth.e2e.ts`                                                                                            | Done   |
+| `/api/trpc/[trpc]` (`protectedProcedure`, `createContext`)    | The call runs as the user of the session cookie, and reads the database                                   | UNAUTHORIZED without a session, with a cookie signed with another secret, and when the cookie's user was deleted                                                                              | `src/server/trpc/index.spec.ts`, `index.db.spec.ts`, `src/app/api/trpc/[trpc]/handler.spec.ts`           | Done   |
+| `user.me` (procedure, and `/dashboard` through `getCaller()`) | The signed-in user gets their own id, name, e-mail and image, and no other field                          | UNAUTHORIZED without a session; it takes no input, so no other user can be asked for                                                                                                          | `src/server/trpc/routers/userRouter.spec.ts`, `auth.e2e.ts`                                              | Done   |
 
 Start of the production server (`register()`, `src/instrumentation.ts`): it starts and renders `/sign-in` on a complete environment, and exits with 1, naming the variables and printing no value, on an invalid one. Tests: `src/instrumentation.start.spec.ts`, `src/instrumentation.spec.ts`.
 
@@ -205,15 +211,16 @@ Migrations that rewrite data: `src/server/db/migrations.db.spec.ts` rebuilds the
 
 Journey map:
 
-| Journey                                                    | Test            | Status                                                     |
-| ---------------------------------------------------------- | --------------- | ---------------------------------------------------------- |
-| A visitor is sent to sign-in when opening a protected page | `auth.e2e.ts`   | Done                                                       |
-| A visitor can start GitHub sign-in from the sign-in page   | `auth.e2e.ts`   | Partly: up to GitHub's page, not the callback              |
-| The session is empty when no one is signed in              | `auth.e2e.ts`   | Done                                                       |
-| Every public route opens without a console error           | `routes.e2e.ts` | Done                                                       |
-| A signed-in user opens a protected page                    | `auth.e2e.ts`   | Done                                                       |
-| A signed-in user signs out                                 | `auth.e2e.ts`   | Done                                                       |
-| A journey forces an error on a call to an external API     | `mocks.e2e.ts`  | Done: no screen calls one yet, so the page calls it itself |
+| Journey                                                                       | Test            | Status                                                                                       |
+| ----------------------------------------------------------------------------- | --------------- | -------------------------------------------------------------------------------------------- |
+| A visitor is sent to sign-in when opening a protected page                    | `auth.e2e.ts`   | Done                                                                                         |
+| A visitor signs in with GitHub and lands on the protected page they asked for | `auth.e2e.ts`   | Done: GitHub itself is faked                                                                 |
+| A visitor whose `callbackUrl` leads out of the app lands on `/`               | `auth.e2e.ts`   | Done                                                                                         |
+| The session is empty when no one is signed in                                 | `auth.e2e.ts`   | Done                                                                                         |
+| Every public route opens without a console error                              | `routes.e2e.ts` | Done                                                                                         |
+| A signed-in user opens a protected page                                       | `auth.e2e.ts`   | Done                                                                                         |
+| A signed-in user signs out, and going back shows nothing of them              | `auth.e2e.ts`   | Done: Playwright turns off the browser's frozen pages, so a journey fires their event itself |
+| A journey forces an error on a call to an external API                        | `mocks.e2e.ts`  | Done: no screen calls one yet, so the page calls it itself                                   |
 
 ## 7. Commands and CI
 
@@ -237,6 +244,6 @@ CI has two jobs. `ci` runs `pnpm standards`, generates the Prisma client, then r
 
 ## 9. Not in place yet
 
-- The GitHub OAuth callback isn't tested: journeys stop at GitHub's authorize page, since the network outside the app is cut. Better Auth's own tests cover the callback.
+- GitHub is faked in journeys (`fakeGitHub.ts`), so a change in GitHub's own answers isn't caught.
 - The server actions in `src/server/auth/actions.ts` only wrap the flows of `flows.ts`, which take their headers as a parameter and are tested without a Next.js request; the wrappers themselves run in journeys.
 - The dev server's clock is real in journeys; only the browser clock starts at `NOW`.
