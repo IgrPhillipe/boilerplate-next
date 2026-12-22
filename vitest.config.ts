@@ -26,7 +26,7 @@ export default defineConfig({
 				extends: true,
 				test: {
 					name: "unit",
-					include: ["src/**/*.spec.{ts,tsx}"],
+					include: ["src/**/*.spec.{ts,tsx}", "*.spec.ts"],
 					exclude: ["src/**/*.db.spec.ts"],
 				},
 			},

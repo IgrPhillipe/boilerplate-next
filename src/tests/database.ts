@@ -3,11 +3,14 @@ import { execFileSync } from "node:child_process";
 import "dotenv/config";
 import { Client } from "pg";
 
-const { DB_HOST, DB_PORT, DB_USER, DB_PASSWORD } = process.env;
+import { readDatabaseUrl } from "@/config/database";
 
 /** The URL of a database on the server in `.env`. */
-export const databaseUrl = (database: string) =>
-	`postgresql://${encodeURIComponent(DB_USER ?? "")}:${encodeURIComponent(DB_PASSWORD ?? "")}@${DB_HOST}:${DB_PORT}/${database}`;
+export const databaseUrl = (database: string) => {
+	const url = readDatabaseUrl({ ...process.env, DB_NAME: database });
+	if (!url) throw new Error("DB_* are not set; copy .env.example to .env");
+	return url;
+};
 
 /** Runs against the server's maintenance database, which always exists. */
 const withAdminClient = async (run: (client: Client) => Promise<unknown>) => {

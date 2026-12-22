@@ -1,6 +1,8 @@
 import "server-only";
 import { z } from "zod";
 
+import { buildDatabaseUrl } from "./database";
+
 /** Secrets copied from docs or examples, which must never run in production. */
 const PLACEHOLDER_SECRET = /^(your[-_ ]|change[-_ ]?me|placeholder|secret$)/i;
 
@@ -76,7 +78,7 @@ const env = parseServerEnv(process.env);
 /** Server-only values. Importing this from a Client Component fails the build. */
 export const ServerConfig = {
 	NODE_ENV: env.NODE_ENV,
-	DATABASE_URL: `postgresql://${encodeURIComponent(env.DB_USER)}:${encodeURIComponent(env.DB_PASSWORD)}@${env.DB_HOST}:${env.DB_PORT}/${env.DB_NAME}?schema=public`,
+	DATABASE_URL: buildDatabaseUrl(env),
 	BETTER_AUTH_SECRET: env.BETTER_AUTH_SECRET,
 	BETTER_AUTH_URL: env.BETTER_AUTH_URL,
 	GITHUB_CLIENT_ID: env.GITHUB_CLIENT_ID,

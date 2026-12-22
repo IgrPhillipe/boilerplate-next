@@ -22,7 +22,7 @@ const setup = async (project: TestProject) => {
 	const name = `${DB_NAME}_test_${randomBytes(4).toString("hex")}`;
 
 	const dropDatabase = await createTestDatabase(name);
-	project.provide("testDatabaseUrl", `${databaseUrl(name)}?schema=public`);
+	project.provide("testDatabaseUrl", databaseUrl(name));
 
 	return dropDatabase;
 };
