@@ -223,7 +223,7 @@ src/services/<name>/hooks/
 
 ## Tests
 
-The standard is [docs/testing.md](testing.md): which code gets a test, file names, titles, shape, determinism and coverage. In short:
+The standard is [docs/testing.md](testing.md): what gets a test, names, shape and determinism. In short:
 
 ```
 src/
@@ -244,7 +244,7 @@ src/
 
 | Rule       | Detail                                                                                |
 | ---------- | ------------------------------------------------------------------------------------- |
-| Unit tests | `<file>.spec.ts` next to the source, only for the sensitive list                      |
+| Unit tests | `<file>.spec.ts` next to the source                                                   |
 | Database   | `<file>.db.spec.ts` next to the router or schema, on a test database                  |
 | Journeys   | `src/tests/e2e/<area>.e2e.ts`, importing `test` and `expect` from the app fixture     |
 | Titles     | `test(...)`, never `it`; English, lowercase, "<result> when <condition>"              |

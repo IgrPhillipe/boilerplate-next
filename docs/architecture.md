@@ -332,7 +332,7 @@ Not covered:
 
 ## Tests
 
-Journeys run in Playwright against `pnpm dev`; rule and contract tests run in Vitest. The standard, including what gets a test and the journey map, is [docs/testing.md](testing.md).
+Journeys run in Playwright against `pnpm dev`; rule and contract tests run in Vitest. A test is added only when the table in [docs/testing.md](testing.md) asks for it.
 
 ```
 src/
