@@ -315,6 +315,7 @@ The action needs this check even with Better Auth's: Better Auth compares `callb
 Not covered:
 
 - Other tabs of the same browser keep what they show until they load or ask for data again, when they get `UNAUTHORIZED` or sign-in.
+- A frozen page loads again only once its JavaScript has run, so the browser shows it as it was left for a moment. This also happens to a user who didn't sign out, who loses the unsaved input of its forms.
 - A session that ends without the button (it expires, or its user is deleted) leaves the cache as it is until the next page load. Signing in through GitHub is one.
 - What the app itself saves in the browser (`useLocalStorage`) stays: clear personal data there yourself.
 - If the sign-out request fails, the user stays signed in and nothing is cleared. The error reaches the nearest error boundary, `src/app/error.tsx`, whose screen takes the place of the page.
