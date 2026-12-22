@@ -178,6 +178,25 @@ test.describe("Auth", () => {
 		expect(kept).toBe(false);
 	});
 
+	test('the "Sign out" button is disabled while signing out', async ({
+		authenticatedPage: page,
+		context,
+	}) => {
+		const answer = Promise.withResolvers<void>();
+		await context.route("**/api/auth/sign-out", async (route) => {
+			await answer.promise;
+			await route.continue();
+		});
+		await page.goto("/dashboard");
+		const button = page.getByRole("button", { name: "Sign out" });
+
+		await button.click();
+
+		await expect(button).toBeDisabled();
+		answer.resolve();
+		await expect(page).toHaveURL("/sign-in");
+	});
+
 	test("a page the browser kept frozen loads again when it is shown", async ({
 		page,
 	}) => {
@@ -193,7 +212,7 @@ test.describe("Auth", () => {
 				return "keptInMemory" in window;
 			});
 			expect(kept).toBe(false);
-		}).toPass();
+		}).toPass({ timeout: 5_000 });
 	});
 
 	test('a user without JavaScript is signed out when clicking "Sign out"', async ({

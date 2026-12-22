@@ -4,13 +4,14 @@ Starter template for full-stack Next.js apps. It comes with GitHub sign-in, a tR
 
 ## Features
 
-- GitHub sign-in with [Better Auth](https://www.better-auth.com), database sessions and the Prisma adapter, plus sign-in and sign-up pages and a protected `/dashboard` with a sign-out that clears the query cache
+- GitHub sign-in with [Better Auth](https://www.better-auth.com), database sessions and the Prisma adapter, plus a sign-in page (GitHub creates the account on the first sign-in) and a protected `/dashboard` with a sign-out that clears the query cache
 - A proxy (`src/proxy.ts`) that sends requests for `/dashboard` and everything below it without a session cookie to `/sign-in`, which brings the visitor back to the page they asked for; each protected page (`requireSession()`) and `protectedProcedure` check the session itself
 - tRPC v11 endpoint at `/api/trpc` with superjson, a session-aware context, `publicProcedure` / `protectedProcedure` helpers, masked internal errors and a `user.me` route the dashboard reads from a Server Component
 - One retry layer per path: React Query for tRPC queries, ky for GETs to external APIs, none for mutations
 - Prisma schema with the Better Auth models (`User`, `Session`, `Account`, `Verification`) and a Docker Compose PostgreSQL 17 service
 - A ky client for external APIs, with MSW mocks turned on by `NEXT_PUBLIC_API_MOCKING`
-- Zod-validated environment variables, a server-only OpenAI client for the Vercel AI SDK and an example feature flag with the Flags SDK (`src/lib/flags.ts`)
+- Zod-validated environment variables
+- Security headers on every response, and error and not-found screens that never show an error's message
 
 ## Tech Stack
 
@@ -51,7 +52,7 @@ pnpm install
 cp .env.example .env
 ```
 
-`.env` holds the database connection (`DB_*`, required, also used by the Docker Postgres service; change `DB_PORT` if 5432 is taken), the Better Auth secret and URL (`BETTER_AUTH_*`), the GitHub OAuth keys (`GITHUB_CLIENT_*`), the base URL of the external API (`NEXT_PUBLIC_API_URL`, defaults to `/api`), the mock switch (`NEXT_PUBLIC_API_MOCKING`, `on` or `off`) and the optional `OPENAI_API_KEY` and `FLAGS_SECRET`.
+`.env` holds the database connection (`DB_*`, required, also used by the Docker Postgres service; change `DB_PORT` if 5432 is taken), the Better Auth secret and URL (`BETTER_AUTH_*`), the GitHub OAuth keys (`GITHUB_CLIENT_*`), the base URL of the external API (`NEXT_PUBLIC_API_URL`, defaults to `/api`) and the mock switch (`NEXT_PUBLIC_API_MOCKING`, `on` or `off`).
 
 `pnpm build` needs none of these, only `NEXT_PUBLIC_API_URL` if yours isn't `/api`, since it is inlined into the bundle. A production server (`pnpm start`) refuses to start without the required ones, naming them.
 
@@ -65,10 +66,11 @@ GitHub sign-in stays off until `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` are
 
 ```bash
 pnpm db:up
-pnpm db:generate
 pnpm db:migrate
 pnpm dev
 ```
+
+`pnpm install` generates the Prisma client (`postinstall`); run `pnpm db:generate` after changing the schema.
 
 The app runs at `http://localhost:3000`. Other scripts:
 
@@ -92,7 +94,7 @@ src/
   mocks/           MSW worker and handlers that mock external APIs in development
   server/          Server-only code: Better Auth, Prisma client and schema, tRPC routers
   providers/       Global providers (tRPC, React Query, mocks)
-  lib/             Singletons: http, query client, retry policy, tRPC, AI, flags, dayjs, utils
+  lib/             Singletons: http, query client, retry policy, tRPC, dayjs, utils
   config/          Zod-validated environment variables
   components/ui/   shadcn/ui components (Base UI)
   styles/          Global CSS and theme variables

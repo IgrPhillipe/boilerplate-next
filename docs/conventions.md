@@ -20,7 +20,7 @@ src/
 ├── features/
 │   ├── shared/             # cross-feature code (components, hooks, schemas, store, types, utils)
 │   └── <feature>/          # mandatory scaffold (see Feature Scaffold below)
-├── lib/                    # ai.ts, dayjs.ts, flags.ts, getQueryClient.ts, http.ts, leaveSession.ts, retry.ts, trpc*.ts, utils.ts
+├── lib/                    # dayjs.ts, getQueryClient.ts, http.ts, leaveSession.ts, retry.ts, trpc*.ts, utils.ts
 ├── mocks/                  # MSW worker and the list of service handlers
 ├── providers/              # global React providers composed into <Providers>
 ├── server/                 # server-only: tRPC, Prisma, Better Auth
@@ -208,7 +208,7 @@ src/services/<name>/hooks/
 | Type                  | Tool                                       | Location                                  |
 | --------------------- | ------------------------------------------ | ----------------------------------------- |
 | Server (cache)        | TanStack Query / tRPC                      | `services/<entity>/hooks/` or `useTRPC()` |
-| Global client         | Zustand `useAppStore`                      | `features/shared/store/`                  |
+| Global client         | Zustand                                    | `features/shared/store/`                  |
 | Feature-scoped global | Zustand slice                              | `features/<feature>/store/`               |
 | Local simple          | `useState`                                 | inline in component                       |
 | Local persisted       | `useLocalStorage` from `@/features/shared` | inline or dedicated hook                  |
@@ -266,18 +266,16 @@ import { AppConfig } from "@/config";
 import { getServerConfig } from "@/config/server";
 ```
 
-| Value                                                        | Env var                                                   | Usage                                                                     |
-| ------------------------------------------------------------ | --------------------------------------------------------- | ------------------------------------------------------------------------- |
-| `AppConfig.API_URL`                                          | `NEXT_PUBLIC_API_URL`                                     | External API base URL (default: `/api`)                                   |
-| `AppConfig.API_MOCKING`                                      | `NEXT_PUBLIC_API_MOCKING`                                 | `on` mocks external APIs with MSW; never in a production build            |
-| `readAppUrl()`                                               | `BETTER_AUTH_URL`                                         | Where the tRPC link calls on the server                                   |
-| `getServerConfig().NODE_ENV`                                 | `NODE_ENV`                                                | `development` (default), `production` or `test`                           |
-| `getServerConfig().DATABASE_URL`                             | `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` | Postgres connection, built from the five by `database.ts` (required)      |
-| `getServerConfig().BETTER_AUTH_SECRET`                       | `BETTER_AUTH_SECRET`                                      | Signs the session cookie (required, 32+ chars)                            |
-| `getServerConfig().BETTER_AUTH_URL`                          | `BETTER_AUTH_URL`                                         | Public URL of the app (required)                                          |
-| `getServerConfig().GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | `GITHUB_CLIENT_*`                                         | GitHub OAuth app; sign-in is off until both are set                       |
-| `getServerConfig().OPENAI_API_KEY`                           | `OPENAI_API_KEY`                                          | OpenAI key (Vercel AI SDK, server only; optional)                         |
-| none (the Flags SDK reads it)                                | `FLAGS_SECRET`                                            | Flags SDK secret (optional; validated by the server schema, not returned) |
+| Value                                                        | Env var                                                   | Usage                                                                |
+| ------------------------------------------------------------ | --------------------------------------------------------- | -------------------------------------------------------------------- |
+| `AppConfig.API_URL`                                          | `NEXT_PUBLIC_API_URL`                                     | External API base URL (default: `/api`)                              |
+| `AppConfig.API_MOCKING`                                      | `NEXT_PUBLIC_API_MOCKING`                                 | `on` mocks external APIs with MSW; never in a production build       |
+| `readAppUrl()`                                               | `BETTER_AUTH_URL`                                         | Where the tRPC link calls on the server                              |
+| `getServerConfig().NODE_ENV`                                 | `NODE_ENV`                                                | `development` (default), `production` or `test`                      |
+| `getServerConfig().DATABASE_URL`                             | `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` | Postgres connection, built from the five by `database.ts` (required) |
+| `getServerConfig().BETTER_AUTH_SECRET`                       | `BETTER_AUTH_SECRET`                                      | Signs the session cookie (required, 32+ chars)                       |
+| `getServerConfig().BETTER_AUTH_URL`                          | `BETTER_AUTH_URL`                                         | Public URL of the app (required)                                     |
+| `getServerConfig().GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | `GITHUB_CLIENT_*`                                         | GitHub OAuth app; sign-in is off until both are set                  |
 
 The server values are required at run time, not to build: a production server with an invalid environment refuses to start (`docs/architecture.md`, "Config").
 
@@ -290,7 +288,7 @@ Never read `process.env` directly in client code.
 ## Framework-specific (Next.js)
 
 - **Routing:** App Router in `src/app/`; route groups `(app)/`, `(auth)/`
-- **Pages:** thin `src/app/**/page.tsx` files import from `@/features/<name>` (`/` does; the dashboard and auth pages still hold their markup)
+- **Pages:** thin `src/app/**/page.tsx` files import from `@/features/<name>` (`/` does; the dashboard and sign-in pages still hold their markup)
 - **Proxy:** `src/proxy.ts` (Next.js 16's `proxy`, formerly `middleware`) redirects the routes of its matcher without a session cookie; pages still call `requireSession()`
 - **RSC:** default Server Component; add `"use client"` only for hooks, events, browser APIs, Zustand, TanStack Query
 - **Server:** tRPC routers in `src/server/trpc/routers/`; Prisma in `src/server/db/`

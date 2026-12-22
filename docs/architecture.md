@@ -16,7 +16,7 @@ src/
 ├── services/         — External API layer per entity (none yet; see "External APIs")
 ├── mocks/            — MSW worker that mocks external APIs in development
 ├── server/           — Server-only: Better Auth, Prisma, tRPC
-├── lib/              — Singletons (http, query client, tRPC, AI, flags, dayjs, utils)
+├── lib/              — Singletons (http, query client, tRPC, dayjs, utils)
 ├── config/           — Validated env vars (Zod)
 ├── components/       — Shared components, and shadcn/ui primitives in ui/
 ├── styles/           — Global CSS
@@ -31,7 +31,7 @@ What each folder imports:
 | `app/`           | `features/`, `components/`, `providers/`, `server/`, `styles/`                                     |
 | `providers/`     | `lib/`, `mocks/` (loaded in the browser, in development only), the `AppRouter` type from `server/` |
 | `features/`      | `components/`, `lib/`, its own folders, other features through their barrel (`@/features/shared`)  |
-| `services/`      | `lib/` (`http`) and `@/features/shared` (`ApiResponse`)                                            |
+| `services/`      | `lib/` (`http`) and `@/features/shared`                                                            |
 | `mocks/`         | `config/` and the `mocks/handlers.ts` of each service                                              |
 | `server/`        | `config/` and itself                                                                               |
 | `lib/`           | `config/`, `mocks/ready` (`lib/http.ts`), and the `AppRouter` type from `server/`                  |
@@ -50,12 +50,14 @@ Imports go through the `@/*` alias — see `docs/standards.md`, "Imports".
 ## Routing (App Router)
 
 - Pages and layouts live in `src/app/`
-- A route file stays thin and imports its page component from `@/features/<name>`, as `/` does with `HomePage`. The dashboard and the sign-in and sign-up pages are still written in their route files, where they call the session and the auth server actions
+- A route file stays thin and imports its page component from `@/features/<name>`, as `/` does with `HomePage`. The dashboard and the sign-in page are still written in their route files, where they call the session and the auth server actions
 - API routes in `src/app/api/` (tRPC, Better Auth)
 
 ```
 src/app/
 ├── layout.tsx                # root layout: <Providers>, global CSS
+├── error.tsx                 # the screen of a page that throws
+├── not-found.tsx             # the screen of an unknown address
 ├── protected-pages.spec.ts   # fails when a protected page skips requireSession()
 ├── (app)/
 │   ├── page.tsx              # imports HomePage from @/features/home
@@ -63,12 +65,20 @@ src/app/
 │       ├── layout.tsx
 │       └── page.tsx
 ├── (auth)/
-│   ├── sign-in/page.tsx
-│   └── sign-up/page.tsx
+│   └── sign-in/page.tsx
 └── api/
     ├── auth/[...all]/route.ts
     └── trpc/[trpc]/route.ts
 ```
+
+---
+
+## Error and not-found screens
+
+- `src/app/not-found.tsx` answers an unknown address and `notFound()`.
+- `src/app/error.tsx` takes the place of a page that throws, with "Try again" (`retry()` asks for the page and renders it again). It never shows the error's message or stack, only the `digest` that Next.js gives an error thrown on the server.
+- Both render `StatusScreen` (`src/components/StatusScreen/`): a `main` landmark whose heading takes the focus, with a link home.
+- A failure in the root layout or in `Providers` is above `error.tsx`, so Next.js's own global error screen shows. An app that grows either one adds `src/app/global-error.tsx`.
 
 ---
 
@@ -82,8 +92,8 @@ features/
 │   ├── components/
 │   ├── hooks/       # folder-per-unit (useLocalStorage/, useZodForm/)
 │   ├── schemas/     # Zod primitives (CPF, CNPJ, e-mail, phone, CEP, numbers)
-│   ├── store/       # useAppStore
-│   ├── types/       # ApiResponse and other shared types
+│   ├── store/       # Zustand stores shared by features
+│   ├── types/       # types shared by features
 │   ├── utils/       # formatters/, parser/, regex/, storage/: one function per file
 │   └── index.ts
 └── <feature>/
@@ -199,13 +209,13 @@ src/providers/
 
 ## State
 
-| Type                  | Tool                    | Location                                                     |
-| --------------------- | ----------------------- | ------------------------------------------------------------ |
-| Server / cache        | TanStack Query / tRPC   | `useTRPC()`, or `services/<entity>/hooks/` for external APIs |
-| Global client-side    | Zustand (`useAppStore`) | `features/shared/store/`                                     |
-| Feature-scoped global | Zustand slice           | `features/<feature>/store/`                                  |
-| Local component       | `useState`              | inline                                                       |
-| Local persisted       | `useLocalStorage`       | `features/shared/hooks/`                                     |
+| Type                  | Tool                  | Location                                                     |
+| --------------------- | --------------------- | ------------------------------------------------------------ |
+| Server / cache        | TanStack Query / tRPC | `useTRPC()`, or `services/<entity>/hooks/` for external APIs |
+| Global client-side    | Zustand               | `features/shared/store/`                                     |
+| Feature-scoped global | Zustand slice         | `features/<feature>/store/`                                  |
+| Local component       | `useState`            | inline                                                       |
+| Local persisted       | `useLocalStorage`     | `features/shared/hooks/`                                     |
 
 ---
 
@@ -220,8 +230,6 @@ src/providers/
 | `lib/trpcUrl.ts`        | `trpcUrl`                                  | Relative in the browser, absolute on the server   |
 | `lib/getQueryClient.ts` | `getQueryClient`                           | TanStack Query client (per request on the server) |
 | `lib/trpc.ts`           | `TRPCProvider`, `useTRPC`, `useTRPCClient` | tRPC client for TanStack Query                    |
-| `lib/ai.ts`             | `getOpenAI`                                | OpenAI via Vercel AI SDK (server only)            |
-| `lib/flags.ts`          | `exampleFlag`                              | Feature flags (Flags SDK, server only)            |
 | `lib/dayjs.ts`          | `dayjs` (default)                          | dayjs with the `pt-br` locale and its plugins     |
 | `lib/utils.ts`          | `cn`                                       | Tailwind class merge                              |
 
@@ -236,11 +244,27 @@ import { AppConfig } from "@/config";
 import { getServerConfig } from "@/config/server";
 ```
 
-The client module reads each `NEXT_PUBLIC_*` variable by its full name so Next.js can inline it. The server module imports `server-only`, so importing it from a Client Component fails the build. The database variables, `BETTER_AUTH_SECRET` and `BETTER_AUTH_URL` are required; the GitHub keys and `OPENAI_API_KEY` are optional. `FLAGS_SECRET` is optional and validated by the server schema, but `getServerConfig()` doesn't return it: the Flags SDK reads it from the environment itself. The full list is in `docs/conventions.md` and `.env.example`.
+The client module reads each `NEXT_PUBLIC_*` variable by its full name so Next.js can inline it. The server module imports `server-only`, so importing it from a Client Component fails the build. The database variables, `BETTER_AUTH_SECRET` and `BETTER_AUTH_URL` are required; the GitHub keys are optional. The full list is in `docs/conventions.md` and `.env.example`.
 
 `next build` needs none of them, so no module reads the environment when it is imported: `getServerConfig()` parses it on the first call, and whatever needs it is created on the first call too (`getDb()`, `getAuth()`). Never call one at module level. A production server still refuses to start on an invalid environment: `src/instrumentation.ts`, which Next.js runs when a server starts and never during a build, calls `refuseStartWithInvalidEnv()` (`src/config/startup.ts`), which names the variables, prints no value and exits with 1. It exits instead of throwing because Next.js only logs what `register()` throws and keeps serving 500s. In `pnpm dev` the error shows on the first request that reads the environment.
 
 `src/config/database.ts` is the only place the database URL is built, with the user and password encoded. It imports nothing, so `prisma.config.ts` uses it too; without the `DB_*` variables the Prisma config has no datasource, which is enough for `prisma generate`.
+
+---
+
+## Security headers
+
+`headers()` in `next.config.ts` sends these with every response, pages, API routes and static files alike, except the redirect Next.js itself sends for a trailing slash (`/dashboard/`), and `poweredByHeader: false` drops `X-Powered-By`:
+
+| Header                      | Value                                                        |
+| --------------------------- | ------------------------------------------------------------ |
+| `X-Content-Type-Options`    | `nosniff`                                                    |
+| `Referrer-Policy`           | `strict-origin-when-cross-origin`                            |
+| `Permissions-Policy`        | camera, microphone and geolocation off                       |
+| `Content-Security-Policy`   | `frame-ancestors 'none'; base-uri 'self'; object-src 'none'` |
+| `Strict-Transport-Security` | `max-age=31536000`, in a production build only               |
+
+The policy does not restrict scripts. A useful `script-src` needs a nonce for the inline scripts of Next.js, which makes every page render per request; an app that needs it adds it in `proxy.ts`, as `node_modules/next/dist/docs/app/guides/content-security-policy.md` describes. There is no `form-action` either: browsers apply it to redirects too, so it would stop the form that signs in without JavaScript from reaching GitHub. An app that uses the camera, the microphone or the location allows it in `Permissions-Policy`.
 
 ---
 
@@ -261,7 +285,7 @@ The client module reads each `NEXT_PUBLIC_*` variable by its full name so Next.j
 
 The rule: **every protected page, server action and data access calls `requireSession()`** (or reads `ctx.session` through `protectedProcedure`). The proxy and a layout only redirect early; neither one protects what renders or runs below it. A new protected area adds its route to `config.matcher` in `proxy.ts`, as `/<area>/:path*` (the area and everything below it, not `/<area>x`), and calls `requireSession()` in its layout and in each of its pages, actions and data functions. `src/app/protected-pages.spec.ts` fails when a page the matcher covers doesn't call it. The matcher is the only list of protected routes: Next.js reads it at build time, so it stays a literal, and the proxy protects whatever it matches.
 
-GitHub sign-in is enabled only when `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` are set; until then the sign-in pages show a note instead of the button (they render per request, so the keys are read at runtime); the OAuth app's callback URL is `<BETTER_AUTH_URL>/api/auth/callback/github`. Add a provider in `buildAuthOptions()` and a server action next to `signInWithGitHub`.
+GitHub sign-in is enabled only when `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` are set; until then the sign-in page shows a note instead of the button (it renders per request, so the keys are read at runtime); the OAuth app's callback URL is `<BETTER_AUTH_URL>/api/auth/callback/github`. Add a provider in `buildAuthOptions()` and a server action next to `signInWithGitHub`.
 
 ### Coming back after signing in
 
@@ -272,7 +296,7 @@ Anyone can write a `callbackUrl`, so `safeCallbackUrl()` checks it wherever it i
 - isn't a single string, doesn't start with `/` or is longer than 2,000 characters;
 - leads to another origin (`https://…`, `//…`, `/\…`), or has a path that could be read that way once decoded, however many times it was encoded (`/%2F%2F…`, `/%255C…`, `/.//…`);
 - has a control character, or a path that doesn't decode;
-- is `/sign-in`, `/sign-up` or under `/api`.
+- is `/sign-in` or under `/api`.
 
 The action needs this check even with Better Auth's: Better Auth compares `callbackURL` with `trustedOrigins` only on requests to `/api/auth`, not when the server calls `auth.api`. Leave its check on, and pass any new redirect through `safeCallbackUrl()`.
 
@@ -291,9 +315,10 @@ The action needs this check even with Better Auth's: Better Auth compares `callb
 Not covered:
 
 - Other tabs of the same browser keep what they show until they load or ask for data again, when they get `UNAUTHORIZED` or sign-in.
+- A frozen page loads again only once its JavaScript has run, so the browser shows it as it was left for a moment. This also happens to a user who didn't sign out, who loses the unsaved input of its forms.
 - A session that ends without the button (it expires, or its user is deleted) leaves the cache as it is until the next page load. Signing in through GitHub is one.
 - What the app itself saves in the browser (`useLocalStorage`) stays: clear personal data there yourself.
-- If the sign-out request fails, the user stays signed in and nothing is cleared. The error reaches the nearest error boundary, whose screen takes the place of the page.
+- If the sign-out request fails, the user stays signed in and nothing is cleared. The error reaches the nearest error boundary, `src/app/error.tsx`, whose screen takes the place of the page.
 
 ---
 

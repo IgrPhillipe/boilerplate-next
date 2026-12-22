@@ -83,7 +83,7 @@ describe("proxy", () => {
 		expect(requestedPathOf(response)).toBe("/dashboard?tab=2");
 	});
 
-	test.each(["/", "/sign-in", "/sign-up", "/dashboardx", "/dashboard-old/x"])(
+	test.each(["/", "/sign-in", "/dashboardx", "/dashboard-old/x"])(
 		"a visitor passes through when opening %s without a session",
 		(path) => {
 			const response = request(path);

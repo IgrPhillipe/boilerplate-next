@@ -63,19 +63,19 @@ describe("parseServerEnv", () => {
 	});
 
 	test("an optional key is unset when it is blank", () => {
-		const env = buildServerEnv({ OPENAI_API_KEY: "  " });
+		const env = buildServerEnv({ GITHUB_CLIENT_ID: "  " });
 
 		const result = parseServerEnv(env);
 
-		expect(result.OPENAI_API_KEY).toBeUndefined();
+		expect(result.GITHUB_CLIENT_ID).toBeUndefined();
 	});
 
 	test("an optional key is kept when it is set", () => {
-		const env = buildServerEnv({ OPENAI_API_KEY: "fake-openai-key" });
+		const env = buildServerEnv({ GITHUB_CLIENT_ID: "fake-client-id" });
 
 		const result = parseServerEnv(env);
 
-		expect(result.OPENAI_API_KEY).toBe("fake-openai-key");
+		expect(result.GITHUB_CLIENT_ID).toBe("fake-client-id");
 	});
 
 	test("a placeholder BETTER_AUTH_SECRET is accepted in development", () => {
