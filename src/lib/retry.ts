@@ -65,7 +65,7 @@ export const shouldRetryQuery = (failureCount: number, error: unknown) =>
 /**
  * `Retry-After` in milliseconds: whole seconds or an HTTP date (which starts
  * with its weekday), cut to the maximum. Anything else is no header at all:
- * `Date.parse` alone reads `1.5` or `-5` as a date long gone.
+ * `Date.parse` alone reads `1.5` or `Try 5` as a date long gone.
  */
 const retryAfterMs = (header: string | null | undefined) => {
 	const value = header?.trim();
@@ -73,7 +73,8 @@ const retryAfterMs = (header: string | null | undefined) => {
 
 	let delay = Number.NaN;
 	if (/^\d+$/.test(value)) delay = Number(value) * 1000;
-	else if (/^[A-Z][a-z]{2}/.test(value)) delay = Date.parse(value) - Date.now();
+	else if (/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun)/.test(value))
+		delay = Date.parse(value) - Date.now();
 	if (Number.isNaN(delay)) return undefined;
 	return Math.min(Math.max(delay, 0), MAX_RETRY_AFTER_MS);
 };

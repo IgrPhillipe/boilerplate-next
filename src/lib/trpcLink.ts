@@ -9,8 +9,14 @@ import { trpcUrl } from "./trpcUrl";
 /** One result of tRPC, or one error as superjson sends it. */
 const isTrpcItem = (item: unknown) => {
 	if (typeof item !== "object" || item === null) return false;
-	const { error } = item as { error?: { json?: { code?: unknown } } };
-	return "result" in item || typeof error?.json?.code === "number";
+	const { result, error } = item as {
+		result?: unknown;
+		error?: { json?: { code?: unknown } };
+	};
+	return (
+		(typeof result === "object" && result !== null) ||
+		typeof error?.json?.code === "number"
+	);
 };
 
 /**

@@ -188,6 +188,7 @@ describe("tRPC queries", () => {
 		{ status: 503, body: "" },
 		{ status: 503, body: "[]" },
 		{ status: 502, body: '{"error":{"code":502,"message":"Bad Gateway"}}' },
+		{ status: 502, body: '{"success":false,"result":null}' },
 	])(
 		"a query answered $status with the JSON '$body' of a gateway is sent 3 times",
 		async ({ status, body }) => {
@@ -232,6 +233,7 @@ describe("tRPC queries", () => {
 		{ header: "1.5", wait: 1000 },
 		{ header: "-5", wait: 1000 },
 		{ header: "3, 4", wait: 1000 },
+		{ header: "Try 5", wait: 1000 },
 	])(
 		'the first retry after Retry-After "$header" waits $wait ms',
 		async ({ header, wait }) => {
