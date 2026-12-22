@@ -1,4 +1,5 @@
 export * from "./centsToNumber";
+export * from "./formatInTimeZone";
 export * from "./toBRL";
 export * from "./toCpfCnpj";
 export * from "./toDate";
