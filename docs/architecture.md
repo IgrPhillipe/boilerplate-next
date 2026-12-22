@@ -241,6 +241,22 @@ The client module reads each `NEXT_PUBLIC_*` variable by its full name so Next.j
 
 ---
 
+## Security headers
+
+`headers()` in `next.config.ts` sends these with every response, pages, API routes and static files alike, and `poweredByHeader: false` drops `X-Powered-By`:
+
+| Header                      | Value                                                        |
+| --------------------------- | ------------------------------------------------------------ |
+| `X-Content-Type-Options`    | `nosniff`                                                    |
+| `Referrer-Policy`           | `strict-origin-when-cross-origin`                            |
+| `Permissions-Policy`        | camera, microphone and geolocation off                       |
+| `Content-Security-Policy`   | `frame-ancestors 'none'; base-uri 'self'; object-src 'none'` |
+| `Strict-Transport-Security` | `max-age=31536000`, in a production build only               |
+
+The policy does not restrict scripts. A useful `script-src` needs a nonce for the inline scripts of Next.js, which makes every page render per request; an app that needs it adds it in `proxy.ts`, as `node_modules/next/dist/docs/app/guides/content-security-policy.md` describes. There is no `form-action` either: browsers apply it to redirects too, so it would stop the form that signs in without JavaScript from reaching GitHub. An app that uses the camera, the microphone or the location allows it in `Permissions-Policy`.
+
+---
+
 ## Auth
 
 [Better Auth](https://www.better-auth.com) with the Prisma adapter, GitHub as the only provider, and sessions stored in the database (`Session` table). A session lasts 7 days and is renewed once a day while in use (`SESSION_LIFETIME` in `config.ts`). The cookie holds a signed session token; every check reads the session from the database, so signing out or deleting a user ends the session at once.

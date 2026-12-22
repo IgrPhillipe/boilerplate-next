@@ -13,7 +13,7 @@ This repository meets [`testing.md`](testing.md) with Vitest (rules and contract
 
 There is no Content kind: the app ships no catalogs or seed data. A spec file never takes a name that Next.js routes (`page`, `layout`, `route`), so `next build` never picks it up.
 
-A contract of the production server itself is `<file>.start.spec.ts`, in the Vitest project `start`: `pnpm test:start` runs it against the last `pnpm build`, with `next start` on a free port. `src/instrumentation.start.spec.ts` is the one there is.
+A contract of the production server itself is `<file>.start.spec.ts`, in the Vitest project `start`: `pnpm test:start` runs it against the last `pnpm build`, with `next start` on a free port. There are two: `src/instrumentation.start.spec.ts` (the start of the server) and `src/securityHeaders.start.spec.ts` (the headers of `next.config.ts` on a page, an API route and a static file). They start it with `src/tests/fixtures/nextStart.ts`.
 
 ## 2. Sensitive modules
 
@@ -206,6 +206,8 @@ Route table. A new route, procedure or action adds a row in the same PR.
 | `user.me` (procedure, and `/dashboard` through `getCaller()`) | The signed-in user gets their own id, name, e-mail and image, and no other field                          | UNAUTHORIZED without a session; it takes no input, so no other user can be asked for                                                                                                          | `src/server/trpc/routers/userRouter.spec.ts`, `auth.e2e.ts`                                              | Done   |
 
 Start of the production server (`register()`, `src/instrumentation.ts`): it starts and renders `/sign-in` on a complete environment, and exits with 1, naming the variables and printing no value, on an invalid one. Tests: `src/instrumentation.start.spec.ts`, `src/instrumentation.spec.ts`.
+
+Response headers (`next.config.ts`): every response of the built server carries the security headers and no `X-Powered-By`, and `Strict-Transport-Security` is left out of development. Tests: `src/securityHeaders.start.spec.ts`, `next.config.spec.ts`.
 
 Migrations that rewrite data: `src/server/db/migrations.db.spec.ts` rebuilds the database as the migration before it left it, in a schema of its own, runs the migration and reads the rows back. It covers `20261219120000_better_auth`, which turns Auth.js data into Better Auth's (verified e-mails, GitHub links); a later migration that rewrites data adds its tests there.
 
