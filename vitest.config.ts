@@ -15,6 +15,7 @@ const SENSITIVE_MODULES = [
 	"src/server/trpc/index.ts",
 	"src/server/trpc/logTrpcError.ts",
 	"src/server/trpc/routers/userRouter.ts",
+	"src/mocks/refuseUnhandledApiCall.ts",
 	"src/lib/http.ts",
 	"src/lib/leaveSession.ts",
 	"src/lib/reloadWhenThawed.ts",

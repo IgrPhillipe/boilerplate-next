@@ -5,6 +5,7 @@ import { AppConfig } from "@/config";
 
 import { MOCK_FAILURES_KEY, type MockFailure } from "./failures";
 import { handlers } from "./handlers";
+import { refuseUnhandledApiCall } from "./refuseUnhandledApiCall";
 
 /** The calls a journey asked to fail through the test app's `failWith`. */
 const readFailures = (): MockFailure[] =>
@@ -17,4 +18,7 @@ const failureHandlers = readFailures().map(({ method, path, status, code }) =>
 );
 
 // Failures come first, so they win over the regular handlers.
-export const worker = setupWorker(...failureHandlers, ...handlers);
+const worker = setupWorker(...failureHandlers, ...handlers);
+
+export const startWorker = () =>
+	worker.start({ onUnhandledFrame: refuseUnhandledApiCall });
