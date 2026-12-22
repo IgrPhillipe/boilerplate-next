@@ -5,6 +5,7 @@ import { defineConfig } from "vitest/config";
 /** Modules on the sensitive list (docs/testing-stack.md, section 2). */
 const SENSITIVE_MODULES = [
 	"src/config/*.ts",
+	"src/server/auth/callbackUrl.ts",
 	"src/server/auth/config.ts",
 	"src/server/auth/flows.ts",
 	"src/server/auth/index.ts",
