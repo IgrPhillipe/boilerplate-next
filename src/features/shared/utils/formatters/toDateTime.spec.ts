@@ -33,6 +33,15 @@ describe("toDateTime", () => {
 		expect(text).toBe("01/01/2024 10:00");
 	});
 
+	test.each([
+		{ instant: "0202-05-01T12:00:00Z", expected: "01/05/0202 08:53" },
+		{ instant: "9999-12-31T23:59:59-05:00", expected: "01/01/10000 01:59" },
+	])("$instant shows as $expected", ({ instant, expected }) => {
+		const text = toDateTime(instant);
+
+		expect(text).toBe(expected);
+	});
+
 	test("the time shows in the zone given in the options", () => {
 		const utc = "2024-01-01T01:00:00.000Z";
 

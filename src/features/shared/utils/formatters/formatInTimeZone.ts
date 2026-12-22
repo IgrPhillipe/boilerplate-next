@@ -11,8 +11,9 @@ const ISO_8601 =
 
 // What a clock in the zone shows at that instant. `Intl` works it out from the
 // instant alone; dayjs's `tz()` goes through the machine's zone, and is an hour
-// off when the result falls in an hour that zone skips.
-const wallClock = (instant: Date, timeZone: string): string => {
+// off when the result falls in an hour that zone skips. The result is that
+// clock's time as if it were UTC.
+const wallClock = (instant: Date, timeZone: string): Date => {
 	const parts = new Intl.DateTimeFormat("en-US", {
 		timeZone,
 		hourCycle: "h23",
@@ -27,7 +28,12 @@ const wallClock = (instant: Date, timeZone: string): string => {
 		parts.map(({ type, value }) => [type, value]),
 	);
 
-	return `${year}-${month}-${day}T${hour}:${minute}:${second}`;
+	// `Intl` writes year 202 as "202", and `Date` reads a year past 9999 only
+	// with a sign and six digits.
+	const fullYear =
+		year.length > 4 ? `+${year.padStart(6, "0")}` : year.padStart(4, "0");
+
+	return new Date(`${fullYear}-${month}-${day}T${hour}:${minute}:${second}Z`);
 };
 
 /**
