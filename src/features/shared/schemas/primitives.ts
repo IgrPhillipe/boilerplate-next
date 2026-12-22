@@ -11,7 +11,6 @@ import {
 	REQUIRED_ERROR,
 	REQUIRED_NUMBER,
 	REQUIRED_PHONE,
-	REQUIRED_RG,
 	REQUIRED_URL,
 } from "./constants";
 
@@ -36,23 +35,6 @@ export const optionalTextFieldSchema = z
 	.trim()
 	.transform((v) => (v === "" ? undefined : v))
 	.optional();
-
-const STATE_CODES =
-	"AC|AL|AP|AM|BA|CE|DF|ES|GO|MA|MT|MS|MG|PA|PB|PR|PE|PI|RJ|RN|RS|RO|RR|SC|SP|SE|TO";
-// RG numbers vary by state: an optional state code ("MG-", or the "M" of older
-// ones from Minas Gerais), digits with or without dots, and a check digit that
-// can be X.
-const RG_FORMAT = new RegExp(
-	`^(?:(?:${STATE_CODES}|M)[- ]?)?(?:\\d{1,3}(?:\\.\\d{3})+|\\d+)(?:-\\d{2}|-?[\\dX])?$`,
-);
-
-export const rgSchema = z
-	.string({ error: REQUIRED_ERROR })
-	.trim()
-	.toUpperCase()
-	.regex(RG_FORMAT, { error: REQUIRED_RG })
-	.transform((v) => v.replace(/[^\dA-Z]/g, ""))
-	.pipe(z.string().regex(/^[A-Z]{0,2}\d{4,13}[\dX]$/, { error: REQUIRED_RG }));
 
 export const cpfSchema = z
 	.string({ error: REQUIRED_ERROR })

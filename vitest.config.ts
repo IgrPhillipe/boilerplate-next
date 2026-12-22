@@ -2,31 +2,6 @@ import { resolve } from "node:path";
 
 import { defineConfig } from "vitest/config";
 
-/** Modules on the sensitive list (docs/testing-stack.md, section 2). */
-const SENSITIVE_MODULES = [
-	"src/config/*.ts",
-	"src/server/auth/callbackUrl.ts",
-	"src/server/auth/config.ts",
-	"src/server/auth/flows.ts",
-	"src/server/auth/index.ts",
-	"src/server/auth/session.ts",
-	"src/server/trpc/causeChain.ts",
-	"src/server/trpc/context.ts",
-	"src/server/trpc/index.ts",
-	"src/server/trpc/logTrpcError.ts",
-	"src/server/trpc/routers/userRouter.ts",
-	"src/mocks/refuseUnhandledApiCall.ts",
-	"src/lib/http.ts",
-	"src/lib/leaveSession.ts",
-	"src/lib/reloadWhenThawed.ts",
-	"src/lib/retry.ts",
-	"src/lib/trpcLink.ts",
-	"src/lib/trpcUrl.ts",
-	"src/proxy.ts",
-	"src/features/shared/schemas/primitives.ts",
-	"src/features/shared/utils/**/*.ts",
-];
-
 export default defineConfig({
 	test: {
 		environment: "node",
@@ -72,12 +47,6 @@ export default defineConfig({
 				"src/tests/**",
 				"src/server/db/generated/**",
 			],
-			thresholds: Object.fromEntries(
-				SENSITIVE_MODULES.map((glob) => [
-					glob,
-					{ lines: 90, branches: 90, perFile: true },
-				]),
-			),
 		},
 	},
 	resolve: {

@@ -26,6 +26,12 @@ const eslintConfig = [
 		files: ["src/tests/e2e/**/*.ts"],
 		rules: { "react-hooks/rules-of-hooks": "off" },
 	},
+	{
+		// Over the limit of docs/testing.md before it existed. This list only
+		// shrinks: take a file out when it is rewritten, and never add one.
+		files: ["src/lib/getQueryClient.spec.ts", "src/tests/e2e/auth.e2e.ts"],
+		rules: { "max-lines": "off" },
+	},
 ];
 
 export default eslintConfig;

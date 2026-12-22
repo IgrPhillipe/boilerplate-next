@@ -49,7 +49,6 @@ const applyMask = (
 const maskCPF = "***.***.***-**";
 const maskCNPJ = "**.***.***/****-**";
 const maskCEP = "*****-***";
-const maskCNJ = "*******-**.****.*.**.****";
 const maskPhone10 = "(**) ****-****";
 const maskPhone11 = "(**) *****-****";
 const maskUUID = "********-****-****-****-************";
@@ -78,11 +77,6 @@ export const formatPhone: MaskFormatter = (value) => {
 		return applyMask(digits, { mask: maskPhone10, maskType: "numbers" });
 	}
 	return applyMask(digits, { mask: maskPhone11, maskType: "numbers" });
-};
-
-export const formatCNJ: MaskFormatter = (value) => {
-	const digits = value.replace(/\D/g, "").slice(0, 20);
-	return applyMask(digits, { mask: maskCNJ, maskType: "numbers" });
 };
 
 export const formatBRL: MaskFormatter = (value, { intlOptions }) => {
@@ -124,6 +118,5 @@ export const toMask = {
 	brl: formatBRL,
 	percentage: formatPercentage,
 	phone: formatPhone,
-	cnj: formatCNJ,
 	uuid: formatUUID,
 };

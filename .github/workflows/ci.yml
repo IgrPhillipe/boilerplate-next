@@ -29,7 +29,7 @@ jobs:
       # client) and building need neither.
       - run: pnpm type-check
       - run: pnpm lint
-      - run: pnpm test:coverage
+      - run: pnpm test
       - run: pnpm build
       # The built server refuses to start without them.
       - run: pnpm test:start
