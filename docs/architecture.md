@@ -174,11 +174,11 @@ The client gets the message of an error thrown on purpose, without a `cause`: `n
 
 One layer per path, so no request is retried twice over:
 
-| Call                  | Retried by                            | What                                                                      |
-| --------------------- | ------------------------------------- | ------------------------------------------------------------------------- |
-| tRPC query            | React Query (`lib/getQueryClient.ts`) | at most 2 times, only when no tRPC answer came (the network or a gateway) |
-| External API (`http`) | ky (`retry: 2`)                       | at most 2 times, by ky's own rules: never a `POST` or a `PATCH`           |
-| tRPC mutation         | nobody                                | sent once                                                                 |
+| Call                  | Retried by                            | What                                                                                                                    |
+| --------------------- | ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| tRPC query            | React Query (`lib/getQueryClient.ts`) | at most 2 times, only when no tRPC answer came (the network or a gateway)                                               |
+| External API (`http`) | ky (`retry: 2`)                       | at most 2 times, by ky's own rules: never a `POST` or a `PATCH`; the whole call, waits included, ends within 30 seconds |
+| tRPC mutation         | nobody                                | sent once                                                                                                               |
 
 A query whose `queryFn` calls `http` is retried by ky alone.
 
