@@ -6,6 +6,21 @@ import { logTrpcError } from "@/server/trpc/logTrpcError";
 const spyOnLog = (level: "error" | "warn") =>
 	vi.spyOn(console, level).mockImplementation(() => undefined);
 
+/** The events a spied console method received, parsed back. */
+const eventsOf = (log: ReturnType<typeof spyOnLog>) =>
+	log.mock.calls.map(([line]) => JSON.parse(line as string));
+
+/** `onError` of a batch URL that names `paths` procedures that don't exist. */
+const logUnknownPaths = (paths: number, req: Request) =>
+	Array.from({ length: paths }, (_, index) =>
+		logTrpcError({
+			error: new TRPCError({ code: "NOT_FOUND" }),
+			path: `nope${index}`,
+			type: "unknown",
+			req,
+		}),
+	);
+
 describe("logTrpcError", () => {
 	afterEach(() => {
 		vi.restoreAllMocks();
@@ -20,11 +35,16 @@ describe("logTrpcError", () => {
 
 		logTrpcError({ error, path: "user.me", type: "query" });
 
-		expect(log).toHaveBeenCalledWith(
-			expect.stringMatching(
-				/^\[trpc] query user\.me failed: INTERNAL_SERVER_ERROR \(RangeError\)\n\s+at /,
-			),
-		);
+		expect(eventsOf(log)).toEqual([
+			{
+				source: "trpc",
+				type: "query",
+				path: "user.me",
+				code: "INTERNAL_SERVER_ERROR",
+				error: "RangeError",
+				stack: expect.arrayContaining([expect.stringMatching(/^at /)]),
+			},
+		]);
 	});
 
 	test("the log of an internal error leaves the message out", () => {
@@ -39,7 +59,7 @@ describe("logTrpcError", () => {
 		expect(String(log.mock.calls)).not.toMatch(/hunter2|typed-by-the-user/);
 	});
 
-	test("an internal error without a stack is logged as its summary alone", () => {
+	test("an internal error without a stack is logged with no frames", () => {
 		const log = spyOnLog("error");
 		const cause = new Error("password=hunter2");
 		cause.stack = undefined;
@@ -47,19 +67,62 @@ describe("logTrpcError", () => {
 
 		logTrpcError({ error, path: "user.me", type: "query" });
 
-		expect(log).toHaveBeenCalledWith(
-			"[trpc] query user.me failed: INTERNAL_SERVER_ERROR (Error)\n",
-		);
+		expect(eventsOf(log)).toMatchObject([{ stack: [] }]);
 	});
 
-	test("a refused call is logged as a warning, in one line", () => {
+	test("a refused call is logged as a warning, with no stack", () => {
 		const log = spyOnLog("warn");
 		const error = new TRPCError({ code: "UNAUTHORIZED" });
 
 		logTrpcError({ error, path: undefined, type: "unknown" });
 
-		expect(log).toHaveBeenCalledWith(
-			"[trpc] unknown <no path> failed: UNAUTHORIZED (TRPCError)",
-		);
+		expect(eventsOf(log)).toEqual([
+			{
+				source: "trpc",
+				type: "unknown",
+				path: null,
+				code: "UNAUTHORIZED",
+				error: "TRPCError",
+			},
+		]);
+	});
+
+	test("a path with a line break stays inside one line of the log", () => {
+		const log = spyOnLog("warn");
+		const path = 'x\n{"source":"trpc","path":"user.me"}';
+		const error = new TRPCError({ code: "NOT_FOUND" });
+
+		logTrpcError({ error, path, type: "unknown" });
+
+		expect(log.mock.calls[0][0]).not.toContain("\n");
+		expect(eventsOf(log)).toMatchObject([{ path }]);
+	});
+
+	test("a long path is cut to 100 characters", () => {
+		const log = spyOnLog("warn");
+		const error = new TRPCError({ code: "NOT_FOUND" });
+
+		logTrpcError({ error, path: "a".repeat(5000), type: "unknown" });
+
+		expect(eventsOf(log)).toMatchObject([{ path: "a".repeat(100) }]);
+	});
+
+	test("a request with 3000 failed calls writes 10 lines and says it stopped", () => {
+		const log = spyOnLog("warn");
+		const req = new Request("http://app.test/api/trpc/nope");
+
+		logUnknownPaths(3000, req);
+
+		expect(log).toHaveBeenCalledTimes(10);
+		expect(eventsOf(log).at(-1)).toMatchObject({ truncated: true });
+	});
+
+	test("the failures of another request are logged after one reached its limit", () => {
+		const log = spyOnLog("warn");
+		logUnknownPaths(3000, new Request("http://app.test/api/trpc/a"));
+
+		logUnknownPaths(1, new Request("http://app.test/api/trpc/b"));
+
+		expect(log).toHaveBeenCalledTimes(11);
 	});
 });
