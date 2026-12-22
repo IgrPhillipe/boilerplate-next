@@ -92,6 +92,8 @@ describe("refuseUnhandledApiCall", () => {
 		{ url: `${ORIGIN}/_next/static/chunk.js` },
 		{ url: `${APP}/api/auth/get-session` },
 		{ url: `${APP}/api/trpc/user.me` },
+		{ url: `${ORIGIN}/apix` },
+		{ url: `${APP}/apix` },
 	])("a request for $url is let through", async ({ url }) => {
 		const request = fetch(url);
 

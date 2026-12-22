@@ -254,7 +254,7 @@ The client module reads each `NEXT_PUBLIC_*` variable by its full name so Next.j
 
 ## Security headers
 
-`headers()` in `next.config.ts` sends these with every response, pages, API routes and static files alike, except the redirect Next.js itself sends for a trailing slash (`/dashboard/`), and `poweredByHeader: false` drops `X-Powered-By`:
+`headers()` in `next.config.ts` sends these with every response, pages, API routes and static files alike, except the redirects Next.js itself sends to clean up slashes (`/dashboard/`, `//sign-in`), and `poweredByHeader: false` drops `X-Powered-By`:
 
 | Header                      | Value                                                        |
 | --------------------------- | ------------------------------------------------------------ |

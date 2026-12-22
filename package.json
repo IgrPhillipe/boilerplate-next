@@ -108,7 +108,7 @@
 	},
 	"standards": {
 		"stack": "next",
-		"migration": "0008",
+		"migration": "0009",
 		"base": null
 	}
 }

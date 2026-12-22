@@ -148,7 +148,7 @@ The one alias is `@/*`, which is `src/*` (`docs/standards.md`, "Imports"): `@/li
 
 - Import through `@/*`; `./` only for a sibling file or a barrel; never `../`
 - Never import internals of a feature: `@/features/home` ✅, `@/features/home/components/Hero` ❌
-- `services/requests.ts` must be pure functions (no React hooks)
+- `services/<entity>/requests.ts` must be pure functions (no React hooks)
 - `"use client"` only where strictly needed (hooks, event handlers, browser APIs)
 - Forms: always `useZodForm` — never bare `useForm`
 - Types inferred from Zod schemas: `z.infer<typeof schema>`

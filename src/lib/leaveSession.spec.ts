@@ -54,7 +54,7 @@ describe("leaveSession", () => {
 	test("the answer of a query in flight is dropped when it arrives after signing out", async () => {
 		const queryClient = getQueryClient();
 		const { answer, ...query } = buildSlowQuery();
-		const fetching = queryClient.fetchQuery(query).catch(() => undefined);
+		const fetching = queryClient.query(query).catch(() => undefined);
 
 		await leaveSession(queryClient);
 		answer.resolve(ANA);
