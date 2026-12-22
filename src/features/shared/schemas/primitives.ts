@@ -18,7 +18,7 @@ import {
 export const urlSchema = z
 	.string({ error: REQUIRED_ERROR })
 	.trim()
-	.url({ error: REQUIRED_URL });
+	.url({ protocol: /^https?$/, error: REQUIRED_URL });
 
 export const emailSchema = z
 	.string({ error: REQUIRED_ERROR })
@@ -37,11 +37,18 @@ export const optionalTextFieldSchema = z
 	.transform((v) => (v === "" ? undefined : v))
 	.optional();
 
+// RG numbers vary by state: an optional state prefix ("MG-"), digits with or
+// without dots, and a check digit that can be X.
+const RG_FORMAT =
+	/^(?:[A-Z]{1,2}[- ]?)?(?:\d{1,3}(?:\.\d{3})+|\d+)(?:-\d{2}|-?[\dX])?$/;
+
 export const rgSchema = z
 	.string({ error: REQUIRED_ERROR })
 	.trim()
-	.transform((v) => v.replace(/[^\d]/g, ""))
-	.pipe(z.string().length(8, { error: REQUIRED_RG }));
+	.toUpperCase()
+	.regex(RG_FORMAT, { error: REQUIRED_RG })
+	.transform((v) => v.replace(/[^\dA-Z]/g, ""))
+	.pipe(z.string().regex(/^[A-Z]{0,2}\d{4,13}[\dX]$/, { error: REQUIRED_RG }));
 
 export const cpfSchema = z
 	.string({ error: REQUIRED_ERROR })
