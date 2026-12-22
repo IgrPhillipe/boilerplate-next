@@ -61,6 +61,14 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: cp .env.example .env
       - run: sed -i "s|^BETTER_AUTH_SECRET=.*|BETTER_AUTH_SECRET=$(openssl rand -base64 32)|" .env
+      # The schema against the migrations, which Prisma applies to a database of
+      # their own: it wipes it.
+      - name: No schema change without a migration
+        env:
+          SHADOW_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/shadow
+        run: |
+          echo 'CREATE DATABASE shadow' | pnpm exec prisma db execute --stdin
+          pnpm db:drift
       - run: pnpm exec playwright install --with-deps chromium
       # Contracts first: they create, migrate and drop their own database.
       - run: pnpm test:e2e
