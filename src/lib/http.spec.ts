@@ -1,4 +1,4 @@
-import { HttpResponse, http as mock } from "msw";
+import { delay, HttpResponse, http as mock } from "msw";
 import { setupServer } from "msw/node";
 import {
 	afterAll,
@@ -75,6 +75,29 @@ describe("http", () => {
 		await settle(api.get("things").json());
 
 		expect(calls).toHaveLength(3);
+	});
+
+	test("a GET that times out is sent once", async () => {
+		const calls: number[] = [];
+		server.use(
+			mock.all(URL_OF_THINGS, () => {
+				calls.push(Date.now());
+				return delay("infinite");
+			}),
+		);
+
+		const { error } = await settle(api.get("things").json());
+
+		expect(error).toMatchObject({ name: "TimeoutError" });
+		expect(calls).toHaveLength(1);
+	});
+
+	test("a GET answered 413 with a Retry-After is sent once", async () => {
+		const calls = failure(413, { "Retry-After": "1" });
+
+		await settle(api.get("things").json());
+
+		expect(calls).toHaveLength(1);
 	});
 
 	test.each(["post", "put", "patch", "delete"] as const)(
