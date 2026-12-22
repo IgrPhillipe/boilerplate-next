@@ -43,6 +43,7 @@ describe("logTrpcError", () => {
 				code: "INTERNAL_SERVER_ERROR",
 				error: "RangeError",
 				stack: expect.arrayContaining([expect.stringMatching(/^at /)]),
+				thrownAt: expect.arrayContaining([expect.stringMatching(/^at /)]),
 			},
 		]);
 	});
@@ -68,6 +69,47 @@ describe("logTrpcError", () => {
 		logTrpcError({ error, path: "user.me", type: "query" });
 
 		expect(eventsOf(log)).toMatchObject([{ stack: [] }]);
+	});
+
+	test.each(["BAD_GATEWAY", "SERVICE_UNAVAILABLE", "GATEWAY_TIMEOUT"] as const)(
+		"a %s is logged with its frames, the external status and the error code",
+		(code) => {
+			const log = spyOnLog("error");
+			const socket = Object.assign(new Error("db.internal"), {
+				code: "ECONNREFUSED",
+			});
+			const external = Object.assign(
+				new Error("GET https://billing.internal?apiKey=fake-key", {
+					cause: socket,
+				}),
+				{ response: { status: 503 } },
+			);
+			const error = new TRPCError({ code, cause: external });
+
+			logTrpcError({ error, path: "user.me", type: "query" });
+
+			expect(eventsOf(log)).toMatchObject([
+				{
+					code,
+					externalStatus: 503,
+					errorCode: "ECONNREFUSED",
+					stack: expect.arrayContaining([expect.stringMatching(/^at /)]),
+				},
+			]);
+			expect(String(log.mock.calls)).not.toMatch(/internal|fake-key/);
+		},
+	);
+
+	test("an error code that is a sentence stays out of the log", () => {
+		const log = spyOnLog("error");
+		const cause = Object.assign(new Error("boom"), {
+			code: "password is hunter2",
+		});
+		const error = new TRPCError({ code: "BAD_GATEWAY", cause });
+
+		logTrpcError({ error, path: "user.me", type: "query" });
+
+		expect(String(log.mock.calls)).not.toContain("hunter2");
 	});
 
 	test("a refused call is logged as a warning, with no stack", () => {

@@ -1,5 +1,7 @@
 import type { TRPCError } from "@trpc/server";
 
+import { causeChain } from "./causeChain";
+
 /**
  * A request can fail many calls at once (a batch URL names as many procedures
  * as it likes, real or not), so only its first failures are logged.
@@ -8,6 +10,17 @@ const MAX_EVENTS_PER_REQUEST = 10;
 
 /** A path is what the URL says, so it is cut before it reaches the log. */
 const MAX_PATH_LENGTH = 100;
+
+/** The failures a developer has to find the bug of: the app's and a gateway's. */
+const TRACED_CODES: TRPCError["code"][] = [
+	"INTERNAL_SERVER_ERROR",
+	"BAD_GATEWAY",
+	"SERVICE_UNAVAILABLE",
+	"GATEWAY_TIMEOUT",
+];
+
+/** An error code such as `ECONNREFUSED` or `P2002`, never a sentence. */
+const ERROR_CODE = /^[\w.-]{1,64}$/;
 
 const eventsOf = new WeakMap<Request, number>();
 
@@ -31,9 +44,36 @@ const framesOf = ({ stack, message }: Error) =>
 		.map((line) => line.trim());
 
 /**
+ * Where a failure was thrown and, when an external call is behind it, the
+ * status it answered and the error's code, wherever they are in the chain.
+ */
+const traceOf = (error: TRPCError) => {
+	const origin = error.cause ?? error;
+	const chain = causeChain(error) as Array<
+		Error & { code?: unknown; response?: { status?: unknown } }
+	>;
+	const stack = framesOf(origin);
+	const thrownAt = framesOf(error);
+
+	return {
+		externalStatus: chain
+			.map((link) => link.response?.status)
+			.find((status) => typeof status === "number"),
+		// The first link is the TRPCError, whose code is logged as `code`.
+		errorCode: chain
+			.slice(1)
+			.map((link) => link.code)
+			.find((code) => typeof code === "string" && ERROR_CODE.test(code)),
+		stack,
+		// Where the procedure turned the cause into a tRPC error.
+		...(thrownAt.join() !== stack.join() && { thrownAt }),
+	};
+};
+
+/**
  * The server log of a failed call (`onError`): one JSON object per event, so
  * nothing a caller sends can start a line of its own. It says which procedure,
- * the tRPC code, the kind of error and, for a 500, where it was thrown. No
+ * the tRPC code, the kind of error and, for a 500, 502, 503 or 504, where it was thrown. No
  * message, input, header or cookie, so the log never holds a secret or what a
  * user typed.
  */
@@ -62,10 +102,10 @@ export const logTrpcError = ({
 		...(count === MAX_EVENTS_PER_REQUEST && { truncated: true }),
 	};
 
-	if (error.code !== "INTERNAL_SERVER_ERROR") {
+	if (!TRACED_CODES.includes(error.code)) {
 		console.warn(JSON.stringify(event));
 		return;
 	}
 
-	console.error(JSON.stringify({ ...event, stack: framesOf(origin) }));
+	console.error(JSON.stringify({ ...event, ...traceOf(error) }));
 };
