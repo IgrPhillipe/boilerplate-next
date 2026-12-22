@@ -7,7 +7,8 @@ import { parseServerEnv } from "./server";
  */
 export const refuseStartWithInvalidEnv = () => {
 	try {
-		parseServerEnv(process.env);
+		// Only a production build calls this, whatever NODE_ENV says at run time.
+		parseServerEnv({ ...process.env, NODE_ENV: "production" });
 	} catch (error) {
 		// The message of `parseServerEnv`: variable names and rules, no values.
 		console.error((error as Error).message);
