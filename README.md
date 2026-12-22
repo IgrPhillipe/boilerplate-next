@@ -4,8 +4,8 @@ Starter template for full-stack Next.js apps. It comes with GitHub sign-in, a tR
 
 ## Features
 
-- GitHub sign-in with [Better Auth](https://www.better-auth.com), database sessions and the Prisma adapter, plus sign-in and sign-up pages and a protected `/dashboard` with sign-out
-- A proxy (`src/proxy.ts`) that sends requests under `/dashboard` without a session cookie to `/sign-in`; each protected page (`requireSession()`) and `protectedProcedure` check the session itself
+- GitHub sign-in with [Better Auth](https://www.better-auth.com), database sessions and the Prisma adapter, plus sign-in and sign-up pages and a protected `/dashboard` with a sign-out that clears the query cache
+- A proxy (`src/proxy.ts`) that sends requests for `/dashboard` and everything below it without a session cookie to `/sign-in`, which brings the visitor back to the page they asked for; each protected page (`requireSession()`) and `protectedProcedure` check the session itself
 - tRPC v11 endpoint at `/api/trpc` with superjson, a session-aware context, `publicProcedure` / `protectedProcedure` helpers, masked internal errors and a `user.me` route the dashboard reads from a Server Component
 - One retry layer per path: React Query for tRPC queries, ky for GETs to external APIs, none for mutations
 - Prisma schema with the Better Auth models (`User`, `Session`, `Account`, `Verification`) and a Docker Compose PostgreSQL 17 service
