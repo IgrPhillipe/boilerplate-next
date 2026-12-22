@@ -1,3 +1,4 @@
+import { TRPCError } from "@trpc/server";
 import { memoryAdapter } from "better-auth/adapters/memory";
 import { describe, expect, test } from "vitest";
 import { z } from "zod";
@@ -17,6 +18,15 @@ const router = createTRPCRouter({
 	greet: publicProcedure
 		.input(z.object({ name: z.string().min(1) }))
 		.query(({ input }) => `Hello, ${input.name}`),
+	crash: publicProcedure.query(() => {
+		throw new Error("connect ECONNREFUSED db.internal:5432");
+	}),
+	badOutput: publicProcedure
+		.output(z.object({ total: z.number() }))
+		.query(() => ({ total: "secret-value" as unknown as number })),
+	conflict: publicProcedure.query(() => {
+		throw new TRPCError({ code: "CONFLICT", message: "Already taken" });
+	}),
 });
 const createCaller = createCallerFactory(router);
 
@@ -97,5 +107,37 @@ describe("errorFormatter", () => {
 
 		expect(status).toBe(401);
 		expect(error?.data).toMatchObject({ code: "UNAUTHORIZED", zodError: null });
+	});
+});
+
+describe("internal errors", () => {
+	test("a 500 reaches the client with a generic message and no stack", async () => {
+		const request = { router, path: "crash", input: undefined };
+
+		const { status, error } = await callOverHttp(request);
+
+		expect(status).toBe(500);
+		expect(error?.message).toBe("Internal server error");
+		expect(error?.data).not.toHaveProperty("stack");
+		expect(JSON.stringify(error)).not.toContain("ECONNREFUSED");
+	});
+
+	test("an output that fails validation reaches the client with no field list", async () => {
+		const request = { router, path: "badOutput", input: undefined };
+
+		const { status, error } = await callOverHttp(request);
+
+		expect(status).toBe(500);
+		expect(error?.data.zodError).toBeNull();
+		expect(error?.message).toBe("Internal server error");
+	});
+
+	test("another error keeps its message", async () => {
+		const request = { router, path: "conflict", input: undefined };
+
+		const { status, error } = await callOverHttp(request);
+
+		expect(status).toBe(409);
+		expect(error?.message).toBe("Already taken");
 	});
 });
