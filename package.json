@@ -43,7 +43,8 @@
 		"postinstall": "prisma generate",
 		"prepare": "husky",
 		"standards": "node standards/check-standards.mjs",
-		"standards:update": "node standards/check-standards.mjs --update"
+		"standards:update": "node standards/check-standards.mjs --update",
+		"standards:pull": "node standards/pull-standards.mjs"
 	},
 	"dependencies": {
 		"@base-ui/react": "^1.9.0",
@@ -109,7 +110,7 @@
 	},
 	"standards": {
 		"stack": "next",
-		"migration": "0010",
+		"migration": "0011",
 		"base": null
 	}
 }
