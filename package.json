@@ -110,7 +110,7 @@
 	},
 	"standards": {
 		"stack": "next",
-		"migration": "0011",
+		"migration": "0012",
 		"base": null
 	}
 }
