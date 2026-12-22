@@ -31,7 +31,7 @@ What each folder imports:
 | `app/`           | `features/`, `components/`, `providers/`, `server/`, `styles/`                                     |
 | `providers/`     | `lib/`, `mocks/` (loaded in the browser, in development only), the `AppRouter` type from `server/` |
 | `features/`      | `components/`, `lib/`, its own folders, other features through their barrel (`@/features/shared`)  |
-| `services/`      | `lib/` (`http`) and `@/features/shared` (`ApiResponse`)                                            |
+| `services/`      | `lib/` (`http`) and `@/features/shared`                                                            |
 | `mocks/`         | `config/` and the `mocks/handlers.ts` of each service                                              |
 | `server/`        | `config/` and itself                                                                               |
 | `lib/`           | `config/`, `mocks/ready` (`lib/http.ts`), and the `AppRouter` type from `server/`                  |
@@ -82,8 +82,8 @@ features/
 │   ├── components/
 │   ├── hooks/       # folder-per-unit (useLocalStorage/, useZodForm/)
 │   ├── schemas/     # Zod primitives (CPF, CNPJ, e-mail, phone, CEP, numbers)
-│   ├── store/       # useAppStore
-│   ├── types/       # ApiResponse and other shared types
+│   ├── store/       # Zustand stores shared by features
+│   ├── types/       # types shared by features
 │   ├── utils/       # formatters/, parser/, regex/, storage/: one function per file
 │   └── index.ts
 └── <feature>/
@@ -202,7 +202,7 @@ src/providers/
 | Type                  | Tool                    | Location                                                     |
 | --------------------- | ----------------------- | ------------------------------------------------------------ |
 | Server / cache        | TanStack Query / tRPC   | `useTRPC()`, or `services/<entity>/hooks/` for external APIs |
-| Global client-side    | Zustand (`useAppStore`) | `features/shared/store/`                                     |
+| Global client-side    | Zustand                 | `features/shared/store/`                                     |
 | Feature-scoped global | Zustand slice           | `features/<feature>/store/`                                  |
 | Local component       | `useState`              | inline                                                       |
 | Local persisted       | `useLocalStorage`       | `features/shared/hooks/`                                     |

@@ -208,7 +208,7 @@ src/services/<name>/hooks/
 | Type                  | Tool                                       | Location                                  |
 | --------------------- | ------------------------------------------ | ----------------------------------------- |
 | Server (cache)        | TanStack Query / tRPC                      | `services/<entity>/hooks/` or `useTRPC()` |
-| Global client         | Zustand `useAppStore`                      | `features/shared/store/`                  |
+| Global client         | Zustand                                    | `features/shared/store/`                  |
 | Feature-scoped global | Zustand slice                              | `features/<feature>/store/`               |
 | Local simple          | `useState`                                 | inline in component                       |
 | Local persisted       | `useLocalStorage` from `@/features/shared` | inline or dedicated hook                  |
