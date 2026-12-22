@@ -1,3 +1,6 @@
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+
 import "dotenv/config";
 
 import { TIME_ZONE } from "@/tests/fixtures/clock";
@@ -12,7 +15,7 @@ export const E2E_DB_NAME = `${process.env.DB_NAME}_e2e`;
 /**
  * What the app under test runs with, over `.env`: its own database, and the
  * test secret, so the journey fixtures can open sessions it accepts. The GitHub
- * app is made up: sign-in reaches GitHub's page, where the network stops.
+ * app is made up, and `fakeGitHub.ts` answers the server's calls to GitHub.
  */
 export const E2E_SERVER_ENV = {
 	TZ: TIME_ZONE,
@@ -23,4 +26,5 @@ export const E2E_SERVER_ENV = {
 	NEXT_PUBLIC_API_MOCKING: "on",
 	GITHUB_CLIENT_ID: "fake-github-client-id",
 	GITHUB_CLIENT_SECRET: "fake-github-client-secret",
+	NODE_OPTIONS: `--import=${pathToFileURL(resolve(import.meta.dirname, "fakeGitHub.ts")).href}`,
 };
