@@ -25,13 +25,14 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm standards
-      - run: cp .env.example .env
-      - run: sed -i "s|^BETTER_AUTH_SECRET=.*|BETTER_AUTH_SECRET=$(openssl rand -base64 32)|" .env
+      # No .env and no secrets in this job: installing and building need neither.
       - run: pnpm db:generate
       - run: pnpm type-check
       - run: pnpm lint
       - run: pnpm test:coverage
       - run: pnpm build
+      # The built server refuses to start without them.
+      - run: pnpm test:start
 
   e2e:
     runs-on: ubuntu-latest

@@ -9,6 +9,7 @@ Overview of the architectural decisions for this boilerplate.
 ```
 src/
 ├── app/              — Next.js routes: pages, layouts, route handlers (App Router)
+├── instrumentation.ts — Next.js start hook: refuses an invalid production environment
 ├── proxy.ts          — Next.js proxy: the cookie check in front of protected routes
 ├── providers/        — Global React providers (MSW, React Query, tRPC)
 ├── features/         — Domain-driven feature modules
@@ -34,7 +35,7 @@ What each folder imports:
 | `mocks/`         | the `mocks/handlers.ts` of each service                                                            |
 | `server/`        | `config/` and itself                                                                               |
 | `lib/`           | `config/`, and the `AppRouter` type from `server/` (`lib/trpc.ts`)                                 |
-| `config/`        | nothing in `src/`                                                                                  |
+| `config/`        | itself only (`instrumentation.ts`, at the root of `src/`, imports `config/startup.ts`)             |
 | `components/ui/` | `lib/utils`                                                                                        |
 
 Only server code (pages, layouts, route handlers and server actions in `app/`) imports values from `server/`; client code may import its types (`import type { AppRouter }`), which the build erases. Nothing imports `app/`.
@@ -181,7 +182,7 @@ src/providers/
 | `lib/http.ts`           | `http` (ky)                                | HTTP client                                       |
 | `lib/getQueryClient.ts` | `getQueryClient`                           | TanStack Query client (per request on the server) |
 | `lib/trpc.ts`           | `TRPCProvider`, `useTRPC`, `useTRPCClient` | tRPC client for TanStack Query                    |
-| `lib/ai.ts`             | `openai`                                   | OpenAI via Vercel AI SDK (server only)            |
+| `lib/ai.ts`             | `getOpenAI`                                | OpenAI via Vercel AI SDK (server only)            |
 | `lib/flags.ts`          | `exampleFlag`                              | Feature flags (Flags SDK, server only)            |
 | `lib/dayjs.ts`          | `dayjs` (default)                          | dayjs with the `pt-br` locale and its plugins     |
 | `lib/utils.ts`          | `cn`                                       | Tailwind class merge                              |
@@ -190,14 +191,18 @@ src/providers/
 
 ## Config
 
-Environment variables are validated with Zod in `src/config/client.ts` (`AppConfig`, safe for the browser, via `@/config`) and `src/config/server.ts` (`ServerConfig`, server only, via `@/config/server`).
+Environment variables are validated with Zod in `src/config/client.ts` (`AppConfig`, safe for the browser, via `@/config`) and `src/config/server.ts` (`getServerConfig()`, server only, via `@/config/server`).
 
 ```typescript
 import { AppConfig } from "@/config";
-import { ServerConfig } from "@/config/server";
+import { getServerConfig } from "@/config/server";
 ```
 
-The client module reads each `NEXT_PUBLIC_*` variable by its full name so Next.js can inline it. The server module imports `server-only`, so importing it from a Client Component fails the build. The database variables, `BETTER_AUTH_SECRET` and `BETTER_AUTH_URL` are required; the GitHub keys and `OPENAI_API_KEY` are optional. `FLAGS_SECRET` is optional and validated by the server schema, but `ServerConfig` doesn't export it: the Flags SDK reads it from the environment itself. The full list is in `docs/conventions.md` and `.env.example`.
+The client module reads each `NEXT_PUBLIC_*` variable by its full name so Next.js can inline it. The server module imports `server-only`, so importing it from a Client Component fails the build. The database variables, `BETTER_AUTH_SECRET` and `BETTER_AUTH_URL` are required; the GitHub keys and `OPENAI_API_KEY` are optional. `FLAGS_SECRET` is optional and validated by the server schema, but `getServerConfig()` doesn't return it: the Flags SDK reads it from the environment itself. The full list is in `docs/conventions.md` and `.env.example`.
+
+`next build` needs none of them, so no module reads the environment when it is imported: `getServerConfig()` parses it on the first call, and whatever needs it is created on the first call too (`getDb()`, `getAuth()`). Never call one at module level. A production server still refuses to start on an invalid environment: `src/instrumentation.ts`, which Next.js runs when a server starts and never during a build, calls `refuseStartWithInvalidEnv()` (`src/config/startup.ts`), which names the variables, prints no value and exits with 1. It exits instead of throwing because Next.js only logs what `register()` throws and keeps serving 500s. In `pnpm dev` the error shows on the first request that reads the environment.
+
+`src/config/database.ts` is the only place the database URL is built, with the user and password encoded. It imports nothing, so `prisma.config.ts` uses it too; without the `DB_*` variables the Prisma config has no datasource, which is enough for `prisma generate`.
 
 ---
 
@@ -205,15 +210,15 @@ The client module reads each `NEXT_PUBLIC_*` variable by its full name so Next.j
 
 [Better Auth](https://www.better-auth.com) with the Prisma adapter, GitHub as the only provider, and sessions stored in the database (`Session` table). A session lasts 7 days and is renewed once a day while in use (`SESSION_LIFETIME` in `config.ts`). The cookie holds a signed session token; every check reads the session from the database, so signing out or deleting a user ends the session at once.
 
-| Piece                                     | Role                                                                                                                                                                                                                                                                                   |
-| ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/server/auth/config.ts`               | `buildAuthOptions()`: providers, secret, base URL and session lifetime; `isGitHubConfigured()`. Imports nothing server-only, so test fixtures build the same rules on their own database                                                                                               |
-| `src/server/auth/index.ts`                | `auth` (the instance, with `nextCookies()` last), `GITHUB_SIGN_IN`, and `getSession()` / `requireSession()` built by `buildSessionHelpers()` in `session.ts`: `getSession()` reads the session once per render (React `cache`), `requireSession()` redirects to `/sign-in` without one |
-| `src/server/auth/actions.ts`              | Server actions that wrap the flows of `flows.ts` (`buildAuthFlows()`): `signInWithGitHub` (starts OAuth, back to `/`; back to `/sign-in` when GitHub isn't configured) and `signOut` (back to `/sign-in`)                                                                              |
-| `src/app/api/auth/[...all]/route.ts`      | Better Auth's HTTP API under `/api/auth` (OAuth callback, `get-session`, `sign-out`)                                                                                                                                                                                                   |
-| `src/proxy.ts`                            | Redirects a request under `/dashboard` without a session cookie to `/sign-in`. It only checks that the cookie exists (`getSessionCookie`), without a database read, so it is fast but can be fooled by a stale or forged cookie                                                        |
-| `src/app/(app)/dashboard/`                | `layout.tsx` and `page.tsx` both call `requireSession()`. The layout alone isn't enough: a page renders and runs alongside its layout, so a page that skips the check leaks its output and runs its server code even when the layout redirects                                         |
-| `protectedProcedure` (`src/server/trpc/`) | The real check for the API: `createContext` (built by `buildCreateContext({ auth, db })`) reads the session from the request's cookie; without one the call fails with `UNAUTHORIZED`                                                                                                  |
+| Piece                                     | Role                                                                                                                                                                                                                                                                                                 |
+| ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/server/auth/config.ts`               | `buildAuthOptions()`: providers, secret, base URL and session lifetime; `isGitHubConfigured()`. Imports nothing server-only, so test fixtures build the same rules on their own database                                                                                                             |
+| `src/server/auth/index.ts`                | `getAuth()` (the instance, with `nextCookies()` last), `isGitHubSignInOffered()`, and `getSession()` / `requireSession()` built by `buildSessionHelpers()` in `session.ts`: `getSession()` reads the session once per render (React `cache`), `requireSession()` redirects to `/sign-in` without one |
+| `src/server/auth/actions.ts`              | Server actions that wrap the flows of `flows.ts` (`buildAuthFlows()`): `signInWithGitHub` (starts OAuth, back to `/`; back to `/sign-in` when GitHub isn't configured) and `signOut` (back to `/sign-in`)                                                                                            |
+| `src/app/api/auth/[...all]/route.ts`      | Better Auth's HTTP API under `/api/auth` (OAuth callback, `get-session`, `sign-out`)                                                                                                                                                                                                                 |
+| `src/proxy.ts`                            | Redirects a request under `/dashboard` without a session cookie to `/sign-in`. It only checks that the cookie exists (`getSessionCookie`), without a database read, so it is fast but can be fooled by a stale or forged cookie                                                                      |
+| `src/app/(app)/dashboard/`                | `layout.tsx` and `page.tsx` both call `requireSession()`. The layout alone isn't enough: a page renders and runs alongside its layout, so a page that skips the check leaks its output and runs its server code even when the layout redirects                                                       |
+| `protectedProcedure` (`src/server/trpc/`) | The real check for the API: `createContext` (built by `buildCreateContext({ auth, db })`) reads the session from the request's cookie; without one the call fails with `UNAUTHORIZED`                                                                                                                |
 
 The rule: **every protected page, server action and data access calls `requireSession()`** (or reads `ctx.session` through `protectedProcedure`). The proxy and a layout only redirect early; neither one protects what renders or runs below it. A new protected area adds its prefix to `PROTECTED_ROUTES` in `proxy.ts`, calls `requireSession()` in its layout and in each of its pages, actions and data functions. `src/app/protected-pages.spec.ts` fails when a page under a protected prefix doesn't call it.
 

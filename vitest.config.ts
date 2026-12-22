@@ -26,8 +26,8 @@ export default defineConfig({
 				extends: true,
 				test: {
 					name: "unit",
-					include: ["src/**/*.spec.{ts,tsx}"],
-					exclude: ["src/**/*.db.spec.ts"],
+					include: ["src/**/*.spec.{ts,tsx}", "*.spec.ts"],
+					exclude: ["src/**/*.db.spec.ts", "src/**/*.start.spec.ts"],
 				},
 			},
 			{
@@ -40,6 +40,15 @@ export default defineConfig({
 					globalSetup: ["./src/tests/global-setup.ts"],
 					setupFiles: ["./src/tests/setup-db.ts"],
 					fileParallelism: false,
+				},
+			},
+			{
+				// Contracts of the production server: `pnpm test:start`, after `pnpm build`.
+				extends: true,
+				test: {
+					name: "start",
+					include: ["src/**/*.start.spec.ts"],
+					testTimeout: 30_000,
 				},
 			},
 		],

@@ -1,11 +1,11 @@
 import type { FetchCreateContextFnOptions } from "@trpc/server/adapters/fetch";
 
 import type { Session } from "@/server/auth";
-import { auth } from "@/server/auth";
+import { getAuth } from "@/server/auth";
 import type { SessionReader } from "@/server/auth/session";
-import db from "@/server/db";
+import { getDb } from "@/server/db";
 
-type Db = typeof db;
+type Db = ReturnType<typeof getDb>;
 
 /**
  * Builds the context of every call: the session read from the request's cookie
@@ -19,6 +19,9 @@ export const buildCreateContext =
 		db,
 	});
 
-export const createContext = buildCreateContext({ auth, db });
+/** The app's context, on its own auth instance and database. */
+export const createContext = (
+	options: Pick<FetchCreateContextFnOptions, "req">,
+) => buildCreateContext({ auth: getAuth(), db: getDb() })(options);
 
 export type Context = Awaited<ReturnType<typeof createContext>>;

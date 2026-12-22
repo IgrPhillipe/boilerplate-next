@@ -52,6 +52,8 @@ cp .env.example .env
 
 `.env` holds the database connection (`DB_*`, required, also used by the Docker Postgres service; change `DB_PORT` if 5432 is taken), the Better Auth secret and URL (`BETTER_AUTH_*`), the GitHub OAuth keys (`GITHUB_CLIENT_*`), the API base URL (`NEXT_PUBLIC_API_URL`, defaults to `/api`) and the optional `OPENAI_API_KEY` and `FLAGS_SECRET`.
 
+`pnpm build` needs none of these, only `NEXT_PUBLIC_API_URL` if yours isn't `/api`, since it is inlined into the bundle. A production server (`pnpm start`) refuses to start without the required ones, naming them.
+
 `BETTER_AUTH_SECRET` signs the session cookies, so it is required and at least 32 characters long, and the app refuses to start in production with a placeholder such as `your-secret-here`. Generate one with `openssl rand -base64 32` and paste it into `.env`. Never reuse a secret from an example or another project.
 
 `BETTER_AUTH_URL` is the app's public URL (`http://localhost:3000` in `.env.example`); Better Auth builds the OAuth callback from it and trusts requests only from its origin, so set it to the deployed URL in production.
@@ -69,7 +71,8 @@ pnpm dev
 
 The app runs at `http://localhost:3000`. Other scripts:
 
-- `pnpm build` / `pnpm start`: build and serve for production
+- `pnpm build` / `pnpm start`: build (no secrets needed) and serve for production
+- `pnpm test:start`: after a build, check that the server refuses to start on an invalid environment and serves on a complete one
 - `pnpm db:studio`: open Prisma Studio; `pnpm db:down` stops the database; `pnpm db:migrate:deploy` applies the migrations without creating one (production)
 - `pnpm test`: run the unit specs once, without a database (`pnpm test:watch` for watch mode, `pnpm test:coverage` to enforce the coverage thresholds)
 - `pnpm test:e2e`: run the database contracts (needs `pnpm db:up`), then the Playwright journeys against a `pnpm dev` it starts on its own database (stop your own `pnpm dev` first; run `pnpm exec playwright install chromium` once)
@@ -82,6 +85,7 @@ The app runs at `http://localhost:3000`. Other scripts:
 ```text
 src/
   app/             App Router: (app) and (auth) route groups, auth and tRPC API routes
+  instrumentation.ts  Refuses a production start with an invalid environment
   proxy.ts         Redirects protected routes without a session cookie to /sign-in
   features/        Domain modules (pages, components, hooks, schemas, store, types)
   services/        Client API layer per entity, with query hooks and MSW mocks

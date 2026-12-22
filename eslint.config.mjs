@@ -19,7 +19,7 @@ const eslintConfig = [
 		files: ["src/components/ui/**/*.{ts,tsx}", "src/lib/utils.ts"],
 		rules: { "func-style": "off" },
 	},
-	...vitestRules(["src/**/*.spec.{ts,tsx}"]),
+	...vitestRules(["src/**/*.spec.{ts,tsx}", "*.spec.ts"]),
 	...playwrightRules(["src/tests/e2e/**/*.ts"]),
 	{
 		// Playwright fixtures call `use`, which is not React's hook.

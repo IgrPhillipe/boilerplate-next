@@ -11,6 +11,7 @@ Stack: React 19 + Next.js 16 + TanStack Query + tRPC + Zustand + Zod + react-hoo
 ```
 src/
 ├── app/                    # Next.js App Router (pages, layouts, API routes)
+├── instrumentation.ts      # Next.js start hook: refuses an invalid production environment
 ├── proxy.ts                # Next.js proxy: session-cookie check for protected routes
 ├── components/
 │   ├── ui/                 # shadcn/ui primitives on Base UI — kebab-case, no own folder
@@ -257,23 +258,25 @@ src/
 Validated with Zod in two modules:
 
 - `src/config/client.ts`: `AppConfig`, safe for the browser. Import it via `@/config`. Next.js inlines `NEXT_PUBLIC_*` only when each one is read by its full name (`process.env.NEXT_PUBLIC_API_URL`), so list new public variables one by one there; never pass `process.env` as a whole.
-- `src/config/server.ts`: `ServerConfig`, which imports `server-only`. Import it via `@/config/server` from server code only.
+- `src/config/server.ts`: `getServerConfig()`, which imports `server-only`. Import it via `@/config/server` from server code only, and call it inside a function: `next build` imports every module and has no environment.
 
 ```typescript
 import { AppConfig } from "@/config";
-import { ServerConfig } from "@/config/server";
+import { getServerConfig } from "@/config/server";
 ```
 
-| Constant                                                | Env var                                                   | Usage                                                                           |
-| ------------------------------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| `AppConfig.API_URL`                                     | `NEXT_PUBLIC_API_URL`                                     | API base URL (default: `/api`)                                                  |
-| `ServerConfig.NODE_ENV`                                 | `NODE_ENV`                                                | `development` (default), `production` or `test`                                 |
-| `ServerConfig.DATABASE_URL`                             | `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` | Postgres connection, built from the five (required)                             |
-| `ServerConfig.BETTER_AUTH_SECRET`                       | `BETTER_AUTH_SECRET`                                      | Signs the session cookie (required, 32+ chars)                                  |
-| `ServerConfig.BETTER_AUTH_URL`                          | `BETTER_AUTH_URL`                                         | Public URL of the app (required)                                                |
-| `ServerConfig.GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | `GITHUB_CLIENT_*`                                         | GitHub OAuth app; sign-in is off until both are set                             |
-| `ServerConfig.OPENAI_API_KEY`                           | `OPENAI_API_KEY`                                          | OpenAI key (Vercel AI SDK, server only; optional)                               |
-| none (the Flags SDK reads it)                           | `FLAGS_SECRET`                                            | Flags SDK secret (optional; validated by `ServerConfig`'s schema, not exported) |
+| Value                                                        | Env var                                                   | Usage                                                                     |
+| ------------------------------------------------------------ | --------------------------------------------------------- | ------------------------------------------------------------------------- |
+| `AppConfig.API_URL`                                          | `NEXT_PUBLIC_API_URL`                                     | API base URL (default: `/api`)                                            |
+| `getServerConfig().NODE_ENV`                                 | `NODE_ENV`                                                | `development` (default), `production` or `test`                           |
+| `getServerConfig().DATABASE_URL`                             | `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` | Postgres connection, built from the five by `database.ts` (required)      |
+| `getServerConfig().BETTER_AUTH_SECRET`                       | `BETTER_AUTH_SECRET`                                      | Signs the session cookie (required, 32+ chars)                            |
+| `getServerConfig().BETTER_AUTH_URL`                          | `BETTER_AUTH_URL`                                         | Public URL of the app (required)                                          |
+| `getServerConfig().GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | `GITHUB_CLIENT_*`                                         | GitHub OAuth app; sign-in is off until both are set                       |
+| `getServerConfig().OPENAI_API_KEY`                           | `OPENAI_API_KEY`                                          | OpenAI key (Vercel AI SDK, server only; optional)                         |
+| none (the Flags SDK reads it)                                | `FLAGS_SECRET`                                            | Flags SDK secret (optional; validated by the server schema, not returned) |
+
+The server values are required at run time, not to build: a production server with an invalid environment refuses to start (`docs/architecture.md`, "Config").
 
 `.env.example` lists them all.
 

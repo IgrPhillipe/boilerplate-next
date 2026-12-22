@@ -1,7 +1,7 @@
 import { connection } from "next/server";
 
 import { Button } from "@/components/ui/button";
-import { GITHUB_SIGN_IN } from "@/server/auth";
+import { isGitHubSignInOffered } from "@/server/auth";
 import { signInWithGitHub } from "@/server/auth/actions";
 
 export default async function SignUpPage() {
@@ -12,7 +12,7 @@ export default async function SignUpPage() {
 		<main className="flex min-h-screen items-center justify-center">
 			<div className="w-80 rounded-lg border p-6">
 				<h1 className="mb-4 text-xl font-semibold">Create Account</h1>
-				{GITHUB_SIGN_IN ? (
+				{isGitHubSignInOffered() ? (
 					<form action={signInWithGitHub}>
 						<Button type="submit" className="w-full">
 							Continue with GitHub
