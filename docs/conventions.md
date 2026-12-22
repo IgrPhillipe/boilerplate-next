@@ -276,8 +276,6 @@ import { getServerConfig } from "@/config/server";
 | `getServerConfig().BETTER_AUTH_SECRET`                       | `BETTER_AUTH_SECRET`                                      | Signs the session cookie (required, 32+ chars)                            |
 | `getServerConfig().BETTER_AUTH_URL`                          | `BETTER_AUTH_URL`                                         | Public URL of the app (required)                                          |
 | `getServerConfig().GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | `GITHUB_CLIENT_*`                                         | GitHub OAuth app; sign-in is off until both are set                       |
-| `getServerConfig().OPENAI_API_KEY`                           | `OPENAI_API_KEY`                                          | OpenAI key (Vercel AI SDK, server only; optional)                         |
-| none (the Flags SDK reads it)                                | `FLAGS_SECRET`                                            | Flags SDK secret (optional; validated by the server schema, not returned) |
 
 The server values are required at run time, not to build: a production server with an invalid environment refuses to start (`docs/architecture.md`, "Config").
 

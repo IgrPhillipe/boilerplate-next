@@ -14,7 +14,5 @@ permissions:
     skills: false
   '@trpc/tanstack-react-query':
     skills: false
-  ai:
-    skills: false
   dotenv:
     skills: false

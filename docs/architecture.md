@@ -220,8 +220,6 @@ src/providers/
 | `lib/trpcUrl.ts`        | `trpcUrl`                                  | Relative in the browser, absolute on the server   |
 | `lib/getQueryClient.ts` | `getQueryClient`                           | TanStack Query client (per request on the server) |
 | `lib/trpc.ts`           | `TRPCProvider`, `useTRPC`, `useTRPCClient` | tRPC client for TanStack Query                    |
-| `lib/ai.ts`             | `getOpenAI`                                | OpenAI via Vercel AI SDK (server only)            |
-| `lib/flags.ts`          | `exampleFlag`                              | Feature flags (Flags SDK, server only)            |
 | `lib/dayjs.ts`          | `dayjs` (default)                          | dayjs with the `pt-br` locale and its plugins     |
 | `lib/utils.ts`          | `cn`                                       | Tailwind class merge                              |
 
@@ -236,7 +234,7 @@ import { AppConfig } from "@/config";
 import { getServerConfig } from "@/config/server";
 ```
 
-The client module reads each `NEXT_PUBLIC_*` variable by its full name so Next.js can inline it. The server module imports `server-only`, so importing it from a Client Component fails the build. The database variables, `BETTER_AUTH_SECRET` and `BETTER_AUTH_URL` are required; the GitHub keys and `OPENAI_API_KEY` are optional. `FLAGS_SECRET` is optional and validated by the server schema, but `getServerConfig()` doesn't return it: the Flags SDK reads it from the environment itself. The full list is in `docs/conventions.md` and `.env.example`.
+The client module reads each `NEXT_PUBLIC_*` variable by its full name so Next.js can inline it. The server module imports `server-only`, so importing it from a Client Component fails the build. The database variables, `BETTER_AUTH_SECRET` and `BETTER_AUTH_URL` are required; the GitHub keys are optional. The full list is in `docs/conventions.md` and `.env.example`.
 
 `next build` needs none of them, so no module reads the environment when it is imported: `getServerConfig()` parses it on the first call, and whatever needs it is created on the first call too (`getDb()`, `getAuth()`). Never call one at module level. A production server still refuses to start on an invalid environment: `src/instrumentation.ts`, which Next.js runs when a server starts and never during a build, calls `refuseStartWithInvalidEnv()` (`src/config/startup.ts`), which names the variables, prints no value and exits with 1. It exits instead of throwing because Next.js only logs what `register()` throws and keeps serving 500s. In `pnpm dev` the error shows on the first request that reads the environment.
 

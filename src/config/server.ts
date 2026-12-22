@@ -43,9 +43,6 @@ const serverEnvSchema = z
 		BETTER_AUTH_URL: appUrlSchema,
 		GITHUB_CLIENT_ID: optional,
 		GITHUB_CLIENT_SECRET: optional,
-		OPENAI_API_KEY: optional,
-		// Read by the Flags SDK itself; listed so the schema covers every variable.
-		FLAGS_SECRET: optional,
 	})
 	.superRefine((env, ctx) => {
 		if (
@@ -85,7 +82,6 @@ const readServerConfig = () => {
 		BETTER_AUTH_URL: env.BETTER_AUTH_URL,
 		GITHUB_CLIENT_ID: env.GITHUB_CLIENT_ID,
 		GITHUB_CLIENT_SECRET: env.GITHUB_CLIENT_SECRET,
-		OPENAI_API_KEY: env.OPENAI_API_KEY,
 	} as const;
 };
 
