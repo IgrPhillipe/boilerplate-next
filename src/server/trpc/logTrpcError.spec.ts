@@ -1,7 +1,13 @@
 import { TRPCError } from "@trpc/server";
 import { afterEach, describe, expect, test, vi } from "vitest";
 
-import { logTrpcError } from "@/server/trpc/logTrpcError";
+import {
+	createCallerFactory,
+	createTRPCRouter,
+	publicProcedure,
+} from "@/server/trpc";
+import { logTrpcError, reportCallerError } from "@/server/trpc/logTrpcError";
+import { buildContext } from "@/tests/fixtures/session";
 
 const spyOnLog = (level: "error" | "warn") =>
 	vi.spyOn(console, level).mockImplementation(() => undefined);
@@ -166,5 +172,52 @@ describe("logTrpcError", () => {
 		logUnknownPaths(1, new Request("http://app.test/api/trpc/b"));
 
 		expect(log).toHaveBeenCalledTimes(11);
+	});
+});
+
+const router = createTRPCRouter({
+	crash: publicProcedure.query(() => {
+		throw new Error("connect ECONNREFUSED db.internal:5432");
+	}),
+	conflict: publicProcedure.query(() => {
+		throw new TRPCError({ code: "CONFLICT", message: "Already taken" });
+	}),
+	signal: publicProcedure.query(() => {
+		throw Object.assign(new Error("NEXT_NOT_FOUND"), { digest: "404" });
+	}),
+});
+const caller = createCallerFactory(router)(buildContext(null), {
+	onError: reportCallerError,
+});
+
+describe("reportCallerError", () => {
+	afterEach(() => {
+		vi.restoreAllMocks();
+	});
+
+	test("a server call that crashes is logged once and throws no internal message", async () => {
+		const log = spyOnLog("error");
+
+		const thrown = await caller.crash().catch((error: unknown) => error);
+
+		expect(thrown).toMatchObject({ message: "Internal server error" });
+		expect(thrown).not.toHaveProperty("cause.message");
+		expect(eventsOf(log)).toMatchObject([{ path: "crash" }]);
+	});
+
+	test("a server call keeps the message its procedure wrote", async () => {
+		spyOnLog("warn");
+
+		const call = caller.conflict();
+
+		await expect(call).rejects.toMatchObject({ message: "Already taken" });
+	});
+
+	test("a signal of Next.js stays the cause of the error a server call throws", async () => {
+		spyOnLog("error");
+
+		const call = caller.signal();
+
+		await expect(call).rejects.toMatchObject({ cause: { digest: "404" } });
 	});
 });

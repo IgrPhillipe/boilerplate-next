@@ -1,5 +1,6 @@
-import type { TRPCError } from "@trpc/server";
+import { TRPCError } from "@trpc/server";
 
+import { publicMessageOf } from ".";
 import { causeChain } from "./causeChain";
 
 /**
@@ -108,4 +109,23 @@ export const logTrpcError = ({
 	}
 
 	console.error(JSON.stringify({ ...event, ...traceOf(error) }));
+};
+
+/**
+ * `onError` of a server call (`./getCaller.ts`). Next.js logs what a render
+ * throws, causes and all, so an error that wraps another is replaced by one
+ * with only the message a client would get: tRPC throws what `onError` throws.
+ * An error caused by a signal of Next.js (`digest`), such as `notFound()`, is
+ * kept as it is, so `unstable_rethrow` still finds the signal.
+ */
+export const reportCallerError = (failure: {
+	error: TRPCError;
+	path: string | undefined;
+	type: string;
+}) => {
+	logTrpcError(failure);
+
+	const { error } = failure;
+	if (!error.cause || "digest" in error.cause) return;
+	throw new TRPCError({ code: error.code, message: publicMessageOf(error) });
 };
