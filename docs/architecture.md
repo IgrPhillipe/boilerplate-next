@@ -175,7 +175,7 @@ So that no request is retried twice over:
 - React Query retries only tRPC errors. A query whose `queryFn` calls `http` is retried by ky alone: 3 requests, not 9.
 - When a procedure fails because its own `http` call did, even with that error wrapped as the `cause` of others, the error carries `externalCallFailed`, and the client doesn't retry it.
 - Each call of a batched tRPC response has its own status, and only the failed ones are sent again.
-- An answer that isn't tRPC's (a gateway's HTML page) is retried by its status.
+- An answer that isn't tRPC's (a gateway's HTML page or JSON message) is told apart by its shape and retried by its status.
 
 ---
 

@@ -165,6 +165,26 @@ describe("tRPC queries", () => {
 		},
 	);
 
+	test.each([
+		{ status: 502, body: '{"message":"Bad Gateway"}' },
+		{ status: 503, body: "null" },
+		{ status: 503, body: "" },
+		{ status: 503, body: "[]" },
+		{ status: 502, body: '{"error":{"code":502,"message":"Bad Gateway"}}' },
+	])(
+		"a query answered $status with the JSON '$body' of a gateway is sent 3 times",
+		async ({ status, body }) => {
+			const headers = { "content-type": "application/json" };
+			const { client, calls } = buildClient(() =>
+				Promise.resolve(new Response(body, { status, headers })),
+			);
+
+			await settle(runQuery(() => client.fail.query()));
+
+			expect(calls).toHaveLength(3);
+		},
+	);
+
 	test("only the failed call of a batch is sent again", async () => {
 		const urls: string[] = [];
 		const serve = serving("SERVICE_UNAVAILABLE");

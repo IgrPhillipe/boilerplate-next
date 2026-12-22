@@ -6,6 +6,26 @@ import type { AppRouter } from "@/server/trpc/routers/app";
 import { TransportError } from "./retry";
 import { trpcUrl } from "./trpcUrl";
 
+/** One result of tRPC, or one error as superjson sends it. */
+const isTrpcItem = (item: unknown) => {
+	if (typeof item !== "object" || item === null) return false;
+	const { error } = item as { error?: { json?: { code?: unknown } } };
+	return "result" in item || typeof error?.json?.code === "number";
+};
+
+/**
+ * Whether `body` is an answer of tRPC (one item, or a batch of them). A gateway
+ * can answer JSON too, so the content type doesn't tell.
+ */
+const isTrpcAnswer = (body: string) => {
+	try {
+		const items = [JSON.parse(body) as unknown].flat();
+		return items.length > 0 && items.every(isTrpcItem);
+	} catch {
+		return false;
+	}
+};
+
 /**
  * `fetch` that names the failures tRPC can't: with no tRPC answer, the client
  * error carries no status, so the retry policy couldn't tell them apart.
@@ -14,8 +34,10 @@ const buildTransportFetch =
 	(send: typeof fetch) =>
 	async (input: RequestInfo | URL, init?: RequestInit) => {
 		let response: Response;
+		let body: string;
 		try {
 			response = await send(input, init);
+			body = await response.clone().text();
 		} catch (cause) {
 			// `fetch` rejects with a TypeError when the network fails; an abort isn't one.
 			if (cause instanceof TypeError)
@@ -23,8 +45,7 @@ const buildTransportFetch =
 			throw cause;
 		}
 
-		const type = response.headers.get("content-type") ?? "";
-		if (!response.ok && !type.includes("application/json")) {
+		if (!response.ok && !isTrpcAnswer(body)) {
 			throw new TransportError(response);
 		}
 		return response;
