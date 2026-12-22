@@ -24,6 +24,35 @@ const router = createTRPCRouter({
 	badOutput: publicProcedure
 		.output(z.object({ total: z.number() }))
 		.query(() => ({ total: "secret-value" as unknown as number })),
+	gateway: publicProcedure.query(() => {
+		throw new TRPCError({
+			code: "BAD_GATEWAY",
+			cause: new Error("GET https://billing.internal/x?apiKey=fake-key"),
+		});
+	}),
+	wrappedGateway: publicProcedure.query(() => {
+		const inner = new Error("GET https://billing.internal/x?apiKey=fake-key");
+		throw new TRPCError({
+			code: "BAD_GATEWAY",
+			cause: new Error(inner.message, { cause: inner }),
+		});
+	}),
+	textCause: publicProcedure.query(() => {
+		throw new TRPCError({
+			code: "SERVICE_UNAVAILABLE",
+			cause: "connect ECONNREFUSED db.internal:5432",
+		});
+	}),
+	strictParser: publicProcedure
+		.input((value: unknown): string => {
+			throw new Error(`cannot read billing.internal ${typeof value}`);
+		})
+		.query(({ input }) => input),
+	cycle: publicProcedure.query(() => {
+		const first = new Error("billing.internal failed");
+		first.cause = new Error("retry failed", { cause: first });
+		throw new TRPCError({ code: "BAD_GATEWAY", cause: first });
+	}),
 	conflict: publicProcedure.query(() => {
 		throw new TRPCError({ code: "CONFLICT", message: "Already taken" });
 	}),
@@ -131,6 +160,24 @@ describe("internal errors", () => {
 		expect(error?.data.zodError).toBeNull();
 		expect(error?.message).toBe("Internal server error");
 	});
+
+	test.each([
+		{ path: "gateway", message: "Bad gateway" },
+		{ path: "wrappedGateway", message: "Bad gateway" },
+		{ path: "textCause", message: "Service unavailable" },
+		{ path: "strictParser", message: "Bad request" },
+		{ path: "cycle", message: "Bad gateway" },
+	])(
+		'"$path", which has only its cause\'s message, reaches the client as "$message"',
+		async ({ path, message }) => {
+			const request = { router, path, input: "x" };
+
+			const { error } = await callOverHttp(request);
+
+			expect(error?.message).toBe(message);
+			expect(JSON.stringify(error)).not.toMatch(/internal|fake-key/);
+		},
+	);
 
 	test("another error keeps its message", async () => {
 		const request = { router, path: "conflict", input: undefined };

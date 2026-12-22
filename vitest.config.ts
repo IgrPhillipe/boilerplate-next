@@ -9,6 +9,7 @@ const SENSITIVE_MODULES = [
 	"src/server/auth/flows.ts",
 	"src/server/auth/index.ts",
 	"src/server/auth/session.ts",
+	"src/server/trpc/causeChain.ts",
 	"src/server/trpc/context.ts",
 	"src/server/trpc/index.ts",
 	"src/server/trpc/logTrpcError.ts",

@@ -26,7 +26,7 @@ These paths are on the sensitive list and keep 90% line and branch coverage, per
 | `src/server/auth/session.ts`, `index.ts`    | `requireSession()` and `getSession()`, and the instance they are built on                                        |
 | `src/server/auth/flows.ts`                  | The sign-in and sign-out flows behind the server actions: GitHub only when configured, sign-out ends the session |
 | `src/server/trpc/context.ts`                | The session every tRPC call runs with, read from the request's cookie                                            |
-| `src/server/trpc/index.ts`                  | `protectedProcedure` and the error format, which masks a 500                                                     |
+| `src/server/trpc/index.ts`, `causeChain.ts` | `protectedProcedure` and the error format, which keeps internal messages from the client                         |
 | `src/server/trpc/logTrpcError.ts`           | What the server logs of a failed call: no message, input or secret                                               |
 | `src/server/trpc/routers/userRouter.ts`     | Which fields of which user a client gets                                                                         |
 | `src/lib/retry.ts`                          | What is retried, how often and after how long                                                                    |
