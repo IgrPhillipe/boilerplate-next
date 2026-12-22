@@ -73,15 +73,29 @@ export const parseServerEnv = (source: Record<string, unknown>): ServerEnv => {
 	return result.data;
 };
 
-const env = parseServerEnv(process.env);
+const readServerConfig = () => {
+	const env = parseServerEnv(process.env);
 
-/** Server-only values. Importing this from a Client Component fails the build. */
-export const ServerConfig = {
-	NODE_ENV: env.NODE_ENV,
-	DATABASE_URL: buildDatabaseUrl(env),
-	BETTER_AUTH_SECRET: env.BETTER_AUTH_SECRET,
-	BETTER_AUTH_URL: env.BETTER_AUTH_URL,
-	GITHUB_CLIENT_ID: env.GITHUB_CLIENT_ID,
-	GITHUB_CLIENT_SECRET: env.GITHUB_CLIENT_SECRET,
-	OPENAI_API_KEY: env.OPENAI_API_KEY,
-} as const;
+	return {
+		NODE_ENV: env.NODE_ENV,
+		DATABASE_URL: buildDatabaseUrl(env),
+		BETTER_AUTH_SECRET: env.BETTER_AUTH_SECRET,
+		BETTER_AUTH_URL: env.BETTER_AUTH_URL,
+		GITHUB_CLIENT_ID: env.GITHUB_CLIENT_ID,
+		GITHUB_CLIENT_SECRET: env.GITHUB_CLIENT_SECRET,
+		OPENAI_API_KEY: env.OPENAI_API_KEY,
+	} as const;
+};
+
+let config: ReturnType<typeof readServerConfig> | undefined;
+
+/**
+ * Server-only values, read and validated on the first call. Call it inside a
+ * function, never at module level: `next build` imports every module and has
+ * no environment. `src/instrumentation.ts` validates when the server starts.
+ * Importing this from a Client Component fails the build.
+ */
+export const getServerConfig = () => {
+	config ??= readServerConfig();
+	return config;
+};

@@ -3,34 +3,50 @@ import { prismaAdapter } from "better-auth/adapters/prisma";
 import { nextCookies } from "better-auth/next-js";
 import { headers } from "next/headers";
 
-import { ServerConfig } from "@/config/server";
-import db from "@/server/db";
+import { getServerConfig } from "@/config/server";
+import { getDb } from "@/server/db";
 
 import { buildAuthOptions, isGitHubConfigured } from "./config";
 import { buildSessionHelpers } from "./session";
 
-const github = {
-	clientId: ServerConfig.GITHUB_CLIENT_ID,
-	clientSecret: ServerConfig.GITHUB_CLIENT_SECRET,
+const readGitHubApp = () => {
+	const config = getServerConfig();
+
+	return {
+		clientId: config.GITHUB_CLIENT_ID,
+		clientSecret: config.GITHUB_CLIENT_SECRET,
+	};
 };
 
-export const auth = betterAuth({
-	...buildAuthOptions({
-		database: prismaAdapter(db, { provider: "postgresql" }),
-		secret: ServerConfig.BETTER_AUTH_SECRET,
-		baseURL: ServerConfig.BETTER_AUTH_URL,
-		github,
-	}),
-	// Lets server actions set and clear the session cookie; it must stay last.
-	plugins: [nextCookies()],
-});
+const createAuth = () => {
+	const { BETTER_AUTH_SECRET, BETTER_AUTH_URL } = getServerConfig();
 
-export type Session = typeof auth.$Infer.Session;
+	return betterAuth({
+		...buildAuthOptions({
+			database: prismaAdapter(getDb(), { provider: "postgresql" }),
+			secret: BETTER_AUTH_SECRET,
+			baseURL: BETTER_AUTH_URL,
+			github: readGitHubApp(),
+		}),
+		// Lets server actions set and clear the session cookie; it must stay last.
+		plugins: [nextCookies()],
+	});
+};
+
+let instance: ReturnType<typeof createAuth> | undefined;
+
+/** The app's Better Auth instance, created on the first call. */
+export const getAuth = () => {
+	instance ??= createAuth();
+	return instance;
+};
+
+export type Session = ReturnType<typeof createAuth>["$Infer"]["Session"];
 
 /** Whether the sign-in pages offer GitHub. */
-export const GITHUB_SIGN_IN = isGitHubConfigured(github);
+export const isGitHubSignInOffered = () => isGitHubConfigured(readGitHubApp());
 
 export const { getSession, requireSession } = buildSessionHelpers<Session>({
-	auth,
+	auth: { api: { getSession: (context) => getAuth().api.getSession(context) } },
 	readHeaders: headers,
 });
