@@ -1,4 +1,4 @@
-import dayjs from "@/lib/dayjs";
+import { formatInTimeZone, type TimeZoneOptions } from "./formatInTimeZone";
 
-export const toDate = (date?: string | null) =>
-	date ? dayjs(date).format("DD/MM/YYYY") : "-";
+export const toDate = (date?: string | null, options?: TimeZoneOptions) =>
+	formatInTimeZone({ date, format: "DD/MM/YYYY", ...options });

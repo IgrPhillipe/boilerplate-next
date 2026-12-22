@@ -1,6 +1,7 @@
 import type { ChangeEvent } from "react";
 
 import { parseCents, parseNumber } from "@/features/shared/utils/parser";
+import { hasMinusSign } from "@/features/shared/utils/parser/hasMinusSign";
 
 import { toBRL, toPercentage } from "./index";
 
@@ -56,8 +57,16 @@ const maskUUID = "********-****-****-****-************";
 export const formatCPF: MaskFormatter = (value, options) =>
 	applyMask(value, { mask: maskCPF, maskType: options?.maskType });
 
-export const formatCNPJ: MaskFormatter = (value, options) =>
-	applyMask(value, { mask: maskCNPJ, maskType: options?.maskType });
+// The first 12 characters of a CNPJ take letters; the two check digits don't.
+export const formatCNPJ: MaskFormatter = (value) => {
+	const characters = value.toUpperCase().replace(/[^0-9A-Z]/g, "");
+	const checkDigits = characters.slice(12).replace(/\D/g, "");
+
+	return applyMask(characters.slice(0, 12) + checkDigits, {
+		mask: maskCNPJ,
+		maskType: "both",
+	});
+};
 
 export const formatCEP: MaskFormatter = (value, options) =>
 	applyMask(value, { mask: maskCEP, maskType: options?.maskType });
@@ -81,7 +90,10 @@ export const formatBRL: MaskFormatter = (value, { intlOptions }) => {
 
 	if (isNaN(numeric)) return "";
 
-	return toBRL(numeric, intlOptions);
+	// -0 shows as "-R$ 0,00", so a sign typed before the digits survives.
+	const signed = numeric === 0 && hasMinusSign(value) ? -0 : numeric;
+
+	return toBRL(signed, intlOptions);
 };
 
 export const formatPercentage: MaskFormatter = (
@@ -95,8 +107,9 @@ export const formatPercentage: MaskFormatter = (
 		return "";
 	}
 
-	const parsedValue =
-		parseNumber(isDeleting ? value.slice(0, -1) : value) / 100;
+	// The field holds pt-BR text, so its dots only separate thousands.
+	const typed = isDeleting ? value.slice(0, -1) : value;
+	const parsedValue = parseNumber(typed.replaceAll(".", "")) / 100;
 
 	return toPercentage(parsedValue, intlOptions);
 };

@@ -83,7 +83,7 @@ features/
 │   ├── schemas/     # Zod primitives (CPF, CNPJ, e-mail, phone, CEP, numbers)
 │   ├── store/       # useAppStore
 │   ├── types/       # ApiResponse and other shared types
-│   ├── utils/       # formatters/, parser/, regex/: one function per file
+│   ├── utils/       # formatters/, parser/, regex/, storage/: one function per file
 │   └── index.ts
 └── <feature>/
     ├── pages/

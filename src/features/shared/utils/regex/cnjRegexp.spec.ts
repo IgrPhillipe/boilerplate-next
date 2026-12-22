@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 
 import { isValidCNJ } from "./cnjRegexp";
+import * as regex from "./index";
 
 describe("isValidCNJ", () => {
 	test("a process number is valid when it is in the CNJ mask", () => {
@@ -20,5 +21,13 @@ describe("isValidCNJ", () => {
 		const valid = isValidCNJ(input);
 
 		expect(valid).toBe(false);
+	});
+});
+
+describe("regex barrel", () => {
+	test("cnjRegexp is exported when imported from the folder", () => {
+		const names = Object.keys(regex);
+
+		expect(names).toContain("cnjRegexp");
 	});
 });
