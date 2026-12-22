@@ -48,6 +48,7 @@ GitHub sign-in requires an [OAuth app](https://github.com/settings/developers) w
 | `pnpm check`       | Lint, types and tests, read-only                                                                           |
 | `pnpm validate`    | Format, lint fixes and types                                                                               |
 | `pnpm db:generate` | Prisma client, after schema changes                                                                        |
+| `pnpm db:drift`    | Schema against migrations (CI does it)                                                                     |
 
 ## Docs
 

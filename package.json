@@ -34,6 +34,7 @@
 		"db:up": "docker compose up -d --wait db",
 		"db:down": "docker compose down",
 		"db:generate": "prisma generate",
+		"db:drift": "prisma migrate diff --from-migrations src/server/db/migrations --to-schema src/server/db/schema.prisma --exit-code",
 		"db:migrate": "prisma migrate dev",
 		"db:migrate:deploy": "prisma migrate deploy",
 		"db:studio": "prisma studio",
@@ -108,7 +109,7 @@
 	},
 	"standards": {
 		"stack": "next",
-		"migration": "0009",
+		"migration": "0010",
 		"base": null
 	}
 }
