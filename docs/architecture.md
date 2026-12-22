@@ -16,7 +16,7 @@ src/
 ├── services/         — External API layer per entity (none yet; see "External APIs")
 ├── mocks/            — MSW worker that mocks external APIs in development
 ├── server/           — Server-only: Better Auth, Prisma, tRPC
-├── lib/              — Singletons (http, query client, tRPC, AI, flags, dayjs, utils)
+├── lib/              — Singletons (http, query client, tRPC, dayjs, utils)
 ├── config/           — Validated env vars (Zod)
 ├── components/       — Shared components, and shadcn/ui primitives in ui/
 ├── styles/           — Global CSS
