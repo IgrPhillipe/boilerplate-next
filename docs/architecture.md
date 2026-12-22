@@ -21,7 +21,7 @@ src/
 ├── components/       — Shared components, and shadcn/ui primitives in ui/
 ├── styles/           — Global CSS
 ├── types/            — Ambient declarations
-└── tests/            — Journeys (e2e/), fixtures (fixtures/) and the test database setup
+└── tests/            — Journeys (e2e/) and fixtures (fixtures/)
 ```
 
 What each folder imports:
@@ -34,7 +34,7 @@ What each folder imports:
 | `services/`      | `lib/` (`http`) and `@/features/shared`                                                            |
 | `mocks/`         | `config/` and the `mocks/handlers.ts` of each service                                              |
 | `server/`        | `config/` and itself                                                                               |
-| `lib/`           | `config/`, `mocks/ready` (`lib/http.ts`), and the `AppRouter` type from `server/`                  |
+| `lib/`           | `config/` and the `AppRouter` type from `server/`                                                  |
 | `config/`        | itself only (`instrumentation.ts`, at the root of `src/`, imports `config/startup.ts`)             |
 | `components/ui/` | `lib/utils`                                                                                        |
 | `components/`    | `components/ui/` and `lib/`                                                                        |
@@ -58,7 +58,6 @@ src/app/
 ├── layout.tsx                # root layout: <Providers>, global CSS
 ├── error.tsx                 # the screen of a page that throws
 ├── not-found.tsx             # the screen of an unknown address
-├── protected-pages.spec.ts   # fails when a protected page skips requireSession()
 ├── (app)/
 │   ├── page.tsx              # imports HomePage from @/features/home
 │   └── dashboard/            # protected: layout.tsx and page.tsx call requireSession()
@@ -138,7 +137,7 @@ services/<entity>/
 
 ### Mocks
 
-With `NEXT_PUBLIC_API_MOCKING=on`, `MockProvider` starts the MSW worker (`src/mocks/browser.ts`) with the handlers of `src/mocks/handlers/`, and a browser call made through `http` waits until it answers (`waitForMocks()` in `src/mocks/ready.ts`). If the worker hasn't answered in 10 s, the call goes on without it, with a console warning. The page itself renders as usual, so server redirects keep their status. A `fetch` of your own would have to wait too. Calls made by the server aren't mocked. A production build ignores the variable and ships no worker code.
+With `NEXT_PUBLIC_API_MOCKING=on`, `MockProvider` starts the MSW worker (`src/mocks/browser.ts`) with the handlers of `src/mocks/handlers/` and renders the page only once it answers, so server redirects happen in the browser then. A call with no handler goes on to the real server, with MSW's warning in the console. Calls made by the server aren't mocked. A production build ignores the variable and ships no worker code.
 
 ---
 
@@ -148,7 +147,7 @@ Server-only code in `src/server/`:
 
 - `trpc/` — routers, context, app router
 - `db/` — Prisma client, schema and migrations (the generated client in `db/generated/` is gitignored; `pnpm db:generate` creates it)
-- `auth/` — Better Auth: the shared options (`config.ts`), the session helpers (`session.ts`), the instance (`index.ts`), and the sign-in and sign-out flows (`flows.ts`) behind the server actions (`actions.ts`)
+- `auth/` — Better Auth: the options (`config.ts`), the instance and the session helpers (`index.ts`), and the sign-in and sign-out server actions (`actions.ts`)
 
 Never import `src/server/` from client components.
 
@@ -158,35 +157,30 @@ Never import `src/server/` from client components.
 
 Add routers in `src/server/trpc/routers/`. Register in `appRouter` in `routers/app.ts`.
 
-- **Client Components:** `useTRPC()` from `@/lib/trpc` with TanStack Query, e.g. `useQuery(trpc.<router>.<procedure>.queryOptions(input))`. The link (`lib/trpcLink.ts`) sends a relative URL in the browser and an absolute one on the server (`lib/trpcUrl.ts`, from `readAppUrl()` of `@/config`).
+- **Client Components:** `useTRPC()` from `@/lib/trpc` with TanStack Query, e.g. `useQuery(trpc.<router>.<procedure>.queryOptions(input))`. The link (in `TrpcProvider`) takes a relative URL in the browser and an absolute one on the server (`lib/trpcUrl.ts`, from `readAppUrl()` of `@/config`).
 - **Server Components and actions:** `const caller = await getCaller()` from `@/server/trpc/getCaller`, then `await caller.<router>.<procedure>(input)`. It runs the same procedure and checks with the session of the request, with no HTTP call. A failed call is logged like one over HTTP, and an error that wraps another is thrown with only the message a client would get, so Next.js never logs the original. The dashboard reads `user.me` this way. Protected queries on the server go through `getCaller()`: the server-side client (`useTRPC()` rendered on the server) sends no cookie, so a `protectedProcedure` answers it `UNAUTHORIZED`.
 
 A procedure returns only the fields it names, as `user.me` does with `id`, `name`, `email` and `image` of the signed-in user.
 
 ### Errors
 
-An `INTERNAL_SERVER_ERROR` (500) reaches the client with the message `Internal server error`, no stack and no field list; every other code keeps the message its author wrote. tRPC gives an error created with a `cause` and no `message` the cause's one, which can hold a URL, a key or a query, so the client gets the code's generic one instead (`Bad gateway`), even when the author copied it (`message: cause.message`): write a message of your own to keep one. The input's validation error is the exception. `onError` (`server/trpc/logTrpcError.ts`) logs each failed call as one JSON object, with its type, path (cut to 100 characters), code and error class, plus, for a 500, 502, 503 or 504, the stack frames and the external status and error code when the cause chain has them. It leaves out the message, the input and the headers, which can hold secrets or user data. Only the first 10 warnings and the first 10 errors of a request are logged, the last one of each marked `truncated`, so a batch URL of thousands of unknown paths writes 10 lines.
+The client gets the message of an error thrown on purpose, without a `cause`: `new TRPCError({ code: "CONFLICT", message: "Already taken" })`. A 500, or any error with a `cause`, reaches it with the code's generic message (`Internal server error`, `Bad gateway`), since tRPC copies the cause's message, which can hold a URL, a key or a query. The input's validation error is the exception: it lists the invalid fields in `zodError`. No error sends its stack.
+
+`onError` (`server/trpc/logTrpcError.ts`) logs each failed call as one JSON object with its type, procedure, code and stack frames. It leaves out the message, the input and the headers, which can hold secrets or user data.
 
 ---
 
 ## Retries
 
-One layer per path (`lib/retry.ts`):
+One layer per path, so no request is retried twice over:
 
-| Call                                       | Retried by  | What                                                 |
-| ------------------------------------------ | ----------- | ---------------------------------------------------- |
-| tRPC query                                 | React Query | at most 2 times, after `Retry-After` or 1 s, 2 s     |
-| GET to an external API (`http`)            | ky          | at most 2 times, after `Retry-After` or 0.3 s, 0.6 s |
-| Mutation, `POST`, `PUT`, `PATCH`, `DELETE` | nobody      | sent once                                            |
+| Call                  | Retried by                            | What                                                                      |
+| --------------------- | ------------------------------------- | ------------------------------------------------------------------------- |
+| tRPC query            | React Query (`lib/getQueryClient.ts`) | at most 2 times, only when no tRPC answer came (the network or a gateway) |
+| External API (`http`) | ky (`retry: 2`)                       | at most 2 times, by ky's own rules: never a `POST` or a `PATCH`           |
+| tRPC mutation         | nobody                                | sent once                                                                 |
 
-For a tRPC query, a response cut while its body is read is a network failure too. Both retry only on a network failure and 408, 429, 500, 502, 503 and 504, and wait at most 5 s of `Retry-After`. A ky timeout is not retried.
-
-So that no request is retried twice over:
-
-- React Query retries only tRPC errors. A query whose `queryFn` calls `http` is retried by ky alone: 3 requests, not 9.
-- When a procedure fails because its own `http` call did, even with that error wrapped as the `cause` of others, the error carries `externalCallFailed`, and the client doesn't retry it.
-- Each call of a batched tRPC response has its own status, and only the failed ones are sent again.
-- An answer that isn't tRPC's (a gateway's HTML page or JSON message) is told apart by its shape and retried by its status.
+A query whose `queryFn` calls `http` is retried by ky alone.
 
 ---
 
@@ -225,8 +219,6 @@ src/providers/
 | ----------------------- | ------------------------------------------ | ------------------------------------------------- |
 | `lib/http.ts`           | `http` (ky)                                | Client for external APIs                          |
 | `lib/leaveSession.ts`   | `leaveSession`                             | Signs out and clears what the tab holds           |
-| `lib/retry.ts`          | retry policy, `TransportError`             | What is retried, how often and after how long     |
-| `lib/trpcLink.ts`       | `buildTrpcLink`                            | The batch link to `/api/trpc`                     |
 | `lib/trpcUrl.ts`        | `trpcUrl`                                  | Relative in the browser, absolute on the server   |
 | `lib/getQueryClient.ts` | `getQueryClient`                           | TanStack Query client (per request on the server) |
 | `lib/trpc.ts`           | `TRPCProvider`, `useTRPC`, `useTRPCClient` | tRPC client for TanStack Query                    |
@@ -272,18 +264,18 @@ The policy does not restrict scripts. A useful `script-src` needs a nonce for th
 
 [Better Auth](https://www.better-auth.com) with the Prisma adapter, GitHub as the only provider, and sessions stored in the database (`Session` table). A session lasts 7 days and is renewed once a day while in use (`SESSION_LIFETIME` in `config.ts`). The cookie holds a signed session token; every check reads the session from the database, so signing out or deleting a user ends the session at once.
 
-| Piece                                     | Role                                                                                                                                                                                                                                                                                                                                          |
-| ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/server/auth/config.ts`               | `buildAuthOptions()`: providers, secret, base URL and session lifetime; `isGitHubConfigured()`. Imports nothing server-only, so test fixtures build the same rules on their own database                                                                                                                                                      |
-| `src/server/auth/index.ts`                | `getAuth()` (the instance, with `nextCookies()` last), `isGitHubSignInOffered()`, and `getSession()` / `requireSession()` built by `buildSessionHelpers()` in `session.ts`: `getSession()` reads the session once per render (React `cache`), `requireSession()` redirects to `/sign-in` without one, with the way back to the page asked for |
-| `src/server/auth/actions.ts`              | Server actions that wrap the flows of `flows.ts` (`buildAuthFlows()`): `signInWithGitHub` (starts OAuth, back to the form's `callbackUrl` or `/`; back to `/sign-in` when GitHub isn't configured) and `signOut` (back to `/sign-in`, for a page whose JavaScript isn't running)                                                              |
-| `src/server/auth/callbackUrl.ts`          | `safeCallbackUrl()`, the one check of where signing in may lead, and `signInPath()`, the sign-in link with the way back (see "Coming back after signing in")                                                                                                                                                                                  |
-| `src/app/api/auth/[...all]/route.ts`      | Better Auth's HTTP API under `/api/auth` (OAuth callback, `get-session`, `sign-out`)                                                                                                                                                                                                                                                          |
-| `src/proxy.ts`                            | Redirects a request to `/dashboard` or below it without a session cookie to `/sign-in`, with the way back, and tells `requireSession()` which page was asked for. It only checks that the cookie exists (`getSessionCookie`), without a database read, so it is fast but can be fooled by a stale or forged cookie                            |
-| `src/app/(app)/dashboard/`                | `layout.tsx` and `page.tsx` both call `requireSession()`. The layout alone isn't enough: a page renders and runs alongside its layout, so a page that skips the check leaks its output and runs its server code even when the layout redirects                                                                                                |
-| `protectedProcedure` (`src/server/trpc/`) | The real check for the API: `createContext` (built by `buildCreateContext({ auth, db })`) reads the session from the request's cookie; without one the call fails with `UNAUTHORIZED`                                                                                                                                                         |
+| Piece                                     | Role                                                                                                                                                                                                                                                                                                               |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `src/server/auth/config.ts`               | `buildAuthOptions()`: providers, secret, base URL and session lifetime; `isGitHubConfigured()`. Imports nothing server-only, so the journeys' fixtures build the same rules                                                                                                                                        |
+| `src/server/auth/index.ts`                | `getAuth()` (the instance, with `nextCookies()` last), `isGitHubSignInOffered()`, `getSession()` and `requireSession()`: `getSession()` reads the session once per render (React `cache`), `requireSession()` redirects to `/sign-in` without one, with the way back to the page asked for                         |
+| `src/server/auth/actions.ts`              | Server actions: `signInWithGitHub` (starts OAuth, back to the form's `callbackUrl` or `/`; back to `/sign-in` when GitHub isn't configured) and `signOut` (back to `/sign-in`, for a page whose JavaScript isn't running)                                                                                          |
+| `src/server/auth/callbackUrl.ts`          | `safeCallbackUrl()`, the one check of where signing in may lead, and `signInPath()`, the sign-in link with the way back (see "Coming back after signing in")                                                                                                                                                       |
+| `src/app/api/auth/[...all]/route.ts`      | Better Auth's HTTP API under `/api/auth` (OAuth callback, `get-session`, `sign-out`)                                                                                                                                                                                                                               |
+| `src/proxy.ts`                            | Redirects a request to `/dashboard` or below it without a session cookie to `/sign-in`, with the way back, and tells `requireSession()` which page was asked for. It only checks that the cookie exists (`getSessionCookie`), without a database read, so it is fast but can be fooled by a stale or forged cookie |
+| `src/app/(app)/dashboard/`                | `layout.tsx` and `page.tsx` both call `requireSession()`. The layout alone isn't enough: a page renders and runs alongside its layout, so a page that skips the check leaks its output and runs its server code even when the layout redirects                                                                     |
+| `protectedProcedure` (`src/server/trpc/`) | The real check for the API: `createContext` reads the session from the request's cookie; without one the call fails with `UNAUTHORIZED`                                                                                                                                                                            |
 
-The rule: **every protected page, server action and data access calls `requireSession()`** (or reads `ctx.session` through `protectedProcedure`). The proxy and a layout only redirect early; neither one protects what renders or runs below it. A new protected area adds its route to `config.matcher` in `proxy.ts`, as `/<area>/:path*` (the area and everything below it, not `/<area>x`), and calls `requireSession()` in its layout and in each of its pages, actions and data functions. `src/app/protected-pages.spec.ts` fails when a page the matcher covers doesn't call it. The matcher is the only list of protected routes: Next.js reads it at build time, so it stays a literal, and the proxy protects whatever it matches.
+The rule: **every protected page, server action and data access calls `requireSession()`** (or reads `ctx.session` through `protectedProcedure`). The proxy and a layout only redirect early; neither one protects what renders or runs below it. A new protected area adds its route to `config.matcher` in `proxy.ts`, as `/<area>/:path*` (the area and everything below it, not `/<area>x`), and calls `requireSession()` in its layout and in each of its pages, actions and data functions. The matcher is the only list of protected routes: Next.js reads it at build time, so it stays a literal, and the proxy protects whatever it matches.
 
 GitHub sign-in is enabled only when `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` are set; until then the sign-in page shows a note instead of the button (it renders per request, so the keys are read at runtime); the OAuth app's callback URL is `<BETTER_AUTH_URL>/api/auth/callback/github`. Add a provider in `buildAuthOptions()` and a server action next to `signInWithGitHub`.
 
@@ -293,10 +285,11 @@ A visitor sent to sign-in goes back to the page they asked for, query string inc
 
 Anyone can write a `callbackUrl`, so `safeCallbackUrl()` checks it wherever it is used for a redirect, not only when the link is built. It resolves the value against a fixed origin and returns the normalized path, or `/` when the value:
 
-- isn't a single string, doesn't start with `/` or is longer than 2,000 characters;
-- leads to another origin (`https://…`, `//…`, `/\…`), or has a path that could be read that way once decoded, however many times it was encoded (`/%2F%2F…`, `/%255C…`, `/.//…`);
-- has a control character, or a path that doesn't decode;
+- isn't a single string or doesn't start with `/`;
+- has `//` or `\` in its path, or a control character, before or after it is resolved (`//…`, `/\…`, `/.//…`);
 - is `/sign-in` or under `/api`.
+
+Encoded slashes (`/%2F%2F…`) stay encoded, so they remain a path of the app.
 
 The action needs this check even with Better Auth's: Better Auth compares `callbackURL` with `trustedOrigins` only on requests to `/api/auth`, not when the server calls `auth.api`. Leave its check on, and pass any new redirect through `safeCallbackUrl()`.
 
@@ -337,13 +330,9 @@ Journeys run in Playwright against `pnpm dev`; rule and contract tests run in Vi
 ```
 src/
 ├── **/<file>.spec.ts     — rule and contract tests, next to their source (no database)
-├── **/<file>.db.spec.ts  — contracts on the test database
 └── tests/
-    ├── e2e/              — journeys, one <area>.e2e.ts per area, the app fixture (app.ts) and its global setup
-    ├── fixtures/         — builders and fake data
-    ├── database.ts       — creates, migrates and drops test databases
-    ├── global-setup.ts   — the `db` project's database for the run
-    └── setup-db.ts       — empties the tables before each `db` file
+    ├── e2e/              — journeys, one <area>.e2e.ts per area, the app fixture (app.ts) and the global setup of their database
+    └── fixtures/         — builders and fake data
 ```
 
 How this stack runs them is in [docs/testing-stack.md](testing-stack.md).
