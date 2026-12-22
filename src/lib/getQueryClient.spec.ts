@@ -56,6 +56,9 @@ const serving =
 			gateway: publicProcedure.query(() => {
 				throw new TRPCError({ code: "BAD_GATEWAY", cause: externalError() });
 			}),
+			wrapped: publicProcedure.query(() => {
+				throw new Error("billing failed", { cause: externalError() });
+			}),
 			write: publicProcedure.mutation(() => {
 				throw new TRPCError({ code });
 			}),
@@ -202,7 +205,7 @@ describe("tRPC queries", () => {
 		},
 	);
 
-	test.each(["external", "gateway"])(
+	test.each(["external", "gateway", "wrapped"])(
 		'a query whose "%s" procedure already retried an external API is sent once',
 		async (path) => {
 			const { client, calls } = buildClient(serving("BAD_REQUEST"));

@@ -34,8 +34,9 @@ export const publicMessageOf = (error: TRPCError) =>
 const t = initTRPC.context<Context>().create({
 	transformer: superjson,
 	errorFormatter({ shape, error }) {
-		// ky already retried it, so the client must not (`@/lib/retry`).
-		const externalCallFailed = isKyError(error.cause);
+		// ky already retried it, so the client must not (`@/lib/retry`), however
+		// many errors wrap it.
+		const externalCallFailed = causeChain(error.cause).some(isKyError);
 
 		const message = publicMessageOf(error);
 		const data = {
