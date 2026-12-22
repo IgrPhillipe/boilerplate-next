@@ -178,6 +178,24 @@ test.describe("Auth", () => {
 		expect(kept).toBe(false);
 	});
 
+	test("a page the browser kept frozen loads again when it is shown", async ({
+		page,
+	}) => {
+		await page.goto("/");
+		await page.evaluate(() => Object.assign(window, { keptInMemory: true }));
+
+		// Playwright turns the back/forward cache off, so the event is fired here.
+		await expect(async () => {
+			const kept = await page.evaluate(() => {
+				window.dispatchEvent(
+					new PageTransitionEvent("pageshow", { persisted: true }),
+				);
+				return "keptInMemory" in window;
+			});
+			expect(kept).toBe(false);
+		}).toPass();
+	});
+
 	test('a user without JavaScript is signed out when clicking "Sign out"', async ({
 		browser,
 		baseURL,

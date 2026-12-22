@@ -7,11 +7,9 @@ import { leaveSession } from "@/lib/leaveSession";
 const KEY = ["user", "me"];
 const ANA = { email: "ana@example.test" };
 
-/** The tab: where it is, and the page event the browser fires on going back. */
+/** The tab, and where it is. */
 const buildTab = () => {
-	const tab = Object.assign(new EventTarget(), {
-		location: { path: "/dashboard", replace: vi.fn(), reload: vi.fn() },
-	});
+	const tab = { location: { path: "/dashboard", replace: vi.fn() } };
 	tab.location.replace.mockImplementation((path: string) => {
 		tab.location.path = path;
 	});
@@ -93,21 +91,7 @@ describe("leaveSession", () => {
 		expect(queryClient.getQueryData(KEY)).toBeUndefined();
 	});
 
-	test.each([
-		{ persisted: true, loads: 1 },
-		{ persisted: false, loads: 0 },
-	])(
-		"the page is loaded again $loads times when it is shown with persisted $persisted",
-		async ({ persisted, loads }) => {
-			await leaveSession(getQueryClient());
-
-			tab.dispatchEvent(Object.assign(new Event("pageshow"), { persisted }));
-
-			expect(tab.location.reload).toHaveBeenCalledTimes(loads);
-		},
-	);
-
-	test("the user stays on the page with their data when the session does not end", async () => {
+	test("the cache is kept and the page does not change when the session does not end", async () => {
 		const queryClient = getQueryClient();
 		queryClient.setQueryData(KEY, ANA);
 		answerSignOut(503);

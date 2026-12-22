@@ -19,24 +19,24 @@ A contract of the production server itself is `<file>.start.spec.ts`, in the Vit
 
 These paths are on the sensitive list and keep 90% line and branch coverage, per file (`SENSITIVE_MODULES` in `vitest.config.ts`):
 
-| Path                                        | Why                                                                                                              |
-| ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `src/config/*.ts`                           | Validation of environment variables, secrets never in the client                                                 |
-| `src/server/auth/config.ts`                 | Better Auth options: session lifetime, cookie signing, providers                                                 |
-| `src/server/auth/session.ts`, `index.ts`    | `requireSession()` and `getSession()`, and the instance they are built on                                        |
-| `src/server/auth/flows.ts`                  | The sign-in and sign-out flows behind the server actions: GitHub only when configured, sign-out ends the session |
-| `src/server/auth/callbackUrl.ts`            | Where signing in may lead: only a page of this app                                                               |
-| `src/server/trpc/context.ts`                | The session every tRPC call runs with, read from the request's cookie                                            |
-| `src/server/trpc/index.ts`, `causeChain.ts` | `protectedProcedure` and the error format, which keeps internal messages from the client                         |
-| `src/server/trpc/logTrpcError.ts`           | What the server logs of a failed call: no message, input or secret                                               |
-| `src/server/trpc/routers/userRouter.ts`     | Which fields of which user a client gets                                                                         |
-| `src/lib/retry.ts`                          | What is retried, how often and after how long                                                                    |
-| `src/lib/http.ts`, `trpcLink.ts`            | The same for external APIs, and the failures of the tRPC transport                                               |
-| `src/lib/leaveSession.ts`                   | Signing out leaves none of the user's data in the tab                                                            |
-| `src/lib/trpcUrl.ts`                        | Where the client sends its calls on the server                                                                   |
-| `src/proxy.ts`                              | The guard that sends visitors without a session cookie from `/dashboard` to sign-in, with the way back           |
-| `src/features/shared/schemas/primitives.ts` | Input validation: CPF, CNPJ, e-mail, phone, CEP, numbers                                                         |
-| `src/features/shared/utils/**/*.ts`         | Brazilian document numbers, money, dates and masks                                                               |
+| Path                                             | Why                                                                                                              |
+| ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
+| `src/config/*.ts`                                | Validation of environment variables, secrets never in the client                                                 |
+| `src/server/auth/config.ts`                      | Better Auth options: session lifetime, cookie signing, providers                                                 |
+| `src/server/auth/session.ts`, `index.ts`         | `requireSession()` and `getSession()`, and the instance they are built on                                        |
+| `src/server/auth/flows.ts`                       | The sign-in and sign-out flows behind the server actions: GitHub only when configured, sign-out ends the session |
+| `src/server/auth/callbackUrl.ts`                 | Where signing in may lead: only a page of this app                                                               |
+| `src/server/trpc/context.ts`                     | The session every tRPC call runs with, read from the request's cookie                                            |
+| `src/server/trpc/index.ts`, `causeChain.ts`      | `protectedProcedure` and the error format, which keeps internal messages from the client                         |
+| `src/server/trpc/logTrpcError.ts`                | What the server logs of a failed call: no message, input or secret                                               |
+| `src/server/trpc/routers/userRouter.ts`          | Which fields of which user a client gets                                                                         |
+| `src/lib/retry.ts`                               | What is retried, how often and after how long                                                                    |
+| `src/lib/http.ts`, `trpcLink.ts`                 | The same for external APIs, and the failures of the tRPC transport                                               |
+| `src/lib/leaveSession.ts`, `reloadWhenThawed.ts` | Signing out leaves none of the user's data in the tab                                                            |
+| `src/lib/trpcUrl.ts`                             | Where the client sends its calls on the server                                                                   |
+| `src/proxy.ts`                                   | The guard that sends visitors without a session cookie from `/dashboard` to sign-in, with the way back           |
+| `src/features/shared/schemas/primitives.ts`      | Input validation: CPF, CNPJ, e-mail, phone, CEP, numbers                                                         |
+| `src/features/shared/utils/**/*.ts`              | Brazilian document numbers, money, dates and masks                                                               |
 
 An app adds the rules of its own domain here and to `SENSITIVE_MODULES`.
 
@@ -199,7 +199,7 @@ Route table. A new route, procedure or action adds a row in the same PR.
 | `/`, `/sign-in`, `/sign-up`                                   | A visitor opens the page                                                                                  | -                                                                                                                                                                                             | `routes.e2e.ts`, `proxy.spec.ts`                                                                         | Done   |
 | `signInWithGitHub` (action)                                   | Sends the visitor to GitHub's authorize page with the app's callback, and back to the page they asked for | Without GitHub keys: the button is hidden, and the action sends the visitor back to `/sign-in`. A `callbackUrl` that isn't a page of the app leads to `/`                                     | `auth.e2e.ts`, `src/server/auth/callbackUrl.spec.ts`, `flows.spec.ts`, `config.spec.ts`, `index.spec.ts` | Done   |
 | `signOut` (action, for a page without JavaScript)             | Ends the session and goes to `/sign-in`                                                                   | -                                                                                                                                                                                             | `auth.e2e.ts`, `src/server/auth/flows.spec.ts`                                                           | Done   |
-| `POST /api/auth/sign-out` (`leaveSession`)                    | Ends the session, clears the query cache and loads `/sign-in`                                             | When the session doesn't end, the user stays with their data                                                                                                                                  | `auth.e2e.ts`, `src/lib/leaveSession.spec.ts`                                                            | Done   |
+| `POST /api/auth/sign-out` (`leaveSession`)                    | Ends the session, clears the query cache and loads `/sign-in`                                             | When the session doesn't end, nothing is cleared and the error screen shows                                                                                                                   | `auth.e2e.ts`, `src/lib/leaveSession.spec.ts`                                                            | Done   |
 | `POST /api/auth/sign-in/social`                               | -                                                                                                         | 403 when its `callbackURL` is on another site                                                                                                                                                 | `auth.e2e.ts`                                                                                            | Done   |
 | `GET /api/auth/get-session`                                   | Names the signed-in user                                                                                  | Answers `null` when no one is signed in                                                                                                                                                       | `auth.e2e.ts`                                                                                            | Done   |
 | `/api/trpc/[trpc]` (`protectedProcedure`, `createContext`)    | The call runs as the user of the session cookie, and reads the database                                   | UNAUTHORIZED without a session, with a cookie signed with another secret, and when the cookie's user was deleted                                                                              | `src/server/trpc/index.spec.ts`, `index.db.spec.ts`, `src/app/api/trpc/[trpc]/handler.spec.ts`           | Done   |
@@ -211,16 +211,16 @@ Migrations that rewrite data: `src/server/db/migrations.db.spec.ts` rebuilds the
 
 Journey map:
 
-| Journey                                                                       | Test            | Status                                                                                                           |
-| ----------------------------------------------------------------------------- | --------------- | ---------------------------------------------------------------------------------------------------------------- |
-| A visitor is sent to sign-in when opening a protected page                    | `auth.e2e.ts`   | Done                                                                                                             |
-| A visitor signs in with GitHub and lands on the protected page they asked for | `auth.e2e.ts`   | Done: GitHub itself is faked                                                                                     |
-| A visitor whose `callbackUrl` leads out of the app lands on `/`               | `auth.e2e.ts`   | Done                                                                                                             |
-| The session is empty when no one is signed in                                 | `auth.e2e.ts`   | Done                                                                                                             |
-| Every public route opens without a console error                              | `routes.e2e.ts` | Done                                                                                                             |
-| A signed-in user opens a protected page                                       | `auth.e2e.ts`   | Done                                                                                                             |
-| A signed-in user signs out, and going back shows nothing of them              | `auth.e2e.ts`   | Done: the page a browser keeps frozen is covered by `leaveSession.spec.ts` only, since Playwright turns that off |
-| A journey forces an error on a call to an external API                        | `mocks.e2e.ts`  | Done: no screen calls one yet, so the page calls it itself                                                       |
+| Journey                                                                       | Test            | Status                                                                                       |
+| ----------------------------------------------------------------------------- | --------------- | -------------------------------------------------------------------------------------------- |
+| A visitor is sent to sign-in when opening a protected page                    | `auth.e2e.ts`   | Done                                                                                         |
+| A visitor signs in with GitHub and lands on the protected page they asked for | `auth.e2e.ts`   | Done: GitHub itself is faked                                                                 |
+| A visitor whose `callbackUrl` leads out of the app lands on `/`               | `auth.e2e.ts`   | Done                                                                                         |
+| The session is empty when no one is signed in                                 | `auth.e2e.ts`   | Done                                                                                         |
+| Every public route opens without a console error                              | `routes.e2e.ts` | Done                                                                                         |
+| A signed-in user opens a protected page                                       | `auth.e2e.ts`   | Done                                                                                         |
+| A signed-in user signs out, and going back shows nothing of them              | `auth.e2e.ts`   | Done: Playwright turns off the browser's frozen pages, so a journey fires their event itself |
+| A journey forces an error on a call to an external API                        | `mocks.e2e.ts`  | Done: no screen calls one yet, so the page calls it itself                                   |
 
 ## 7. Commands and CI
 

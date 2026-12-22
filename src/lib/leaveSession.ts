@@ -5,7 +5,9 @@ import type { QueryClient } from "@tanstack/react-query";
  * session ends first, so nothing asks for their data again; then the query cache
  * is emptied, and a query still in flight has nowhere to write its answer. The
  * full page load to sign-in drops the rest: Next.js's router cache, the stores and
- * any late mutation. When the session doesn't end, the user stays where they are.
+ * any late mutation. A page of the tab that the browser kept frozen loads again
+ * (`./reloadWhenThawed`). When the session doesn't end, this throws and clears
+ * nothing.
  */
 export const leaveSession = async (queryClient: QueryClient) => {
 	const response = await fetch("/api/auth/sign-out", { method: "POST" });
@@ -14,10 +16,5 @@ export const leaveSession = async (queryClient: QueryClient) => {
 	}
 
 	queryClient.clear();
-
-	// Going back may show this page as the browser froze it, so it loads again.
-	window.addEventListener("pageshow", ({ persisted }) => {
-		if (persisted) window.location.reload();
-	});
 	window.location.replace("/sign-in");
 };

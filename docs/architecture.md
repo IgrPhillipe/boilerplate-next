@@ -280,20 +280,20 @@ The action needs this check even with Better Auth's: Better Auth compares `callb
 
 `SignOutForm` (`src/components/SignOutForm/`) calls `leaveSession()` (`src/lib/leaveSession.ts`): it ends the session at `/api/auth/sign-out`, empties the React Query cache and loads `/sign-in` as a new page. Use it for every sign-out button, since a redirect from a server action alone keeps the tab's memory. The next user of the same tab doesn't see the previous one's data:
 
-| Case                                        | Why                                                                                                      |
-| ------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| Cached queries                              | The cache is emptied once the session has ended                                                          |
-| A query in flight                           | Its answer is dropped, whether it arrives before or after the cache is emptied                           |
-| Stores, late mutations, Next.js's own cache | The full page load drops the tab's memory                                                                |
-| Going back in the history                   | The page is asked for again, without a session; one the browser kept frozen loads again when it is shown |
-| JavaScript off, or not running yet          | The form posts the `signOut` action, which answers with a redirect, also a full page load                |
+| Case                                        | Why                                                                                                                                                                 |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Cached queries                              | The cache is emptied once the session has ended                                                                                                                     |
+| A query in flight                           | Its answer is dropped, whether it arrives before or after the cache is emptied                                                                                      |
+| Stores, late mutations, Next.js's own cache | The full page load drops the tab's memory                                                                                                                           |
+| Going back in the history                   | The page is asked for again, without a session; any page of the app that the browser kept frozen loads again when it is shown (`reloadWhenThawed()` in `Providers`) |
+| JavaScript off, or not running yet          | The form posts the `signOut` action, which answers with a redirect, also a full page load                                                                           |
 
 Not covered:
 
 - Other tabs of the same browser keep what they show until they load or ask for data again, when they get `UNAUTHORIZED` or sign-in.
 - A session that ends without the button (it expires, or its user is deleted) leaves the cache as it is until the next page load. Signing in through GitHub is one.
 - What the app itself saves in the browser (`useLocalStorage`) stays: clear personal data there yourself.
-- If the sign-out request fails, the user stays signed in with their data, and the error reaches the nearest error boundary.
+- If the sign-out request fails, the user stays signed in and nothing is cleared. The error reaches the nearest error boundary, whose screen takes the place of the page.
 
 ---
 
