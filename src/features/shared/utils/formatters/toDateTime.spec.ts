@@ -15,6 +15,24 @@ describe("toDateTime", () => {
 		expect(text).toBe("31/12/2023 22:00");
 	});
 
+	test("the time is right when the machine's zone skips that hour", () => {
+		vi.stubEnv("TZ", "America/New_York");
+
+		const text = toDateTime("2026-03-08T05:30:00Z");
+
+		expect(text).toBe("08/03/2026 02:30");
+	});
+
+	test.each([
+		"2024-01-01T10:00:00-03",
+		"2024-01-01 13:00:00+00",
+		"2024-01-01 10:00-0300",
+	])("%j is read as an instant, however its offset is written", (input) => {
+		const text = toDateTime(input);
+
+		expect(text).toBe("01/01/2024 10:00");
+	});
+
 	test("the time shows in the zone given in the options", () => {
 		const utc = "2024-01-01T01:00:00.000Z";
 
