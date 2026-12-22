@@ -37,10 +37,14 @@ export const optionalTextFieldSchema = z
 	.transform((v) => (v === "" ? undefined : v))
 	.optional();
 
-// RG numbers vary by state: an optional state prefix ("MG-"), digits with or
-// without dots, and a check digit that can be X.
-const RG_FORMAT =
-	/^(?:[A-Z]{1,2}[- ]?)?(?:\d{1,3}(?:\.\d{3})+|\d+)(?:-\d{2}|-?[\dX])?$/;
+const STATE_CODES =
+	"AC|AL|AP|AM|BA|CE|DF|ES|GO|MA|MT|MS|MG|PA|PB|PR|PE|PI|RJ|RN|RS|RO|RR|SC|SP|SE|TO";
+// RG numbers vary by state: an optional state code ("MG-", or the "M" of older
+// ones from Minas Gerais), digits with or without dots, and a check digit that
+// can be X.
+const RG_FORMAT = new RegExp(
+	`^(?:(?:${STATE_CODES}|M)[- ]?)?(?:\\d{1,3}(?:\\.\\d{3})+|\\d+)(?:-\\d{2}|-?[\\dX])?$`,
+);
 
 export const rgSchema = z
 	.string({ error: REQUIRED_ERROR })
