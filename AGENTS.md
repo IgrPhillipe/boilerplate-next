@@ -22,6 +22,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - Tests follow `docs/testing.md`; how this stack meets it is in `docs/testing-stack.md`.
 - The project-wide conventions are in `docs/standards.md`; the ones of this stack in `docs/conventions.md` and `docs/architecture.md`.
 - A file listed in `standards/manifest.json` is shared by the three boilerplates: change it in all three together, never in one, and add a migration (`standards/migrations/README.md`).
+- A project made from a boilerplate takes a newer standard with the `sync-boilerplate` skill.
 <!-- standards:end -->
 
 <!-- BEGIN:nextjs-agent-upgrade -->
