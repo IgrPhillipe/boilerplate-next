@@ -16,6 +16,9 @@ const createStorage = () => {
 		setItem: (key: string, value: string) => {
 			items.set(key, value);
 		},
+		clear: () => {
+			items.clear();
+		},
 	};
 };
 
@@ -86,6 +89,50 @@ describe("writeStoredValue", () => {
 		writeStoredValue("full", "dark");
 
 		expect(readStoredValue("full", "light")).toBe("dark");
+	});
+});
+
+describe("a value the storage refused", () => {
+	const writeRefused = (key: string, value: string) => {
+		const write = window.localStorage.setItem.bind(window.localStorage);
+		window.localStorage.setItem = refuse;
+		writeStoredValue(key, value);
+		window.localStorage.setItem = write;
+	};
+
+	test("is dropped when a later write is stored, even of the old value", () => {
+		writeStoredValue("retried", "old");
+		writeRefused("retried", "new");
+
+		writeStoredValue("retried", "old");
+
+		expect(readStoredValue("retried", "none")).toBe("old");
+	});
+
+	test("is dropped when the storage is cleared", () => {
+		writeStoredValue("wiped", "old");
+		writeRefused("wiped", "new");
+
+		window.localStorage.clear();
+
+		expect(readStoredValue("wiped", "none")).toBe("none");
+	});
+
+	test("is dropped when the key is set without this module", () => {
+		writeRefused("direct", "mine");
+
+		window.localStorage.setItem("direct", JSON.stringify("theirs"));
+
+		expect(readStoredValue("direct", "none")).toBe("theirs");
+	});
+
+	test("is dropped when another tab clears a key that held nothing", () => {
+		writeRefused("empty", "mine");
+		subscribeToStoredValue("empty", vi.fn());
+
+		changeInAnotherTab(null);
+
+		expect(readStoredValue("empty", "none")).toBe("none");
 	});
 });
 

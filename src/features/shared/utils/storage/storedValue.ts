@@ -2,21 +2,35 @@ type Listener = () => void;
 
 const listeners = new Map<string, Set<Listener>>();
 // Values the browser refused to store (full or blocked storage), kept for this
-// tab so what was set is still what is read.
-const unsaved = new Map<string, string>();
+// tab so what was set is still what is read. Each remembers what the storage
+// held then: once that changes (`clear`, `removeItem`, `setItem`, another tab),
+// the kept value is dropped. Two limits:
+// - a change that leaves the stored text as it was (clearing a key that held
+//   nothing, writing the same text again) isn't seen, unless another tab makes
+//   it while the key is subscribed;
+// - no listener is called for a change made in this tab without this module; it
+//   shows at the next read.
+const unsaved = new Map<string, { raw: string; stored: string | null }>();
 
-/** The text kept under the key: a primitive, so it works as a stable snapshot. */
-export const readRawValue = (key: string): string | null => {
-	if (typeof window === "undefined") return null;
-
-	const pending = unsaved.get(key);
-	if (pending !== undefined) return pending;
-
+const readStorage = (key: string): string | null => {
 	try {
 		return window.localStorage.getItem(key);
 	} catch {
 		return null;
 	}
+};
+
+/** The text kept under the key: a primitive, so it works as a stable snapshot. */
+export const readRawValue = (key: string): string | null => {
+	if (typeof window === "undefined") return null;
+
+	const stored = readStorage(key);
+	const pending = unsaved.get(key);
+	if (!pending) return stored;
+	if (pending.stored === stored) return pending.raw;
+
+	unsaved.delete(key);
+	return stored;
 };
 
 export const parseStoredValue = <T>(raw: string | null, fallback: T): T => {
@@ -42,7 +56,7 @@ export const writeStoredValue = <T>(key: string, value: T): void => {
 		window.localStorage.setItem(key, raw);
 		unsaved.delete(key);
 	} catch {
-		unsaved.set(key, raw);
+		unsaved.set(key, { raw, stored: readStorage(key) });
 	}
 
 	for (const listener of listeners.get(key) ?? []) listener();
