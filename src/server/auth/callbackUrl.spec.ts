@@ -70,7 +70,6 @@ const REFUSED = [
 	"/sign-in?callbackUrl=/dashboard",
 	"/dashboard/../sign-in",
 	"/%73ign-in",
-	"/sign-up",
 	"/api/auth/error",
 ];
 

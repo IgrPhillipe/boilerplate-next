@@ -50,7 +50,7 @@ Imports go through the `@/*` alias — see `docs/standards.md`, "Imports".
 ## Routing (App Router)
 
 - Pages and layouts live in `src/app/`
-- A route file stays thin and imports its page component from `@/features/<name>`, as `/` does with `HomePage`. The dashboard and the sign-in and sign-up pages are still written in their route files, where they call the session and the auth server actions
+- A route file stays thin and imports its page component from `@/features/<name>`, as `/` does with `HomePage`. The dashboard and the sign-in page are still written in their route files, where they call the session and the auth server actions
 - API routes in `src/app/api/` (tRPC, Better Auth)
 
 ```
@@ -63,8 +63,7 @@ src/app/
 │       ├── layout.tsx
 │       └── page.tsx
 ├── (auth)/
-│   ├── sign-in/page.tsx
-│   └── sign-up/page.tsx
+│   └── sign-in/page.tsx
 └── api/
     ├── auth/[...all]/route.ts
     └── trpc/[trpc]/route.ts
@@ -259,7 +258,7 @@ The client module reads each `NEXT_PUBLIC_*` variable by its full name so Next.j
 
 The rule: **every protected page, server action and data access calls `requireSession()`** (or reads `ctx.session` through `protectedProcedure`). The proxy and a layout only redirect early; neither one protects what renders or runs below it. A new protected area adds its route to `config.matcher` in `proxy.ts`, as `/<area>/:path*` (the area and everything below it, not `/<area>x`), and calls `requireSession()` in its layout and in each of its pages, actions and data functions. `src/app/protected-pages.spec.ts` fails when a page the matcher covers doesn't call it. The matcher is the only list of protected routes: Next.js reads it at build time, so it stays a literal, and the proxy protects whatever it matches.
 
-GitHub sign-in is enabled only when `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` are set; until then the sign-in pages show a note instead of the button (they render per request, so the keys are read at runtime); the OAuth app's callback URL is `<BETTER_AUTH_URL>/api/auth/callback/github`. Add a provider in `buildAuthOptions()` and a server action next to `signInWithGitHub`.
+GitHub sign-in is enabled only when `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` are set; until then the sign-in page shows a note instead of the button (it renders per request, so the keys are read at runtime); the OAuth app's callback URL is `<BETTER_AUTH_URL>/api/auth/callback/github`. Add a provider in `buildAuthOptions()` and a server action next to `signInWithGitHub`.
 
 ### Coming back after signing in
 
@@ -270,7 +269,7 @@ Anyone can write a `callbackUrl`, so `safeCallbackUrl()` checks it wherever it i
 - isn't a single string, doesn't start with `/` or is longer than 2,000 characters;
 - leads to another origin (`https://…`, `//…`, `/\…`), or has a path that could be read that way once decoded, however many times it was encoded (`/%2F%2F…`, `/%255C…`, `/.//…`);
 - has a control character, or a path that doesn't decode;
-- is `/sign-in`, `/sign-up` or under `/api`.
+- is `/sign-in` or under `/api`.
 
 The action needs this check even with Better Auth's: Better Auth compares `callbackURL` with `trustedOrigins` only on requests to `/api/auth`, not when the server calls `auth.api`. Leave its check on, and pass any new redirect through `safeCallbackUrl()`.
 

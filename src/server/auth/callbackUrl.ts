@@ -9,8 +9,8 @@ const APP_ORIGIN = "http://app.invalid";
 
 const MAX_LENGTH = 2000;
 
-/** Signing in leads back to none of these: the auth pages would loop, the API is no page. */
-const NOT_A_CALLBACK = /^\/(?:sign-in|sign-up|api)(?:\/|$)/i;
+/** Signing in leads back to none of these: sign-in would loop, the API is no page. */
+const NOT_A_CALLBACK = /^\/(?:sign-in|api)(?:\/|$)/i;
 
 /** What a browser, a proxy or a router could read as the start of another host. */
 const AMBIGUOUS_PATH = /\/\/|\\|\p{Cc}/u;

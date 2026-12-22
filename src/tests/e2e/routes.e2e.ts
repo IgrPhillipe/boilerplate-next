@@ -3,7 +3,6 @@ import { expect, test } from "@/tests/e2e/app";
 const PUBLIC_ROUTES = [
 	{ path: "/", heading: "boilerplate-next" },
 	{ path: "/sign-in", heading: "Sign In" },
-	{ path: "/sign-up", heading: "Create Account" },
 ];
 
 test.describe("Routes", () => {

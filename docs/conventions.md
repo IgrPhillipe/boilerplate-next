@@ -288,7 +288,7 @@ Never read `process.env` directly in client code.
 ## Framework-specific (Next.js)
 
 - **Routing:** App Router in `src/app/`; route groups `(app)/`, `(auth)/`
-- **Pages:** thin `src/app/**/page.tsx` files import from `@/features/<name>` (`/` does; the dashboard and auth pages still hold their markup)
+- **Pages:** thin `src/app/**/page.tsx` files import from `@/features/<name>` (`/` does; the dashboard and sign-in pages still hold their markup)
 - **Proxy:** `src/proxy.ts` (Next.js 16's `proxy`, formerly `middleware`) redirects the routes of its matcher without a session cookie; pages still call `requireSession()`
 - **RSC:** default Server Component; add `"use client"` only for hooks, events, browser APIs, Zustand, TanStack Query
 - **Server:** tRPC routers in `src/server/trpc/routers/`; Prisma in `src/server/db/`
