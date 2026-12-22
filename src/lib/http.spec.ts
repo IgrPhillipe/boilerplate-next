@@ -147,4 +147,19 @@ describe("with API mocking on", () => {
 		expect(sentWhileStarting).toBe(0);
 		expect(calls).toHaveLength(1);
 	});
+
+	test("a call goes on with a warning when the worker never answers", async () => {
+		const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+		vi.stubEnv("NEXT_PUBLIC_API_MOCKING", "on");
+		vi.stubGlobal("window", {});
+		vi.resetModules();
+		const { http: client } = await import("@/lib/http");
+		const calls = answer(() => HttpResponse.json({}));
+
+		await settle(client.extend({ prefix: URL_OF_THINGS }).get("").json());
+
+		expect(calls).toHaveLength(1);
+		expect(warn).toHaveBeenCalledOnce();
+		warn.mockRestore();
+	});
 });

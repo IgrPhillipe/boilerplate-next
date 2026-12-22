@@ -127,7 +127,7 @@ services/<entity>/
 
 ### Mocks
 
-With `NEXT_PUBLIC_API_MOCKING=on`, `MockProvider` starts the MSW worker (`src/mocks/browser.ts`) with the handlers of `src/mocks/handlers/`, and a browser call made through `http` waits until it answers (`waitForMocks()` in `src/mocks/ready.ts`). The page itself renders as usual, so server redirects keep their status. A `fetch` of your own would have to wait too. Calls made by the server aren't mocked. A production build ignores the variable and ships no worker code.
+With `NEXT_PUBLIC_API_MOCKING=on`, `MockProvider` starts the MSW worker (`src/mocks/browser.ts`) with the handlers of `src/mocks/handlers/`, and a browser call made through `http` waits until it answers (`waitForMocks()` in `src/mocks/ready.ts`). If the worker hasn't answered in 10 s, the call goes on without it, with a console warning. The page itself renders as usual, so server redirects keep their status. A `fetch` of your own would have to wait too. Calls made by the server aren't mocked. A production build ignores the variable and ships no worker code.
 
 ---
 
