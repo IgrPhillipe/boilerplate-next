@@ -147,7 +147,7 @@ Never import `src/server/` from client components.
 
 Add routers in `src/server/trpc/routers/`. Register in `appRouter` in `routers/app.ts`.
 
-- **Client Components:** `useTRPC()` from `@/lib/trpc` with TanStack Query, e.g. `useQuery(trpc.<router>.<procedure>.queryOptions(input))`. The link (`lib/trpcLink.ts`) sends a relative URL in the browser and an absolute one on the server (`lib/trpcUrl.ts`, from `BETTER_AUTH_URL`).
+- **Client Components:** `useTRPC()` from `@/lib/trpc` with TanStack Query, e.g. `useQuery(trpc.<router>.<procedure>.queryOptions(input))`. The link (`lib/trpcLink.ts`) sends a relative URL in the browser and an absolute one on the server (`lib/trpcUrl.ts`, from `readAppUrl()` of `@/config`).
 - **Server Components and actions:** `const caller = await getCaller()` from `@/server/trpc/getCaller`, then `await caller.<router>.<procedure>(input)`. It runs the same procedure and checks with the session of the request, with no HTTP call. A failed call is logged like one over HTTP, and an error that wraps another is thrown with only the message a client would get, so Next.js never logs the original. The dashboard reads `user.me` this way. Protected queries on the server go through `getCaller()`: the server-side client (`useTRPC()` rendered on the server) sends no cookie, so a `protectedProcedure` answers it `UNAUTHORIZED`.
 
 A procedure returns only the fields it names, as `user.me` does with `id`, `name`, `email` and `image` of the signed-in user.

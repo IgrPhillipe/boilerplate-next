@@ -24,18 +24,8 @@ describe("trpcUrl", () => {
 		expect(url).toBe("https://app.example.test/api/trpc");
 	});
 
-	test("the server calls its own port when there is no public URL", () => {
+	test("the server calls localhost:3000 when there is no public URL", () => {
 		vi.stubEnv("BETTER_AUTH_URL", "");
-		vi.stubEnv("PORT", "4000");
-
-		const url = trpcUrl();
-
-		expect(url).toBe("http://localhost:4000/api/trpc");
-	});
-
-	test("the server calls port 3000 when neither the URL nor the port is set", () => {
-		vi.stubEnv("BETTER_AUTH_URL", "");
-		vi.stubEnv("PORT", "");
 
 		const url = trpcUrl();
 

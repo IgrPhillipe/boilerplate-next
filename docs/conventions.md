@@ -258,6 +258,7 @@ src/
 Validated with Zod in two modules:
 
 - `src/config/client.ts`: `AppConfig`, safe for the browser. Import it via `@/config`. Next.js inlines `NEXT_PUBLIC_*` only when each one is read by its full name (`process.env.NEXT_PUBLIC_API_URL`), so list new public variables one by one there; never pass `process.env` as a whole.
+- `src/config/appUrl.ts`: `readAppUrl()`, the server's `BETTER_AUTH_URL` for code the browser also imports (the tRPC link). Import it via `@/config`; in the browser it is `undefined`.
 - `src/config/server.ts`: `getServerConfig()`, which imports `server-only`. Import it via `@/config/server` from server code only, and call it inside a function: `next build` imports every module and has no environment.
 
 ```typescript
@@ -269,6 +270,7 @@ import { getServerConfig } from "@/config/server";
 | ------------------------------------------------------------ | --------------------------------------------------------- | ------------------------------------------------------------------------- |
 | `AppConfig.API_URL`                                          | `NEXT_PUBLIC_API_URL`                                     | External API base URL (default: `/api`)                                   |
 | `AppConfig.API_MOCKING`                                      | `NEXT_PUBLIC_API_MOCKING`                                 | `on` mocks external APIs with MSW; never in a production build            |
+| `readAppUrl()`                                               | `BETTER_AUTH_URL`                                         | Where the tRPC link calls on the server                                   |
 | `getServerConfig().NODE_ENV`                                 | `NODE_ENV`                                                | `development` (default), `production` or `test`                           |
 | `getServerConfig().DATABASE_URL`                             | `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` | Postgres connection, built from the five by `database.ts` (required)      |
 | `getServerConfig().BETTER_AUTH_SECRET`                       | `BETTER_AUTH_SECRET`                                      | Signs the session cookie (required, 32+ chars)                            |
