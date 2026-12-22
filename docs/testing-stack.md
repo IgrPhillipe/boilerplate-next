@@ -232,7 +232,7 @@ Journey map:
 | `pnpm test:e2e`      | `vitest run --project db`, then `playwright test` against a `pnpm dev` it starts on `<DB_NAME>_e2e`. Needs Postgres: run `pnpm db:up` first, and stop your own `pnpm dev`                                                                                                                        |
 | `pnpm check`         | `pnpm standards` (the shared files match `standards/manifest.json`), `pnpm lint` (Biome and ESLint), `pnpm type-check` and `pnpm test`; the pre-push hook. Lint and type-check run `pnpm typegen` (`next typegen`) first, so the route types (`LayoutProps`, `PageProps`) exist on a fresh clone |
 
-CI has two jobs. `ci` runs `pnpm standards`, generates the Prisma client, then runs type-check, lint, `pnpm test:coverage`, the build and `pnpm test:start`. It has no `.env` and no secrets: installing and building need neither. `e2e` starts a Postgres service, generates the Prisma client, installs Chromium and runs `pnpm test:e2e`: each global setup (Vitest's, then Playwright's) creates its test database, applies the migrations and drops the database at the end. A failed run uploads the Playwright report.
+CI has two jobs. Installing generates the Prisma client (`postinstall`). `ci` runs `pnpm standards`, then runs type-check, lint, `pnpm test:coverage`, the build and `pnpm test:start`. It has no `.env` and no secrets: installing and building need neither. `e2e` starts a Postgres service, installs Chromium and runs `pnpm test:e2e`: each global setup (Vitest's, then Playwright's) creates its test database, applies the migrations and drops the database at the end. A failed run uploads the Playwright report.
 
 ## 8. Enforcement
 

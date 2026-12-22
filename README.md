@@ -65,10 +65,11 @@ GitHub sign-in stays off until `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` are
 
 ```bash
 pnpm db:up
-pnpm db:generate
 pnpm db:migrate
 pnpm dev
 ```
+
+`pnpm install` generates the Prisma client (`postinstall`); run `pnpm db:generate` after changing the schema.
 
 The app runs at `http://localhost:3000`. Other scripts:
 

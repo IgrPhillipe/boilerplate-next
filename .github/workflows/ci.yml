@@ -25,8 +25,8 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm standards
-      # No .env and no secrets in this job: installing and building need neither.
-      - run: pnpm db:generate
+      # No .env and no secrets in this job: installing (which generates the Prisma
+      # client) and building need neither.
       - run: pnpm type-check
       - run: pnpm lint
       - run: pnpm test:coverage
@@ -61,7 +61,6 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: cp .env.example .env
       - run: sed -i "s|^BETTER_AUTH_SECRET=.*|BETTER_AUTH_SECRET=$(openssl rand -base64 32)|" .env
-      - run: pnpm db:generate
       - run: pnpm exec playwright install --with-deps chromium
       # Contracts first: they create, migrate and drop their own database.
       - run: pnpm test:e2e

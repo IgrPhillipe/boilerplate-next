@@ -39,6 +39,7 @@
 		"db:studio": "prisma studio",
 		"check": "pnpm standards && pnpm lint && pnpm type-check && pnpm test",
 		"validate": "pnpm format && pnpm lint:fix && pnpm type-check",
+		"postinstall": "prisma generate",
 		"prepare": "husky",
 		"standards": "node standards/check-standards.mjs",
 		"standards:update": "node standards/check-standards.mjs --update"
