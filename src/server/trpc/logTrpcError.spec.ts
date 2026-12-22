@@ -170,6 +170,32 @@ describe("logTrpcError", () => {
 		expect(eventsOf(log).at(-1)).toMatchObject({ truncated: true });
 	});
 
+	test("a crash behind 3000 unknown paths is still logged", () => {
+		spyOnLog("warn");
+		const log = spyOnLog("error");
+		const req = new Request("http://app.test/api/trpc/nope,user.me");
+		const error = new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
+		logUnknownPaths(3000, req);
+
+		logTrpcError({ error, path: "user.me", type: "query", req });
+
+		expect(eventsOf(log)).toMatchObject([{ path: "user.me" }]);
+	});
+
+	test("a thrown object puts neither its name nor its code in the log", () => {
+		const log = spyOnLog("error");
+		const cause = Object.assign(new Error("boom"), {
+			name: "typed@app.test",
+			code: "fake_token_9",
+		});
+		const error = new TRPCError({ code: "INTERNAL_SERVER_ERROR", cause });
+
+		logTrpcError({ error, path: "user.me", type: "query" });
+
+		expect(eventsOf(log)).toMatchObject([{ error: "Error" }]);
+		expect(String(log.mock.calls)).not.toMatch(/typed@app|fake_token/);
+	});
+
 	test("the failures of another request are logged after one reached its limit", () => {
 		const log = spyOnLog("warn");
 		logUnknownPaths(3000, new Request("http://app.test/api/trpc/a"));

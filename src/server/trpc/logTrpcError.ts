@@ -5,7 +5,8 @@ import { causeChain } from "./causeChain";
 
 /**
  * A request can fail many calls at once (a batch URL names as many procedures
- * as it likes, real or not), so only its first failures are logged.
+ * as it likes, real or not), so only its first failures of each level are
+ * logged. Warnings have a count of their own: they can't use up an error's.
  */
 const MAX_EVENTS_PER_REQUEST = 10;
 
@@ -20,16 +21,24 @@ const TRACED_CODES: TRPCError["code"][] = [
 	"GATEWAY_TIMEOUT",
 ];
 
-/** An error code such as `ECONNREFUSED` or `P2002`, never a sentence. */
-const ERROR_CODE = /^[\w.-]{1,64}$/;
+/** An error code such as `ECONNREFUSED`, `P2002` or `23505`, never a token. */
+const ERROR_CODE = /^[A-Z\d_]{1,64}$/;
 
-const eventsOf = new WeakMap<Request, number>();
+/** The name of an error class; a thrown object can carry any text as its name. */
+const ERROR_NAME = /^[A-Z][A-Za-z\d]{0,63}(Error|Exception)$|^Error$/;
 
-/** How many failures of `req` this one makes; a server call has no request. */
-const countEvent = (req: Request | undefined) => {
+type Level = "warn" | "error";
+
+const eventsOf = {
+	warn: new WeakMap<Request, number>(),
+	error: new WeakMap<Request, number>(),
+};
+
+/** How many failures of `req` at `level` this one makes; a server call has no request. */
+const countEvent = (level: Level, req: Request | undefined) => {
 	if (!req) return 1;
-	const count = (eventsOf.get(req) ?? 0) + 1;
-	eventsOf.set(req, count);
+	const count = (eventsOf[level].get(req) ?? 0) + 1;
+	eventsOf[level].set(req, count);
 	return count;
 };
 
@@ -74,9 +83,9 @@ const traceOf = (error: TRPCError) => {
 /**
  * The server log of a failed call (`onError`): one JSON object per event, so
  * nothing a caller sends can start a line of its own. It says which procedure,
- * the tRPC code, the kind of error and, for a 500, 502, 503 or 504, where it was thrown. No
- * message, input, header or cookie, so the log never holds a secret or what a
- * user typed.
+ * the tRPC code, the kind of error and, for a 500, 502, 503 or 504, where it was
+ * thrown. No message, input, header or cookie, so the log never holds a secret
+ * or what a user typed.
  */
 export const logTrpcError = ({
 	error,
@@ -89,7 +98,8 @@ export const logTrpcError = ({
 	type: string;
 	req?: Request;
 }) => {
-	const count = countEvent(req);
+	const level = TRACED_CODES.includes(error.code) ? "error" : "warn";
+	const count = countEvent(level, req);
 	if (count > MAX_EVENTS_PER_REQUEST) return;
 
 	const origin = error.cause ?? error;
@@ -98,12 +108,12 @@ export const logTrpcError = ({
 		type,
 		path: path?.slice(0, MAX_PATH_LENGTH) ?? null,
 		code: error.code,
-		error: origin.name,
-		// The last one of this request that is logged.
+		error: ERROR_NAME.test(origin.name) ? origin.name : "Error",
+		// The last one of this request that is logged at this level.
 		...(count === MAX_EVENTS_PER_REQUEST && { truncated: true }),
 	};
 
-	if (!TRACED_CODES.includes(error.code)) {
+	if (level === "warn") {
 		console.warn(JSON.stringify(event));
 		return;
 	}
