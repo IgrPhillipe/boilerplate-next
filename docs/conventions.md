@@ -281,7 +281,7 @@ The server values are required at run time, not to build: a production server wi
 
 `.env.example` lists them all.
 
-`SHADOW_DATABASE_URL` is read only by `prisma.config.ts`, for `pnpm db:drift` (`docs/standards.md`, "CI"); the app never sees it.
+`SHADOW_DATABASE_URL` is read only by `prisma.config.ts`; the app never sees it. `pnpm db:drift` and `pnpm db:migrate` wipe that database (`docs/standards.md`, "CI").
 
 Never read `process.env` directly in client code.
 
