@@ -52,7 +52,11 @@ GitHub sign-in requires an [OAuth app](https://github.com/settings/developers) w
 
 ## Docs
 
-[Architecture](docs/architecture.md) · [Conventions](docs/conventions.md) · [Testing](docs/testing.md) · [Deploy](docs/deploy.md) · [Shared standard](standards/README.md)
+- [Architecture](docs/architecture.md)
+- [Conventions](docs/conventions.md)
+- [Testing](docs/testing.md)
+- [Deploy](docs/deploy.md)
+- [Shared standard](standards/README.md)
 
 ## License
 
