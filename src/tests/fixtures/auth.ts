@@ -1,46 +1,34 @@
+import { PrismaPg } from "@prisma/adapter-pg";
 import { betterAuth } from "better-auth";
-import { memoryAdapter } from "better-auth/adapters/memory";
+import { prismaAdapter } from "better-auth/adapters/prisma";
 import { testUtils } from "better-auth/plugins";
 
 import { buildAuthOptions } from "@/server/auth/config";
+import { PrismaClient } from "@/server/db/generated/client";
+import { APP_URL, databaseUrl, E2E_DB_NAME } from "@/tests/fixtures/e2e";
 import { SERVER_ENV } from "@/tests/fixtures/env";
 
-type AuthOptionsInput = Parameters<typeof buildAuthOptions>[0];
-
 /**
- * The app's Better Auth rules with Better Auth's test helpers (`testUtils`).
- * It runs on an empty in-memory database, signs with the test secret and has
- * no GitHub app, unless the overrides say otherwise.
+ * Saves a made-up user in the journeys' database and opens a real session for
+ * them, with the app's auth options and Better Auth's own test helpers.
  */
-export const buildTestAuth = (overrides: Partial<AuthOptionsInput> = {}) =>
-	betterAuth({
+export const signIn = async () => {
+	const db = new PrismaClient({
+		adapter: new PrismaPg({ connectionString: databaseUrl(E2E_DB_NAME) }),
+	});
+	const auth = betterAuth({
 		...buildAuthOptions({
-			database: memoryAdapter({
-				user: [],
-				session: [],
-				account: [],
-				verification: [],
-			}),
+			database: prismaAdapter(db, { provider: "postgresql" }),
 			secret: SERVER_ENV.BETTER_AUTH_SECRET,
-			baseURL: SERVER_ENV.BETTER_AUTH_URL,
+			baseURL: APP_URL,
 			github: {},
-			...overrides,
 		}),
 		plugins: [testUtils()],
 	});
-
-export type TestAuth = ReturnType<typeof buildTestAuth>;
-
-/**
- * Saves a made-up user and opens a real session for them through Better Auth.
- * Returns the user, the session, a `Cookie` header and the browser cookies.
- */
-export const signIn = async (
-	auth: TestAuth,
-	user: { name?: string; email?: string } = {},
-) => {
 	const { test } = await auth.$context;
-	const saved = await test.saveUser(test.createUser(user));
 
-	return test.login({ userId: saved.id });
+	const { id } = await test.saveUser(test.createUser());
+	const session = await test.login({ userId: id });
+	await db.$disconnect();
+	return session;
 };

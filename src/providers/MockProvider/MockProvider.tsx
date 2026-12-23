@@ -1,25 +1,29 @@
 "use client";
 
-import dynamic from "next/dynamic";
+import { useEffect, useState } from "react";
 
 import { AppConfig } from "@/config";
 
-// msw/browser cannot be resolved for the server, so the worker is client-only.
-// The literal NODE_ENV check lets a production build drop the worker and msw.
-const MockWorker =
-	process.env.NODE_ENV === "production"
-		? undefined
-		: dynamic(() => import("./MockWorker").then((mod) => mod.MockWorker), {
-				ssr: false,
-			});
+/** With mocking on, renders the page only once the mock worker answers. */
+export const MockProvider = ({ children }: { children: React.ReactNode }) => {
+	const [isReady, setReady] = useState(!AppConfig.API_MOCKING);
 
-/**
- * The page renders as usual, so server redirects keep their status; the calls
- * made through `http` wait for the worker (`@/mocks/ready`).
- */
-export const MockProvider = ({ children }: { children: React.ReactNode }) => (
-	<>
-		{AppConfig.API_MOCKING && MockWorker && <MockWorker />}
-		{children}
-	</>
-);
+	useEffect(() => {
+		// Both literal checks drop the import: `window` from the server bundle,
+		// where msw/browser doesn't resolve, and NODE_ENV from a production build.
+		if (
+			typeof window !== "undefined" &&
+			process.env.NODE_ENV !== "production" &&
+			AppConfig.API_MOCKING
+		) {
+			import("@/mocks/browser")
+				.then(({ workerReady }) => workerReady)
+				.catch((error: unknown) => {
+					console.error("[MSW] Mocking disabled:", error);
+				})
+				.finally(() => setReady(true));
+		}
+	}, []);
+
+	return isReady && children;
+};

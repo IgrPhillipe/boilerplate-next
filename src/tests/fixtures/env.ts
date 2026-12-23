@@ -8,9 +8,3 @@ export const SERVER_ENV = {
 	BETTER_AUTH_SECRET: "fake-better-auth-secret-for-tests-0123456789",
 	BETTER_AUTH_URL: "http://app.test",
 } as const;
-
-export const buildServerEnv = (overrides: Record<string, string> = {}) => ({
-	NODE_ENV: "production",
-	...SERVER_ENV,
-	...overrides,
-});

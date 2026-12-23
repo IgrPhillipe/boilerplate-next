@@ -19,18 +19,12 @@ const eslintConfig = [
 		files: ["src/components/ui/**/*.{ts,tsx}", "src/lib/utils.ts"],
 		rules: { "func-style": "off" },
 	},
-	...vitestRules(["src/**/*.spec.{ts,tsx}", "*.spec.ts"]),
+	...vitestRules(["src/**/*.spec.{ts,tsx}"]),
 	...playwrightRules(["src/tests/e2e/**/*.ts"]),
 	{
 		// Playwright fixtures call `use`, which is not React's hook.
 		files: ["src/tests/e2e/**/*.ts"],
 		rules: { "react-hooks/rules-of-hooks": "off" },
-	},
-	{
-		// Over the limit of docs/testing.md before it existed. This list only
-		// shrinks: take a file out when it is rewritten, and never add one.
-		files: ["src/lib/getQueryClient.spec.ts", "src/tests/e2e/auth.e2e.ts"],
-		rules: { "max-lines": "off" },
 	},
 ];
 

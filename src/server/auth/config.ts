@@ -11,7 +11,7 @@ export const SESSION_LIFETIME = {
 type GitHubApp = { clientId?: string; clientSecret?: string };
 
 type AuthOptionsInput = {
-	/** A Better Auth adapter: Prisma in the app, memory or Prisma in tests. */
+	/** A Better Auth adapter, on the app's database or the journeys'. */
 	database: DBAdapterInstance;
 	secret: string;
 	baseURL: string;

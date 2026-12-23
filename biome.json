@@ -123,8 +123,7 @@
 		{
 			"includes": [
 				"src/services/*/query-keys.ts",
-				"src/tests/**/global-setup.ts",
-				"src/tests/setup-*.ts",
+				"src/tests/e2e/global-setup.ts",
 				"src/tests/e2e/*.e2e.ts",
 				"src/features/shared/hooks/use-*.ts",
 				"src/instrumentation-client.ts",
